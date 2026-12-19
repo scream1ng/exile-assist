@@ -37,7 +37,7 @@ F8 opens a non-activating settings window drawn by Model/Menu.cs. F9 closes it b
 
 ## Market access and privacy
 
-This beta build checks the public poe.ninja economy API directly from the PC. It shares a disk cache between runs on that Windows account. Each league has its own directory. There is no shared server across PCs. The timer checks every 30 minutes and each manual scan checks freshness. Fresh data needs no network call. At most two requests run together. A successful check lasts at least an hour. Conditional requests, retry delays and a 24-hour expiry limit stale prices. A new price for an already identified item can update the same annotation without another capture.
+This build checks the public poe.ninja economy API directly from the PC. It shares a disk cache between runs on that Windows account. Each league has its own directory. There is no shared server across PCs. The timer checks every 30 minutes and each manual scan checks freshness. Fresh data needs no network call. At most two requests run together. A successful check lasts at least an hour. Conditional requests, retry delays and a 24-hour expiry limit stale prices. A new price for an already identified item can update the same annotation without another capture.
 
 Connections identify the application and version. The optional EXILEASSIST_PUBLIC_CONTACT environment variable is used only if explicitly supplied to provide a public operator contact in the User-Agent. Do not put private data there. The default contact is the GitHub issue tracker. A shared cache is recommended for wider deployments by https://poe.ninja/docs/api.
 

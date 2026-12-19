@@ -1,4 +1,4 @@
-## 0.7.0 preview
+## 0.7.0
 
 - F9 recognises Runeshape rows before looking for exchange grids and retries difficult text.
 - A mint outline and star identify the highest priced comparable reward stack. Ties share the highlight. Unpriced items may be worth more.

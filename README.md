@@ -4,7 +4,7 @@
 
 A Windows x64 price overlay for Path of Exile 2. Press **F9** for a single scan. Prices appear beside named rewards, exchange items and recognised inventory slots.
 
-## 0.7.0 preview
+## 0.7.0
 
 - F9 recognises Runeshape rows before looking for exchange grids and retries difficult text.
 - A mint outline and star identify the highest priced comparable reward stack. Ties share the highlight. Unpriced items may be worth more.
@@ -16,7 +16,7 @@ A Windows x64 price overlay for Path of Exile 2. Press **F9** for a single scan.
 ## Start playing
 
 1. Exit earlier copies and check your other hotkeys. Some tools bind F9 to the game exit command.
-2. Extract the Windows x64 ZIP to a writable folder. Keep **OCR** beside **ExileAssist-F9.exe** and run the executable as a normal user. This is an unsigned beta.
+2. Extract the Windows x64 ZIP to a writable folder. Keep **OCR** beside **ExileAssist-F9.exe** and run the executable as a normal user. This is an unsigned release.
 3. Check your league using the gold and teal tray icon. Use the English client in Windowed Fullscreen or Windowed mode.
 
 | Shortcut | In game |

@@ -1,7 +1,7 @@
-EXILE ASSIST   /   F9     0.7.0     Windows x64 test
+EXILE ASSIST   /   F9     0.7.0     Windows x64
 19 December 2026
 
-0.7.0 BETA
+NEW IN 0.7.0
 
 Press F9 with Runeshape open. A mint outline and star mark the highest
 priced known stack when at least two rewards can be compared. Exact ties
@@ -17,7 +17,7 @@ FIRST RUN
    Exiled Exchange 2 can bind F9 to /exit, which can log you out of the game.
 2. Extract the entire ZIP to a new local folder. Keep the OCR folder next
    to ExileAssist-F9.exe. Run that executable as a normal Windows user.
-   This is an unsigned personal test build. The .NET runtime is included.
+   This is an unsigned build. The .NET runtime is included.
 3. Look for the gold A with a teal crystal by the clock, including under hidden icons.
    Right-click to check the league. It starts on Conquerors of Wraeclast.
 4. Use the English PoE 2 client in Windowed Fullscreen or Windowed mode.
@@ -83,7 +83,7 @@ IF A PRICE IS MISSING
 
 The app contacts poe.ninja for estimates and GitHub for updates. Screen pixels and recognised text
 remain on this PC. The Windows app has no screenshot log or analytics. This
-is an unsigned beta. See the GitHub repository for build and test notes.
+is an unsigned release. See the GitHub repository for build and test notes.
 
 APP UPDATES
 
