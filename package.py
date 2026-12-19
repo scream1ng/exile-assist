@@ -7,6 +7,7 @@ Path("version.txt").write_text(version)
 files={name:Path("dist")/name for name in ["ExileAssist-F9.exe","OCR/tesseract55.dll","OCR/leptonica-1.87.0.dll"]}
 files.update({str(f):f for f in sorted(Path("Notices").glob("*")) if f.is_file()})
 files["START-HERE.txt"]=Path("START-HERE.txt")
+files["Notices/Exile-Assist-MIT.txt"]=Path("LICENSE")
 dest=f"Exile-Assist-{version}-Windows-x64.zip"
 with zipfile.ZipFile(dest,"w",zipfile.ZIP_DEFLATED) as z:
     for name,path in files.items():

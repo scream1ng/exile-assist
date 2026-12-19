@@ -5,7 +5,7 @@ on:
     paths: ['App/ExileAssist.csproj']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency: release-windows
 jobs:
   build:
@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+      - name: Audit locked dependencies
+        run: bash .github/audit.sh
       - name: Run Runeshape OCR regression
         env:
           OMP_THREAD_LIMIT: "1"
@@ -44,6 +46,8 @@ jobs:
           dotnet restore App --locked-mode
           dotnet publish App -c Release -r win-x64 --self-contained true --no-restore -o dist
           python3 package.py
+      - name: Scan packaged Windows binaries before release
+        run: bash .github/scan.sh Exile-Assist-*-Windows-x64.zip
       - uses: actions/upload-artifact@v4
         with:
           name: portable
@@ -53,6 +57,8 @@ jobs:
           retention-days: 1
           compression-level: 0
   release:
+    permissions:
+      contents: write
     needs: build
     runs-on: windows-latest
     timeout-minutes: 12

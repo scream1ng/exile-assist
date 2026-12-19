@@ -1,0 +1,57 @@
+name: Security
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dependencies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: bash .github/audit.sh
+  codeql:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: csharp, python, actions
+          build-mode: none
+      - uses: github/codeql-action/analyze@v4
+  published-zip:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify latest public ZIP and scan its contents
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$RUNNER_TEMP/latest.json"
+          asset=$(jq -er '[.assets[] | select(.name | endswith("-Windows-x64.zip"))] | if length==1 then .[0] else error("Expected one ZIP") end' "$RUNNER_TEMP/latest.json")
+          digest=$(jq -er '.digest | select(test("^sha256:[0-9a-f]{64}$")) | split(":")[1]' <<< "$asset")
+          id=$(jq -er '.id | numbers' <<< "$asset")
+          gh api "repos/$GITHUB_REPOSITORY/releases/assets/$id" -H 'Accept: application/octet-stream' > "$RUNNER_TEMP/latest.zip"
+          echo "$digest  $RUNNER_TEMP/latest.zip" | sha256sum --check
+          bash .github/scan.sh "$RUNNER_TEMP/latest.zip"

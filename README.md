@@ -34,3 +34,9 @@ Stable app updates are checked on startup and every six hours. The app validates
 [Build and replay](BUILD.md) · [Test coverage](TEST-CHECKLIST.txt) · [Credits and notices](Notices/References.txt)
 
 Independent community project. No affiliation with Grinding Gear Games or poe.ninja.
+
+## Licence and security
+
+Exile Assist's original code is available under the [MIT licence](LICENSE). Third-party code, OCR data, fonts, market data, names and game artwork retain their respective rights and terms. See [third-party notices](Notices/References.txt).
+
+[Security checks](https://github.com/scream1ng/exile-assist/actions/workflows/security.yml) · [Security and signing policy](SECURITY.md) · [Privacy](PRIVACY.md)
