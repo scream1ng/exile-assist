@@ -1,0 +1,118 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Threading;
+using Forms=System.Windows.Forms;
+namespace ExileAssist;
+
+internal sealed partial class Controller
+{
+    readonly DispatcherTimer updateTimer=new(){Interval=TimeSpan.FromHours(6)};
+    readonly Forms.ToolStripMenuItem checkUpdate=new("Check for app updates");
+    readonly CancellationTokenSource downloads=new();
+    string? staged;
+    bool checking;
+    string OptOut=>Path.Combine(folder,"no-auto-update");
+    void AddUpdater()
+    {
+        // Clean up only completed staging directories marked by this updater.
+        string[] folders;
+        try{folders=Directory.GetDirectories(AppContext.BaseDirectory,".update-*");}catch(Exception){folders=[];}
+        foreach(var path in folders){
+            if(!System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(path),@"^\.update-[a-f0-9]{32}$") || !File.Exists(Path.Combine(path,"done")))continue;
+            try{
+                foreach(string name in new[]{"OCR/tesseract55.dll","OCR/leptonica-1.87.0.dll",ReleaseAsset.Exe,"done"})File.Delete(Path.Combine(path,name));
+                Directory.Delete(Path.Combine(path,"OCR"));Directory.Delete(path);
+            }catch(Exception){}
+        }
+        var auto=new Forms.ToolStripMenuItem("Automatic app updates"){Checked=!File.Exists(OptOut),CheckOnClick=true};
+        auto.Click+=(_,_)=>{
+            try{
+                Directory.CreateDirectory(folder);
+                if(auto.Checked)File.Delete(OptOut);
+                else File.WriteAllText(OptOut,"off");
+                if(auto.Checked)CheckRelease(false);
+            }catch(IOException){auto.Checked=!File.Exists(OptOut);}
+            catch(UnauthorizedAccessException){auto.Checked=!File.Exists(OptOut);}
+        };
+        checkUpdate.Click+=(_,_)=>CheckRelease(true);
+        menu.Items.Add(auto);menu.Items.Add(checkUpdate);
+        updateTimer.Tick+=(_,_)=>{if(auto.Checked)CheckRelease(false);};
+    }
+    async void CheckRelease(bool manual)
+    {
+        if(checking||staged!=null||stopped)return;
+        checking=true;checkUpdate.Enabled=false;checkUpdate.Text="Checking GitHub…";
+        var ct=downloads.Token;
+        try{
+            var current=typeof(Controller).Assembly.GetName().Version!;
+            using var http=new HttpClient(new HttpClientHandler{UseCookies=false}){Timeout=TimeSpan.FromMinutes(6),MaxResponseContentBufferSize=200_000_000};
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("ExileAssist/"+current.ToString(3));
+            var json=await http.GetStringAsync(ReleaseAsset.Latest,ct);
+            var release=ReleaseAsset.Read(json,current);
+            if(release==null){
+                if(manual)Tip("Exile Assist","You have the latest stable version.");
+                return;
+            }
+            checkUpdate.Text="Downloading "+release.Version+"…";
+            string dir=Path.Combine(AppContext.BaseDirectory,".update-"+Guid.NewGuid().ToString("N"));
+            await Task.Run(async ()=>{
+                try{
+                    using var data=await http.GetStreamAsync(release.Url,ct);
+                    Directory.CreateDirectory(dir);
+                    using var archive=new FileStream(Path.Combine(dir,"release.zip"),FileMode.CreateNew,FileAccess.ReadWrite,FileShare.None,65536,FileOptions.DeleteOnClose);
+                    byte[] buffer=new byte[65536];
+                    int n;
+                    while((n=await data.ReadAsync(buffer,ct))>0){
+                        if(archive.Length+n>release.Size)throw new InvalidDataException();
+                        archive.Write(buffer,0,n);
+                    }
+                    release.Extract(archive,dir);
+                    var info=FileVersionInfo.GetVersionInfo(Path.Combine(dir,ReleaseAsset.Exe));
+                    if(new Version(info.FileMajorPart,info.FileMinorPart,info.FileBuildPart)!=release.Version)throw new InvalidDataException();
+                    ct.ThrowIfCancellationRequested();
+                }catch{if(Directory.Exists(dir))Directory.Delete(dir,true);throw;}
+            },ct);
+            if(stopped)return;
+            staged=dir;
+            checkUpdate.Text="Install "+release.Version+" on exit";
+            Tip("Update ready","Exit Exile Assist to install "+release.Version+". Reopen it normally.");
+        }catch(OperationCanceledException)when(ct.IsCancellationRequested){}
+        catch(Exception){if(!stopped){checkUpdate.Text="Update unavailable · retry";if(manual)Tip("Update unavailable","Check GitHub Releases and ensure the extracted folder is writable.",true);}}
+        finally{checking=false;checkUpdate.Enabled=staged==null;if(checkUpdate.Text?.EndsWith("…")==true)checkUpdate.Text="Check for app updates";}
+    }
+    void FinishUpdate()
+    {
+        updateTimer.Stop();downloads.Cancel();
+        if(staged==null)return;
+        try{
+            Process.Start(new ProcessStartInfo(Path.Combine(staged,ReleaseAsset.Exe)){UseShellExecute=false,ArgumentList={"--finish-update",Environment.ProcessId.ToString()}});
+        }catch(Exception){System.Windows.MessageBox.Show("Could not apply the update. Download the latest ZIP from GitHub Releases.");}
+    }
+    internal static int Install(int pid)
+    {
+        string source=Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
+        if(!System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(source),@"^\.update-[a-f0-9]{32}$"))return 1;
+        string root=Directory.GetParent(source)!.FullName;
+        var changed=new System.Collections.Generic.Stack<string>();
+        try{
+            try{using var previous=Process.GetProcessById(pid);if(!previous.WaitForExit(30000))return 1;}catch(ArgumentException){}
+            foreach(string name in new[]{"OCR/tesseract55.dll","OCR/leptonica-1.87.0.dll",ReleaseAsset.Exe}){
+                var target=Path.Combine(root,name);
+                var temp=Path.Combine(source,Path.GetFileName(name)+".new");
+                File.Copy(Path.Combine(source,name),temp);
+                File.Replace(temp,target,target+".previous",true);
+                changed.Push(target);
+            }
+            try{File.WriteAllText(Path.Combine(source,"done"),"");}catch(Exception){}
+            return 0;
+        }catch(Exception){
+            while(changed.TryPop(out var path))try{File.Move(path+".previous",path,true);}catch(Exception){}
+            System.Windows.MessageBox.Show("Could not install Exile Assist. Extract the latest GitHub release to a new folder.");
+            return 1;
+        }
+    }
+}

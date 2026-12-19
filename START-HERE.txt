@@ -1,0 +1,85 @@
+EXILE ASSIST   /   F9     0.6.0     Windows x64 test
+19 December 2026
+
+FIRST RUN
+
+1. Exit any earlier version from its teal tray icon. Close other F6, F8 or F9 tools. In particular,
+   Exiled Exchange 2 can bind F9 to /exit, which can log you out of the game.
+2. Extract the entire ZIP to a new local folder. Keep the OCR folder next
+   to ExileAssist-F9.exe. Run that executable as a normal Windows user.
+   This is an unsigned personal test build. The .NET runtime is included.
+3. Look for the gold A with a teal crystal by the clock, including under hidden icons.
+   Right-click to check the league. It starts on Conquerors of Wraeclast.
+4. Use the English PoE 2 client in Windowed Fullscreen or Windowed mode.
+   Open your inventory, hover a named item until the tooltip is visible,
+   press F9 once and leave the view still for a moment.
+5. Look immediately to the right of the item name. Labels also appear on
+   recognised inventory slots and beside named rewards. Press Esc to clear.
+
+HOW TO READ A LABEL
+ 
+F6 cycles Exalted → Chaos → Divine → Auto and redraws visible prices without
+a new scan. F8 opens the main menu. F9 scans the current game view.
+
+Runeshape rewards always show totals. For example, 3× → 8.29 means 8.29
+for all three together. A generic Rare Unique Item has no specific quote.
+
+Auto is the default on first launch and on upgrade from 0.5. The number and its
+icon identify the unit. Exalted is blue, Chaos is gold and Divine is orange.
+Each uses its own rate from the same poe.ninja response as the item.
+
+Press F8 with PoE 2 in focus to open display settings. This does not take a
+screenshot. Choose Exalted, Chaos, Divine or Auto. Auto chooses Divine from
+one Divine up, Chaos from one Chaos up to that threshold, and Exalted below.
+Choose Stack total or Per item for inventory. Preferences save on this PC.
+The exchange list always quotes one item. "ea" indicates a per-item value
+when the stack count could not be read in total mode.
+
+F8 or Esc closes the menu. F9 closes it and captures one new view. Only the
+menu accepts clicks. Price labels pass clicks through. Close other tools
+using F6, F8 or F9 before testing. These keys are reserved while the game has
+focus. The tray menu still controls league selection, scan key and exit.
+
+  ?       Uncertain identity or tier. Hover the item and press F9 again.
+  —       No usable quote in this league. Check the tray for data status.
+  2h      Saved price checked two hours ago. Quotes expire after 24 hours.
+  <0.01   Positive amount smaller than 0.01 in the selected currency.
+
+An item with no label may be obscured, missing from the catalogue, unreadable
+or unsupported. The checker skips randomly rolled rare gear. Prices are
+poe.ninja estimates. Please check expensive or ambiguous items in game.
+
+F9 takes one snapshot. It never clicks, types, copies the item to the clipboard
+or opens a browser. Press it again for a new view. Clicking outside the menu, scrolling, changing
+focus, moving or resizing the game, or waiting 12 seconds clears the overlay.
+Esc is active during a check or while settings are open. Exit from the tray to stop.
+
+IF A PRICE IS MISSING
+
+* If you see "SAMPLE PRICES", the earlier test program is still running.
+* A hover over the tray icon should say "in game" when the game has focus.
+  A busy key means another app has the shortcut. Choose F7 or F10 in the
+  tray only if necessary. A single scan key is active at a time.
+* If OCR is unavailable, first check the two DLLs in the OCR folder. You may
+  need Microsoft's Visual C++ x64 Redistributable for recent Visual Studio.
+  https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist
+* If capture is blank, use Windowed Fullscreen and try standard SDR output.
+  For ambiguous tiers or levels, show the complete tooltip before pressing F9.
+* The tray shows the feed count. A first download may take a short while.
+  A dated snapshot is included for the default league. Saved prices
+  for other leagues are kept separate. No other league supplies missing prices.
+* To remove the program, exit from the tray and delete the extracted folder.
+  Its economy cache is in %LOCALAPPDATA%\ExileAssist\F9.
+
+The app contacts poe.ninja for estimates and GitHub for updates. Screen pixels and recognised text
+remain on this PC. The Windows app has no screenshot log or analytics. This
+is an unsigned beta. See the GitHub repository for build and test notes.
+
+APP UPDATES
+
+A stable GitHub release is checked at startup and every six hours.
+Downloads are verified against the SHA-256 published by GitHub. Exit
+from the tray after the notification and reopen normally. Use a writable
+folder. The tray menu lets you disable automatic checks or check manually.
+An already prepared update installs on exit. Previous program files are
+kept with .previous suffixes. Extract a fresh ZIP if installation fails.

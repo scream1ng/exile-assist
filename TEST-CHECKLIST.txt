@@ -1,0 +1,79 @@
+EXILE ASSIST F9    /    0.6.0    /    Test notes, 19 December 2026
+
+Checks from 0.5
+
+  • Open Runeshape Combinations. Press F9 and check both Bauble quantities.
+    Press F6 repeatedly while prices are visible. Confirm the colours and
+    amounts change without rescanning and the cycle ends where it started.
+
+  • Press F8 without scanning. Check that the game keeps focus and the
+    settings menu opens. The initial selection is Auto. Select
+    orange Divine or gold Chaos, close with F8 and press F9. Check the
+    matching price icon and colour. Repeat with Auto.
+  • Compare Stack total with Per item. Restart and check the two choices
+    persist. Esc, F9 and a focus change should each close the menu.
+  • Two exchange replays used screenshots with earlier price labels
+    embedded. Those labels obscure parts of the original game view.
+
+Checked on the build host
+ 
+  • Both seven-row replays passed all name and quantity checks. A third
+    replay found Prismatic Alloy and three each of Greater Orb of
+    Transmutation and Greater Orb of Augmentation. Generic gear was skipped.
+
+  • Published a self-contained x64 Windows GUI build with .NET 10.
+  • Ran 1,986 automated checks. They include 1,500 possible word breaks in
+    unambiguous exchange names, simulated missing feeds, cache hits, rate
+    limits, cancellation, number parsing, tier marks and placement bounds.
+    The word-break checks use recognised words as input. They do not measure
+    how accurately the OCR engine can read every item in the game.
+  • Retrieved 24 poe.ninja feeds. The dated catalogue contains 1,463 records
+    and includes variants. A separate online .NET test returned a fresh quote
+    for Greater Resolve Rune. Quotes can change between scans.
+  • Replayed five screenshots using the same scanner and overlay renderer.
+    The item title and quantity 1/10 on the supplied rune screenshot gave
+    about 1.83 Exalted in the recorded snapshot. The game client was not running.
+    The selection outline and tooltip use one price. Other reads included
+    stacks of 3 and 20 Exalted Orbs, 19 Regal Orbs and 4 Vaal Orbs.
+  • Four essence rows, two expedition reward names, another rune and its
+    inventory, plus 29 of 30 exchange icons were matched in those examples.
+    One exchange picture remained ambiguous. A detection is not a guarantee
+    that the identity or quantity is correct on other screens.
+  • Replayed resized copies at 900, 1080, 1440 and 2160 pixels high. The
+    rune name survived these resizes. Some counts fell back to "ea".
+
+Still to check on a Windows 10/11 x64 PC with the game
+
+  1. Exit the earlier test and other F6, F8 or F9 tools. Start this version. Confirm
+     the tray league, then hover Greater Resolve Rune and press F9 once.
+     Expect an automatic price beside its title and no fixed sample labels.
+  2. Check an easy known stack and compare the total to the unit quote.
+     Move to another item, press F9, then press Esc before results arrive.
+     No late labels should appear.
+  3. Check that mouse clicks and scrolling reach the game. Try Alt-Tab
+     and a resize. The overlay should immediately disappear.
+  4. Show a wrapped reward name, an exchange item and a tiered currency.
+     Check the visible tier before relying on its price. Verify that a
+     different league never shows quotes from Conquerors of Wraeclast.
+
+Limitations
+
+  • Live Windows input, display composition and graphics-driver behaviour
+    still need an in-game check. The replay ran on Linux using Tesseract 5.5.
+  • Recognition is experimental. Any obscured text, boosted HDR highlights,
+    themed inventory tabs, small counts and similar artwork can cause misses
+    or wrong matches. The icon matcher targets ordinary inventory and stash
+    grids plus the exchange selector. Specialised stash tabs can need a hover.
+  • All 24 feeds are covered by the loader. Recognition depends on the visible
+    information. The built-in index uses 620 square pictures. Multi-slot art
+    and many unique items need a readable English name and identifying text.
+  • A variant or level with insufficient evidence may show a question mark.
+    F9 never requests trade listings or values random equipment modifiers.
+
+0.6 checks
+
+Two Runeshape screenshots recovered four single runes each, including
+Thane Girt's Rune of Wildness. Recheck this with and without hovering.
+Check that installing over 0.5 selects Auto once and saves future F6 changes.
+Release metadata and digest validation are tested offline. Verify actual
+Windows replacement, file locking and recovery on a disposable install.

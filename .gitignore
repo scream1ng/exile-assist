@@ -1,0 +1,9 @@
+bin/
+obj/
+dist/
+.vs/
+test-output/
+rendered/
+version.txt
+Exile-Assist-*-Windows-x64.zip
+*.user

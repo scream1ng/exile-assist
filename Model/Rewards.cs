@@ -1,0 +1,107 @@
+using System.Text.RegularExpressions;
+namespace ExileAssist;
+public static class Rewards
+{
+    static bool Paper(Frame f,int x,int y)
+    {
+        int i=(y*f.W+x)*4;
+        int delta=f.Pixels[i+2]-f.Pixels[i];
+        return f.Pixels[i+1]>127 && delta>7 && delta<95;
+    }
+    static IEnumerable<Area> Bands(Frame f)
+    {
+        int min=Math.Clamp(f.H/12,90,156);
+        List<(int y,int end)> edges=[];
+        for(int y=0;y<f.H;y++)
+        {
+            int n=0;
+            for(int x=0;x<f.W;x++)
+            {
+                if(Paper(f,x,y)){n++;continue;}
+                if(n>min)edges.Add((y,x));
+                n=0;
+            }
+        }
+        // A run of aligned right edges remains even when the name has dark letters.
+        foreach(var cluster in edges.GroupBy(p=>p.end/14).Where(g=>g.Count()>=10).OrderByDescending(g=>g.Count()).Take(10))
+        {
+            int right=cluster.Select(p=>p.end).Order().ElementAt(cluster.Count()/2);
+            int x0=Math.Max(0,right-min);
+            int start=-1;
+            List<Area> rows=[];
+            for(int y=0;y<f.H;y++)
+            {
+                int count=0;
+                for(int x=x0;x<right;x+=2)if(Paper(f,x,y))count++;
+                if(count>min*.17f)
+                {
+                    if(start<0)start=y;
+                    continue;
+                }
+                if(start<0)continue;
+                if(y+5<f.H){int ahead=0;for(int x=x0;x<right;x+=2)if(Paper(f,x,y+5))ahead++;if(ahead>min*.17f)continue;}
+                int h=y-start;
+                if(h>=21 && h<=Math.Clamp(f.H*.088f,72,200) && right>=h*3 && cluster.Any(e=>e.y>=start&&e.y<y))
+                    rows.Add(new(0,start,right,h));
+                start=-1;
+            }
+            foreach(var r in rows)
+                if(rows.Any(q=>Math.Abs(q.H-r.H)<r.H*.23 && Math.Abs(Math.Abs(q.Y-r.Y)-r.H*1.21f)<r.H*.18))
+                {
+                    yield return r;
+                    // The final row can merge into the empty parchment below.
+                    float next=r.Y+r.H*1.21f;
+                    if(next+r.H<f.H && Paper(f,right-25,(int)next+6))
+                        yield return r with{Y=next};
+                }
+        }
+    }
+    public static List<Hit> Find(Frame f,Book book,Ocr engine,CancellationToken token)
+    {
+        var list=new List<Hit>();
+        foreach(var rect in Bands(f))
+        {
+            token.ThrowIfCancellationRequested();
+            int right=(int)rect.Right,mid=(int)rect.MidY,h=(int)rect.H;
+            if(list.Any(i=>Math.Abs(i.Box.Right-right)<h && Math.Abs(i.Box.MidY-mid)<h*.5f))continue;
+            int edge=right;
+            while(right>edge-16 && !Paper(f,right-2,mid))right--;
+            if(right<=edge-16)right=edge;
+            int last=right,left=right;
+            int top=mid-(int)(h*.3),bottom=mid+(int)(h*.3);
+            for(int x=right-3;x>=Math.Max(0,right-h*10);x--)
+            {
+                int ink=0;
+                for(int y=top;y<bottom;y++)if(f.Light(x,y)<98)ink++;
+                // A vertical rule between the recipe symbols and quantity runs
+                // almost the full row height. Never parse it as digits.
+                if(right-x>h*1.5 && ink>=(bottom-top)*.85 &&
+                   f.Light(x,mid-h*2/5)<135 && f.Light(x,mid+h*2/5)<135)break;
+                if(ink>=2){left=x;last=x;}
+                if(last-x>h*.268)break;
+            }
+            if(right-left<h*1.5)continue;
+            foreach(int threshold in new[]{0,110,86})
+            {
+                int w=(right-left)*2+36,height=(bottom-top)*2+24;
+                byte[] pixels=new byte[w*height];Array.Fill(pixels,(byte)255);
+                for(int y=top;y<bottom;y++)for(int x=left;x<right-1;x++)
+                {
+                    int lum=f.Light(x,y);
+                    byte v=(byte)(threshold==0?Math.Clamp((lum-46)*2,0,255):lum<threshold?0:255);
+                    int p=(12+(y-top)*2)*w+18+(x-left)*2;
+                    pixels[p]=pixels[p+1]=pixels[p+w]=pixels[p+w+1]=v;
+                }
+                var text=string.Join(" ",engine.Read(pixels,w,height,7).Select(r=>r.Text));
+                var m=Regex.Match(text,@"(?<![a-zA-Z0-9|])([1-9][0-9]?|[Il])\s*[xX×]\s*(.+)$");
+                if(!m.Success || !int.TryParse(m.Groups[1].Value.Replace('I','1').Replace('l','1'),out int qty) || qty<1)continue;
+                var key=Book.Clean(m.Groups[2].Value);
+                if(!book.Names.TryGetValue(key,out var items)||items.Length!=1||items[0].Stash)continue;
+                var item=items[0];
+                list.Add(new(new(left,top,right-left,bottom-top),SourceKind.Reward,item.Name,item,qty));
+                break;
+            }
+        }
+        return list;
+    }
+}

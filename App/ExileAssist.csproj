@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>none</DebugType>
+    <AssemblyName>ExileAssist-F9</AssemblyName>
+    <Version>0.6.0</Version>
+    <Description>Exile Assist F9 · Local item recognition and poe.ninja pricing</Description>
+    <Product>Exile Assist F9</Product>
+    <Copyright>Independent community tool · 2026</Copyright>
+    <Nullable>enable</Nullable>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets/App.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Model/Model.csproj" />
+    <EmbeddedResource Include="Assets/App.ico" LogicalName="Tray.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="TesseractOCR" Version="5.5.9" GeneratePathProperty="true" ExcludeAssets="all" PrivateAssets="all" />
+    <Content Include="$(PkgTesseractOCR)/runtimes/win-x64/native/*.dll" Link="OCR/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+</Project>

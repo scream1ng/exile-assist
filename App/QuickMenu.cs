@@ -1,0 +1,63 @@
+using System;
+using System.Windows.Forms;
+using System.Drawing;
+using System.Drawing.Imaging;
+namespace ExileAssist;
+
+internal sealed class QuickMenu:Form
+{
+    readonly Renderer renderer;
+    readonly Action changed,clear;
+    int hover=-1;
+    float factor=1;
+    string league="",key="F9";
+    protected override bool ShowWithoutActivation=>true;
+    protected override CreateParams CreateParams
+    {
+        get{var p=base.CreateParams;p.ExStyle|=0x08000080;return p;}
+    }
+    protected override void WndProc(ref Message m)
+    {
+        if(m.Msg==0x21){m.Result=3;return;}
+        base.WndProc(ref m);
+    }
+    public QuickMenu(Renderer r,Action change,Action dismiss)
+    {
+        renderer=r;changed=change;clear=dismiss;
+        StartPosition=FormStartPosition.Manual;FormBorderStyle=FormBorderStyle.None;
+        ShowInTaskbar=false;TopMost=true;AutoScaleMode=AutoScaleMode.None;
+        DoubleBuffered=true;BackColor=Color.FromArgb(16,19,22);
+    }
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        using var raw=renderer.Menu(factor,league,key,hover);
+        using var bmp=new Bitmap(raw.Width,raw.Height,raw.RowBytes,PixelFormat.Format32bppPArgb,raw.GetPixels());
+        e.Graphics.DrawImageUnscaled(bmp,0,0);
+    }
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        int next=Renderer.MenuHit(e.X/factor,e.Y/factor);
+        if(next==hover)return;
+        hover=next;Cursor=hover<0?Cursors.Default:Cursors.Hand;Invalidate();
+    }
+    protected override void OnMouseLeave(EventArgs e){hover=-1;Invalidate();}
+    protected override void OnMouseClick(MouseEventArgs e)
+    {
+        if(e.Button!=MouseButtons.Left)return;
+        int id=Renderer.MenuHit(e.X/factor,e.Y/factor);
+        if(id<0)return;
+        if(id==6){clear();return;}
+        if(id<4)renderer.Mode=(CurrencyMode)id;
+        else renderer.StackTotals=id==4;
+        changed();Invalidate();
+    }
+    public bool UnderPointer=>Visible && Bounds.Contains(System.Windows.Forms.Cursor.Position);
+    public void Present(Target t,string name,string scan)
+    {
+        league=name;key=scan;hover=-1;
+        factor=Math.Clamp(Math.Min(t.Width/1280f,t.Height/1080f),.78f,2.5f);
+        int w=(int)Math.Round(Renderer.MenuWidth*factor),h=(int)Math.Round(Renderer.MenuHeight*factor);
+        Bounds=new Rectangle(t.Left+(t.Width-w)/2,t.Top+(t.Height-h)/2,w,h);
+        Show();Invalidate();
+    }
+}

@@ -1,0 +1,32 @@
+Exile Assist F9 0.6.0 — independent beta
+This product is not affiliated with or endorsed by Grinding Gear Games.
+Path of Exile 2, game imagery and item names belong to Grinding Gear Games.
+Game assets are referenced for private identification and price annotation.
+
+Market data and item pictures
+https://poe.ninja/docs/api
+https://poe.ninja/poe2/economy/conquerorsofwraeclast/currency
+https://assets.poe.ninja/poe2/items/
+The initial league data was collected on 19 December 2026. Item pictures
+are used for local image comparison and verified tooltip thumbnails.
+The app does not reproduce the economy website or request build profiles.
+
+Chaos Orb unit picture, used with the repository licence in poe-price-check-MIT.txt
+https://github.com/nokranger/poe-price-check/blob/e2a82efe5773de6dfda90ca36b4bf0cb3093bcf1/img/chaos.png
+The same repository provided four public test screenshots. Its screenshots
+and the user's own capture are excluded from the program and source archive.
+
+Exiled Exchange 2 shortcut reference, v1.0.104
+https://github.com/Kvan7/Exiled-Exchange-2/blob/a025aebee21c7cda8076186806df482bba791204/renderer/src/web/Config.ts#L171-L181
+No Exiled Exchange 2 code is bundled.
+
+Tesseract 5.5 and Leptonica 1.87 native Windows builds via TesseractOCR 5.5.9
+https://www.nuget.org/packages/TesseractOCR/5.5.9
+https://github.com/tesseract-ocr/tesseract
+https://github.com/DanBloomberg/leptonica
+English model from tessdata_fast, provided by tesseract-ocr-eng.
+See tesseract.txt, leptonica.txt, Tesseract-English.txt and Apache-2.0.txt.
+
+Inter Regular and Bold — https://rsms.me/inter/ (Inter-OFL.txt)
+SkiaSharp 3.119.4 — https://github.com/mono/SkiaSharp (Skia* notices)
+.NET 10 desktop runtime — https://dotnet.microsoft.com/ (remaining notices)
