@@ -1,4 +1,4 @@
-EXILE ASSIST   /   F9     0.6.1     Windows x64 test
+EXILE ASSIST   /   F9     0.6.2     Windows x64 test
 19 December 2026
 
 FIRST RUN
@@ -17,7 +17,7 @@ FIRST RUN
    recognised inventory slots and beside named rewards. Press Esc to clear.
 
 HOW TO READ A LABEL
- 
+
 F6 cycles Exalted → Chaos → Divine → Auto and redraws visible prices without
 a new scan. F8 opens the main menu. F9 scans the current game view.
 
@@ -76,6 +76,10 @@ remain on this PC. The Windows app has no screenshot log or analytics. This
 is an unsigned beta. See the GitHub repository for build and test notes.
 
 APP UPDATES
+
+Press F8 to see the version currently running and check for updates.
+When a verified download is ready, click Exit and install. Reopen
+Exile Assist and check F8 again to confirm the new version.
 
 A stable GitHub release is checked at startup and every six hours.
 Downloads are verified against the SHA-256 published by GitHub. Exit

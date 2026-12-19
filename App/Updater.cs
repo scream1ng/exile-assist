@@ -16,8 +16,23 @@ internal sealed partial class Controller
     string? staged;
     bool checking;
     string OptOut=>Path.Combine(folder,"no-auto-update");
+    string previousVersion="";
+    void ShowPhase(UpdatePhase phase,string detail="")=>
+        quick.ShowUpdate(new(Program.Running,phase,detail,previousVersion));
+    void MenuUpdate()
+    {
+        if(staged!=null){app.Shutdown();return;}
+        CheckRelease(true);
+    }
     void AddUpdater()
     {
+        // The installer keeps the previous binary next to the running copy.
+        try{
+            var info=FileVersionInfo.GetVersionInfo(Path.Combine(AppContext.BaseDirectory,ReleaseAsset.Exe+".previous"));
+            var prior=new Version(info.FileMajorPart,info.FileMinorPart,info.FileBuildPart);
+            if(prior<Version.Parse(Program.Running))previousVersion=prior.ToString(3);
+        }catch(Exception){}
+        ShowPhase(UpdatePhase.Idle);
         // Clean up only completed staging directories marked by this updater.
         string[] folders;
         try{folders=Directory.GetDirectories(AppContext.BaseDirectory,".update-*");}catch(Exception){folders=[];}
@@ -46,17 +61,21 @@ internal sealed partial class Controller
     {
         if(checking||staged!=null||stopped)return;
         checking=true;checkUpdate.Enabled=false;checkUpdate.Text="Checking GitHub…";
+        ShowPhase(UpdatePhase.Checking);
         var ct=downloads.Token;
         try{
             var current=typeof(Controller).Assembly.GetName().Version!;
             using var http=new HttpClient(new HttpClientHandler{UseCookies=false}){Timeout=TimeSpan.FromMinutes(6),MaxResponseContentBufferSize=200_000_000};
             http.DefaultRequestHeaders.UserAgent.ParseAdd("ExileAssist/"+current.ToString(3));
             var json=await http.GetStringAsync(ReleaseAsset.Latest,ct);
+            if(stopped)return;
             var release=ReleaseAsset.Read(json,current);
             if(release==null){
+                ShowPhase(UpdatePhase.Current,DateTime.Now.ToString("HH:mm"));
                 if(manual)Tip("Exile Assist","You have the latest stable version.");
                 return;
             }
+            ShowPhase(UpdatePhase.Downloading,release.Version.ToString());
             checkUpdate.Text="Downloading "+release.Version+"…";
             string dir=Path.Combine(AppContext.BaseDirectory,".update-"+Guid.NewGuid().ToString("N"));
             await Task.Run(async ()=>{
@@ -78,10 +97,11 @@ internal sealed partial class Controller
             },ct);
             if(stopped)return;
             staged=dir;
+            ShowPhase(UpdatePhase.Ready,release.Version.ToString());
             checkUpdate.Text="Install "+release.Version+" on exit";
             Tip("Update ready","Exit Exile Assist to install "+release.Version+". Reopen it normally.");
         }catch(OperationCanceledException)when(ct.IsCancellationRequested){}
-        catch(Exception){if(!stopped){checkUpdate.Text="Update unavailable · retry";if(manual)Tip("Update unavailable","Check GitHub Releases and ensure the extracted folder is writable.",true);}}
+        catch(Exception){if(!stopped){ShowPhase(UpdatePhase.Failed);checkUpdate.Text="Update unavailable · retry";if(manual)Tip("Update unavailable","Check GitHub Releases and ensure the extracted folder is writable.",true);}}
         finally{checking=false;checkUpdate.Enabled=staged==null;if(checkUpdate.Text?.EndsWith("…")==true)checkUpdate.Text="Check for app updates";}
     }
     void FinishUpdate()

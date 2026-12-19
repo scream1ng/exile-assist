@@ -230,7 +230,16 @@ Group("Every word break in the exchange catalogue",()=>{
 });
 Group("Overlay positions and image matching",()=>{
     using var demo=new Renderer();
-    using var panel=demo.Menu(1.5f,Feeds.DefaultLeague,"F9");
+    var view=new UpdateView("0.6.2",UpdatePhase.Current,"19:42","0.6.1");
+    foreach(var phase in Enum.GetValues<UpdatePhase>()){
+        var state=view with{Phase=phase,Detail="0.6.3"};
+        Check(state.Busy==(phase==UpdatePhase.Checking || phase==UpdatePhase.Downloading),"busy guard");
+        Check((state.Button=="Exit and install")==(phase==UpdatePhase.Ready),"exit only if verified");
+        Check(state.Running=="0.6.2" && !string.IsNullOrEmpty(state.Status),"running version stays fixed");
+        using var frame=demo.Menu(.76f,Feeds.DefaultLeague,"F9",state,7);
+        Check(frame.Height<=360 && Renderer.MenuHit(285,371)==7,"compact update button");
+    }
+    using var panel=demo.Menu(1.5f,Feeds.DefaultLeague,"F9",view);
     using var menuPng=panel.Encode(SKEncodedImageFormat.Png,100);
     File.WriteAllBytes(Path.Combine(output,"settings.png"),menuPng.ToArray());
     for(int i=0;i<Renderer.Controls.Length;i++){var r=Renderer.Controls[i];Check(Renderer.MenuHit(r.X+r.W/2,r.MidY)==i,"menu targets");}

@@ -25,6 +25,8 @@ A Windows x64 price overlay for Path of Exile 2. Press **F9** for a single scan.
 
 OCR runs locally. Screenshots stay on your PC. The app requests cached economy estimates directly from [poe.ninja](https://poe.ninja/docs/api). In-game offers can differ. Some effects, partially hidden names and quantities can confuse OCR. Verify expensive trades in game.
 
+**F8** shows the running version and a **Check for updates** button. A verified download changes the button to **Exit and install**. Reopen the app and check the version in F8 to confirm the upgrade.
+
 Stable app updates are checked on startup and every six hours. The app validates the release URL, version, size and GitHub SHA-256 digest before staging the runtime files. Exit the tray app after the update notification, then launch again. Disable automatic checks in the tray if preferred. Updates trust this repository and GitHub. Builds are unsigned. The current upgrade path uses the Windows portable folder layout.
 
 [Build and replay](BUILD.md) · [Test coverage](TEST-CHECKLIST.txt) · [Credits and notices](Notices/References.txt)

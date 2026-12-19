@@ -13,6 +13,7 @@ using Icon=System.Drawing.Icon;
 namespace ExileAssist;
 internal static class Program
 {
+    internal static readonly string Running=typeof(Program).Assembly.GetName().Version!.ToString(3);
     [STAThread]
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     public static int Main(string[] args)
@@ -22,7 +23,7 @@ internal static class Program
         using var single=new Mutex(true,@"Local\ExileAssist.F9.Demo.01",out bool first);
         if(!first)
         {
-            MessageBox.Show("Exile Assist is already running. Exit the earlier copy via the gold and teal tray icon before starting version 0.6.1.",
+            MessageBox.Show("Exile Assist is already running. Exit the earlier copy via the gold and teal tray icon before starting version "+Running+".",
                 "Exile Assist F9",MessageBoxButton.OK,MessageBoxImage.Information);
             return 0;
         }
@@ -90,7 +91,7 @@ internal sealed partial class Controller:IDisposable
             if(options.Length is 2 or 3 && Enum.TryParse<CurrencyMode>(options[0],out var mode) && Enum.IsDefined(mode) && bool.TryParse(options[1],out bool stacks))
             { renderer.Mode=options.Length==3 && options[2]=="v2"?mode:CurrencyMode.Auto;renderer.StackTotals=stacks; }
         }catch(Exception e)when(e is IOException or UnauthorizedAccessException){}
-        quick=new(renderer,SaveDisplay,Dismiss);
+        quick=new(renderer,SaveDisplay,Dismiss,MenuUpdate);
 
         layer=new LayerWindow(WindowMessage);
         currency=new(k=>Native.Bind(layer.Handle,CurrencyID,k),()=>Native.UnregisterHotKey(layer.Handle,CurrencyID));
@@ -101,9 +102,9 @@ internal sealed partial class Controller:IDisposable
         using var source=typeof(Controller).Assembly.GetManifestResourceStream("Tray.ico")??throw new InvalidOperationException("Missing tray icon.");
         using var loaded=new Icon(source,32,32);
         icon=(Icon)loaded.Clone();
-        tray=new Forms.NotifyIcon {Icon=icon,ContextMenuStrip=menu,Text="Exile Assist 0.6.1 · F9"};
+        tray=new Forms.NotifyIcon {Icon=icon,ContextMenuStrip=menu,Text="Exile Assist "+Program.Running+" · F9"};
         menu.ShowImageMargin=false;menu.ShowCheckMargin=true;
-        menu.Items.Add(new Forms.ToolStripMenuItem("Exile Assist 0.6.1  ·  poe.ninja  ·  F6 currency  ·  F8 settings"){Enabled=false});
+        menu.Items.Add(new Forms.ToolStripMenuItem("Exile Assist "+Program.Running+"  ·  poe.ninja  ·  F6 currency  ·  F8 settings"){Enabled=false});
         menu.Items.Add(status);
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add(leagues);
@@ -168,7 +169,7 @@ internal sealed partial class Controller:IDisposable
     {
         tray.Visible=true;SaveDisplay();Watch();pulse.Start();Refresh();refreshClock.Start();updateTimer.Start();
         if(!File.Exists(OptOut))CheckRelease(false);
-        if(!conflictReported)Tip("Exile Assist 0.6.1 · "+market.League,
+        if(!conflictReported)Tip("Exile Assist "+Program.Running+" · "+market.League,
             "Close Exiled Exchange 2 if F9 runs /exit. Hover an item in PoE 2 and press F9 once. F8 opens settings. F6 changes currency.");
     }
     void Tip(string title,string message,bool warn=false)=>tray.ShowBalloonTip(6500,title,message,warn?Forms.ToolTipIcon.Warning:Forms.ToolTipIcon.Info);
@@ -230,7 +231,7 @@ internal sealed partial class Controller:IDisposable
             Tip("Scan key unavailable",session.KeyName+" is in use. Close other price checkers or choose Scan key in the tray.",true);
         }
         string state=scan.Failed?"key busy":active.HasValue?"in game":"waiting for game";
-        string label="Exile Assist 0.6.1 · "+session.KeyName+" · "+state;
+        string label="Exile Assist "+Program.Running+" · "+session.KeyName+" · "+state;
         if(tray.Text!=label)tray.Text=label;
     }
     nint WindowMessage(nint hwnd,int msg,nint wp,nint lp,ref bool handled)

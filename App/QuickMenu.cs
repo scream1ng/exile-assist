@@ -7,7 +7,15 @@ namespace ExileAssist;
 internal sealed class QuickMenu:Form
 {
     readonly Renderer renderer;
-    readonly Action changed,clear;
+    readonly Action changed,clear,updateAction;
+    UpdateView update=new(Program.Running,UpdatePhase.Idle);
+    public void ShowUpdate(UpdateView value)
+    {
+        update=value;
+        SetPointer();
+        Invalidate();
+    }
+    void SetPointer()=>Cursor=hover<0 || hover==7 && update.Busy?Cursors.Default:Cursors.Hand;
     int hover=-1;
     float factor=1;
     string league="",key="F9";
@@ -21,16 +29,16 @@ internal sealed class QuickMenu:Form
         if(m.Msg==0x21){m.Result=3;return;}
         base.WndProc(ref m);
     }
-    public QuickMenu(Renderer r,Action change,Action dismiss)
+    public QuickMenu(Renderer r,Action change,Action dismiss,Action updateClick)
     {
-        renderer=r;changed=change;clear=dismiss;
+        renderer=r;changed=change;clear=dismiss;updateAction=updateClick;
         StartPosition=FormStartPosition.Manual;FormBorderStyle=FormBorderStyle.None;
         ShowInTaskbar=false;TopMost=true;AutoScaleMode=AutoScaleMode.None;
         DoubleBuffered=true;BackColor=Color.FromArgb(16,19,22);
     }
     protected override void OnPaint(PaintEventArgs e)
     {
-        using var raw=renderer.Menu(factor,league,key,hover);
+        using var raw=renderer.Menu(factor,league,key,update,hover);
         using var bmp=new Bitmap(raw.Width,raw.Height,raw.RowBytes,PixelFormat.Format32bppPArgb,raw.GetPixels());
         e.Graphics.DrawImageUnscaled(bmp,0,0);
     }
@@ -38,7 +46,7 @@ internal sealed class QuickMenu:Form
     {
         int next=Renderer.MenuHit(e.X/factor,e.Y/factor);
         if(next==hover)return;
-        hover=next;Cursor=hover<0?Cursors.Default:Cursors.Hand;Invalidate();
+        hover=next;SetPointer();Invalidate();
     }
     protected override void OnMouseLeave(EventArgs e){hover=-1;Invalidate();}
     protected override void OnMouseClick(MouseEventArgs e)
@@ -46,6 +54,7 @@ internal sealed class QuickMenu:Form
         if(e.Button!=MouseButtons.Left)return;
         int id=Renderer.MenuHit(e.X/factor,e.Y/factor);
         if(id<0)return;
+        if(id==7){if(!update.Busy)updateAction();return;}
         if(id==6){clear();return;}
         if(id<4)renderer.Mode=(CurrencyMode)id;
         else renderer.StackTotals=id==4;
@@ -55,7 +64,7 @@ internal sealed class QuickMenu:Form
     public void Present(Target t,string name,string scan)
     {
         league=name;key=scan;hover=-1;
-        factor=Math.Clamp(Math.Min(t.Width/1280f,t.Height/1080f),.78f,2.5f);
+        factor=Math.Clamp(Math.Min(t.Width/1280f,t.Height/1080f),.76f,2.5f);
         int w=(int)Math.Round(Renderer.MenuWidth*factor),h=(int)Math.Round(Renderer.MenuHeight*factor);
         Bounds=new Rectangle(t.Left+(t.Width-w)/2,t.Top+(t.Height-h)/2,w,h);
         Show();Invalidate();

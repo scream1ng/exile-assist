@@ -1,7 +1,7 @@
-Download the **Windows-x64.zip** asset, extract it to a writable folder and run **ExileAssist-F9.exe**. Keep the OCR folder alongside it. This beta is unsigned.
+Press **F8** in game to see your running version and check for updates. If a previous executable is present, the header also shows the version you upgraded from.
 
-- Auto picks Divine, Chaos or Exalted. F6 changes currency, F8 opens settings and F9 scans.
-- Fixed missing prices when Runeshape rewards wrap underneath the recipe symbols. Duplicate names keep their own quantities and totals.
-- New gold and teal icon. Stable updates are checked on startup and applied on exit.
+- **Check for updates** uses the same GitHub updater as the tray menu.
+- **Up to date** shows the time of the last successful check.
+- **Exit and install** appears after a newer download has been verified. Reopen Exile Assist after installation and confirm the new version in F8.
 
-Close earlier versions and check for F9 conflicts before launching. Prices are estimates. Windows gameplay and automatic replacement still need live testing.
+For 0.6.0 or 0.6.1, use **Check for app updates** in the tray, wait for the ready notification, exit the app and reopen it. Alternatively extract the Windows x64 ZIP to a new folder and run ExileAssist-F9.exe. This beta is unsigned.
