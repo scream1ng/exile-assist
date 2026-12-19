@@ -20,6 +20,7 @@ public sealed class Book
     public readonly string League;
     public readonly Quote[] Items;
     public readonly Dictionary<string,Quote[]> Names,Images;
+    public readonly Dictionary<string,Quote[]> CompactNames;
     public readonly HashSet<string> FirstWords;
     public readonly int Count;
     public Book(string league,IEnumerable<Quote> items)
@@ -27,6 +28,7 @@ public sealed class Book
         League=league;Items=items.ToArray();
         Names=Items.GroupBy(x=>x.Title).ToDictionary(g=>g.Key,g=>g.ToArray());
         Images=Items.Where(x=>x.Art!="").GroupBy(x=>x.Art).ToDictionary(g=>g.Key,g=>g.ToArray());
+        CompactNames=Items.GroupBy(x=>x.Title.Replace(" ","")).ToDictionary(g=>g.Key,g=>g.ToArray());
         FirstWords=Names.Keys.Select(x=>x.Split(' ')[0]).ToHashSet();
         Count=Items.Select(i=>i.Feed).Distinct().Count();
     }
@@ -155,7 +157,7 @@ public sealed class Market : IDisposable
         client.Timeout=TimeSpan.FromSeconds(18);
         client.MaxResponseContentBufferSize=15*1024*1024;
         string? contact=Environment.GetEnvironmentVariable("EXILEASSIST_PUBLIC_CONTACT");
-        string agent="ExileAssist-F9/0.6.6 (+https://github.com/scream1ng/exile-assist/issues)";
+        string agent="ExileAssist-F9/0.7.0 (+https://github.com/scream1ng/exile-assist/issues)";
         if(contact!=null && Regex.IsMatch(contact,@"^[a-zA-Z0-9@._+:/\-]{4,115}$"))agent+=" (contact "+contact+")";
         client.DefaultRequestHeaders.UserAgent.ParseAdd(agent);
         client.DefaultRequestHeaders.Accept.ParseAdd("application/json");

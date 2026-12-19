@@ -4,6 +4,7 @@ namespace ExileAssist;
 public enum SourceKind { Title, Row, Cell, Exchange, Card, Reward, GemHeader }
 public sealed record Hit(Area Box, SourceKind Source, string Name, Quote? Quote, int? Quantity, string? Art=null, bool Selected=false)
 {
+    public Area? RewardBand{get;init;}
     public string Picture=>Art??Quote?.Art??"";
     public decimal? Value(DateTimeOffset now)=>Quote is {} q && Book.Usable(q,now)?q.Chaos*(Quantity??1):null;
     public string Display(DateTimeOffset now)
@@ -14,7 +15,10 @@ public sealed record Hit(Area Box, SourceKind Source, string Name, Quote? Quote,
         return Book.Amount(amount)+(amount!=null && Quantity==null?" ea":"");
     }
 }
-public sealed record Result(int Width,int Height,string League,List<Hit> Hits,string? Message=null);
+public sealed record Result(int Width,int Height,string League,List<Hit> Hits,string? Message=null)
+{
+    public ScanInfo Info{get;init;}=ScanInfo.Empty;
+}
 public static class Recognition
 {
     static readonly Regex Prefix=new(@"^(?:(\d{1,5})(?:\s*[xX×])?|[xX×]\s*(\d{1,5}))\s+",RegexOptions.Compiled);
@@ -140,15 +144,19 @@ public static class Recognition
         return found;
     }
 
-    public static Result Scan(Frame frame,Book book,Ocr? ocr,IconIndex icons,CancellationToken token=default)
+    public static Result Scan(Frame frame,Book book,Ocr? ocr,IconIndex icons,CancellationToken token=default,Contrast profile=Contrast.Auto)
     {
         float unit=Scale(frame.W,frame.H);
         token.ThrowIfCancellationRequested();
-        var rows=ocr?.Screen(frame,2)??[];
+        var trace=new ScanTrace();
+        var rewards=ocr==null?new List<Hit>():Rewards.Find(frame,book,ocr,token,profile,trace);
+        token.ThrowIfCancellationRequested();
+        // Keep tooltip OCR even with a parchment open. A hovered icon may cover the quantity.
+        var rows=ocr?.Screen(frame,profile switch{Contrast.Dim=>3,Contrast.Bright=>1,_=>2})??[];
         token.ThrowIfCancellationRequested();
         var hits=FromRows(book,rows,unit,rect=>ocr?.Stack(frame,rect));
         bool exchange=rows.Any(r=>Book.Clean(r.Text)=="CURRENCY EXCHANGE");
-        var panels=Cards.Locate(frame);
+        var panels=rewards.Count>=2 && !exchange ? [] : Cards.Locate(frame);
         if(panels.Count>0)
         {
             float left=panels.Min(p=>p.X),right=left+panels[0].W*3.1f;
@@ -156,7 +164,7 @@ public static class Recognition
             hits.AddRange(Cards.Read(frame,panels,book,ocr,icons,token));
             exchange=false;
         }
-        if(ocr!=null)foreach(var reward in Rewards.Find(frame,book,ocr,token))
+        foreach(var reward in rewards)
         {
             hits.RemoveAll(h=>h.Box.Overlaps(reward.Box));hits.Add(reward);
         }
@@ -191,11 +199,18 @@ public static class Recognition
                 hits.AddRange(gems);
             }
         }
+        if(ocr!=null && hits.Count==0 && panels.Count==0 && !exchange){
+            token.ThrowIfCancellationRequested();
+            trace.Retries++;
+            var alternate=ocr.Screen(frame,profile==Contrast.Auto?1:2);
+            hits.AddRange(FromRows(book,alternate,unit,rect=>ocr.Stack(frame,rect)));
+            if(hits.Count>0)rows=alternate;
+        }
         string? message=ocr==null?"OCR unavailable. Check the OCR folder and Visual C++ x64 runtime.":
             book.Count==0?"Waiting for league prices…":
             hits.Count==0?"No clear match. Hover an item and scan again.":
             hits.All(h=>h.Quote==null)?"Tier unclear. Hover the item and scan again.":null;
-        return new(frame.W,frame.H,book.League,hits,message);
+        return new(frame.W,frame.H,book.League,hits,message){Info=trace.Summary(hits,rows.Count,exchange)};
     }
     public static float Scale(int w,int h)=>Math.Clamp(Math.Min(h/1080f,w/1680f),.58f,3.8f);
 }

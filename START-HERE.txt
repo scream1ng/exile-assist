@@ -1,5 +1,15 @@
-EXILE ASSIST   /   F9     0.6.6     Windows x64 test
+EXILE ASSIST   /   F9     0.7.0     Windows x64 test
 19 December 2026
+
+0.7.0 BETA
+
+Press F9 with Runeshape open. A mint outline and star mark the highest
+priced known stack when at least two rewards can be compared. Exact ties
+share the highlight. Unpriced rewards may be more valuable.
+F8 > Pricing controls highlighting and the minimum stack value. Click
+Show all to choose a currency, then use + or - (Shift for steps of 10).
+F8 > Recognition shows the last scan. Try Dim or Bright and rescan with F9
+if text is hard to read. Settings are shared with earlier versions.
 
 FIRST RUN
 

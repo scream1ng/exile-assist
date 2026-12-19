@@ -1,6 +1,6 @@
 # Exile Assist privacy
 
-Pressing F9 captures the visible game area for local text and icon recognition. The Windows overlay does not upload or save screenshots, recognised text or inventory contents. The separate developer Replay tool writes annotated images to a local folder when explicitly run.
+Pressing F9 captures the visible game area for local text and icon recognition. The Windows overlay does not upload or save screenshots, recognised text or inventory contents. F8 shows up to five text samples from the last scan in memory until replaced or the app exits. The separate developer Replay tool writes annotated images to a local folder when explicitly run.
 
 The app stores preferences and cached market information under `%LOCALAPPDATA%\ExileAssist\F9`. Close the app and remove that folder to clear local settings and cached prices.
 

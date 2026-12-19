@@ -1,7 +1,7 @@
 using SkiaSharp;
 namespace ExileAssist;
 
-public sealed record Badge(Hit Hit,Area Bounds,string Label,decimal? Amount,string Age,string Unit);
+public sealed record Badge(Hit Hit,Area Bounds,string Label,decimal? Amount,string Age,string Unit,bool Best=false);
 public sealed partial class Renderer
 {
     public CurrencyMode Mode=CurrencyMode.Auto;
@@ -32,10 +32,14 @@ public sealed partial class Renderer
         List<Badge> list=[];
         float k=Recognition.Scale(scan.Width,scan.Height);
         using var font=new SKFont(bold,17*k);
+        var rewards=scan.Hits.Where(h=>h.Source==SourceKind.Reward && !h.Selected).ToArray();
+        var totals=rewards.Where(h=>h.Quantity>0).Select(h=>h.Value(now)).OfType<decimal>().ToArray();
+        decimal? highest=Highlight && totals.Length>=2?totals.Max():null;
+        float rowScale=rewards.Length==0?1:Math.Clamp(rewards.Select(h=>h.Box.H).Order().ElementAt(rewards.Length/2)/30f,.72f,2.7f);
         var names=scan.Hits.Where(x=>x.Source is SourceKind.Title or SourceKind.Row).Select(x=>x.Box).ToList();
         foreach(var hit in scan.Hits)
         {
-            if(hit.Selected || hit.Source==SourceKind.Card)continue;
+            if(hit.Selected || hit.Source==SourceKind.Card || !Passes(hit,now))continue;
             var b=hit.Box;
             string value=hit.Display(now);
             var price=hit.Value(now);
@@ -54,7 +58,7 @@ public sealed partial class Renderer
             if(hit.Source==SourceKind.GemHeader)box=b;
             else if(hit.Source==SourceKind.Reward)
             {
-                float scale=Math.Clamp(b.H/30f,.72f,2.7f);
+                float scale=rowScale;
                 float height=28*scale,width=127*scale;
                 float left=b.Right+5*scale;
                 if(left+width>scan.Width-2)left=b.X-width-6*scale;
@@ -85,9 +89,32 @@ public sealed partial class Renderer
             }
             if(box.X<0 ||box.Y<0||box.Bottom>scan.Height||box.Right>scan.Width ||names.Any(n=>n.Overlaps(box))||
                 list.Any(p=>p.Bounds.Overlaps(box)))continue;
-            list.Add(new(hit,box,value,price,age,unit));
+            bool best=hit.Source==SourceKind.Reward && highest.HasValue && hit.Quantity>0 && price==highest;
+            list.Add(new(hit,box,value,price,age,unit,best));
         }
         return list;
+    }
+    static void Winner(SKCanvas c,Badge badge)
+    {
+        const string mint="#70F5B3";
+        var b=badge.Bounds;
+        float k=b.H/28;
+        if(badge.Hit.RewardBand is Area row && !row.Overlaps(b)){
+            for(int i=3;i>0;i--){
+                float margin=i*1.4f*k;
+                Box(c,new(row.X-margin,row.Y-margin,row.W+2*margin,row.H+2*margin),6*k,"#00000000","#286BFFA6",2*k);
+            }
+            Box(c,row,5*k,"#0F4DFF97",mint,1.8f*k);
+        }
+        Box(c,b,5*k,"#00000000",mint,1.6f*k);
+        using var path=new SKPath();
+        using var paint=new SKPaint{IsAntialias=true,Color=C(mint)};
+        for(int i=0;i<10;i++){
+            float a=i*MathF.PI/5-MathF.PI/2,r=(i%2==0?8:3.75f)*k;
+            float x=b.Right-14*k+MathF.Cos(a)*r,y=b.MidY+MathF.Sin(a)*r;
+            if(i==0)path.MoveTo(x,y);else path.LineTo(x,y);
+        }
+        path.Close();c.DrawPath(path,paint);
     }
     void BadgePrice(SKCanvas c,Badge badge)
     {
@@ -99,7 +126,9 @@ public sealed partial class Renderer
         string unit=badge.Amount==null?"unknown":badge.Unit;
         string ink=Ink(unit);
         Box(c,b,unknown?h*.35f:h*.19f,Tint(unit),"#99"+ink[1..],Math.Max(.8f,h*.041f));
-        if(unit=="unknown" && !unknown){Text(c,badge.Label,b.X+b.W/2,b.MidY,h*.56f,ink,SKTextAlign.Center,true,b.W-2);return;}
+        if(badge.Best)Winner(c,badge);
+        float inset=badge.Best?h*.83f:0;
+        if(unit=="unknown" && !unknown){Text(c,badge.Label,b.X+(b.W-inset)/2,b.MidY,h*.56f,ink,SKTextAlign.Center,true,b.W-2-inset);return;}
         if(unknown){Text(c,"?",b.X+b.W/2,b.MidY,h*.73f,ink,SKTextAlign.Center);return;}
         bool each=badge.Label.Contains(" ea");
         string label=badge.Label.Replace(" ea","").Split(' ')[0];
@@ -114,9 +143,9 @@ public sealed partial class Renderer
         else Sprite(c,badge.Unit,null,new(x,b.MidY-side/2,side,side));
         if(!small)label=badge.Label;
         float size=small?badge.Hit.Box.W*.201f:h*.62f;
-        float room=b.Right-x-side-h*.20f;
+        float room=b.Right-x-side-h*.25f-inset;
         using var font=new SKFont(bold,size);
-        c.Save();c.ClipRect(R(b));c.Translate(b.Right-h*.10f,b.MidY);
+        c.Save();c.ClipRect(R(b));c.Translate(b.Right-h*.15f-inset,b.MidY);
         c.Scale(Math.Min(1,room/Math.Max(1,font.MeasureText(label))),1);
         Text(c,label,0,0,size,ink,SKTextAlign.Right);
         c.Restore();
@@ -180,7 +209,7 @@ public sealed partial class Renderer
         c.Clear(SKColors.Transparent);
         float k=Recognition.Scale(scan.Width,scan.Height);
         var badges=Arrange(scan,now);
-        foreach(var hit in scan.Hits.Where(x=>x.Source==SourceKind.Card))Card(c,hit,now);
+        foreach(var hit in scan.Hits.Where(x=>x.Source==SourceKind.Card && Passes(x,now)))Card(c,hit,now);
         foreach(var hit in scan.Hits.Where(x=>x.Selected))
             Box(c,hit.Box,k*3,"#00000000","#55E6D0",1.75f*k);
         foreach(var badge in badges)
@@ -207,6 +236,9 @@ public sealed partial class Renderer
             }
             BadgePrice(c,badge);
         }
+        if(Minimum>0 && scan.Message==null && scan.Hits.Any(x=>!x.Selected) &&
+           !scan.Hits.Any(x=>!x.Selected && Passes(x,now)))
+            scan=scan with{Message="Below "+FloorLabel+"   ·   F8 to change filter"};
         if(!string.IsNullOrWhiteSpace(scan.Message))
         {
             using var font=new SKFont(regular,15*k);

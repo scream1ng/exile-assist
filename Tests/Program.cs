@@ -205,6 +205,49 @@ Group("Auto unit thresholds, saved rates and unrounded stack values",()=>{
     ui.StackTotals=false;
     Check(ui.Arrange(result,at).Single().Unit=="exalted","each");
 });
+Group("Runeshape ranking, prices, filters and calibration",()=>{
+    using var ui=new Renderer();
+    var q=known with{Chaos=.3m,ExaltedRate=.2m,DivineRate=30m};
+    Hit RowHit(int y,decimal price,int? qty=1)=>new(new(240,y,320,30),SourceKind.Reward,"test",q with{Chaos=price},qty);
+    var a=RowHit(100,.4m,3);
+    var b=RowHit(165,1.1m);
+    var c=RowHit(230,9999m,null);
+    var old=RowHit(295,100m) with{Quote=q with{Chaos=100m,At=at.AddDays(-2)}};
+    var other=RowHit(360,90m) with{Source=SourceKind.Title};
+    var scan=new Result(960,640,book.League,[a,b,c,old,other]);
+    foreach(var mode in Enum.GetValues<CurrencyMode>()){
+        ui.Mode=mode;
+        var badges=ui.Arrange(scan,at);
+        Check(badges.Single(v=>v.Best).Hit==a,"compare raw stacks in "+mode);
+        Check(badges.Where(v=>v.Hit.Source==SourceKind.Reward).Select(v=>v.Bounds.H).Distinct().Count()==1,"uniform row scale");
+    }
+    var tied=scan with{Hits=[a,b with{Quote=q with{Chaos=1.2m}}]};
+    Check(ui.Arrange(tied,at).Count(v=>v.Best)==2,"exact ties");
+    Check(!ui.Arrange(scan with{Hits=[a,old]},at).Any(v=>v.Best),"no contest");
+    ui.Choose(13);
+    Check(!ui.Arrange(scan,at).Any(v=>v.Best),"disable highlight");
+    ui.Choose(10);ui.Choose(12,true);
+    Check(ui.Multiple==11 && !ui.Passes(a,at),"custom Exalted minimum");
+    ui.Choose(11,true);ui.Choose(10);
+    ui.StackTotals=false;
+    Check(ui.Passes(a,at) && !ui.Passes(RowHit(1,.99m),at) && ui.Passes(RowHit(2,1),at),"stack minimum includes equality");
+    ui.Choose(10);
+    Check(!ui.Passes(a,at)&&ui.Passes(old,at)&&ui.Passes(a with{Quote=null},at),"preserve unknowns");
+    ui.Choose(9);ui.Choose(15);
+    using var copy=new Renderer();
+    copy.Restore(ui.Preferences());
+    Check(copy.Minimum==3 && !copy.Highlight && copy.Calibration==Contrast.Dim,"persist choices");
+    copy.Restore(["999","0","bad","4"]);
+    Check(copy.Minimum==3 && copy.Multiple==1 && copy.Calibration==Contrast.Dim,"invalid settings");
+    for(int i=0;i<3;i++){
+        var r=Renderer.Profiles[i];Check(Renderer.MenuHit(r.X+3,r.MidY,true)==14+i,"profile target");
+    }
+    Check(Renderer.MenuHit(230,265,true)==-1,"hidden controls disabled");
+    Check(Rewards.ParseReward("1x Warding Rune ofthe Unknown",book).item==null,"unknown stays unknown");
+    Check(Rewards.ParseReward("1x UncutSkill Gem (Level 19)",book).item?.Id=="uncut-skill-gem-19","merged words");
+    Check(Rewards.ParseReward("1x UncutSkill Gem (Level 29)",book).item==null,"merged words preserve tier");
+    Check(Rewards.ParseReward("1x AB CD",new Book("test",[new Quote("Currency","a","ABC D","","","",false,1,at),new Quote("Currency","b","A BCD","","","",false,1,at)])).item==null,"do not guess ambiguous spacing");
+});
 Group("Catalogue and exact conversions",()=>{
     Check(book.Count==24 && book.Items.Length>1000,"full seed");
     Check(Feeds.All.Distinct().Count()==Feeds.All.Length,"no duplicate feeds");
@@ -276,14 +319,14 @@ Group("Overlay positions and image matching",()=>{
     using var demo=new Renderer();
     for(int mask=0;mask<8;mask++)
         Check(UpdateView.CanRestart((mask&1)!=0,(mask&2)!=0,(mask&4)!=0)==(mask==0),"defer restart until idle");
-    var view=new UpdateView("0.6.3",UpdatePhase.Current,"19:42","0.6.2");
+    var view=new UpdateView("0.7.0 beta",UpdatePhase.Current,"19:42","0.6.6");
     foreach(var phase in Enum.GetValues<UpdatePhase>()){
         var state=view with{Phase=phase,Detail="0.6.4"};
         Check(state.Busy==(phase==UpdatePhase.Checking || phase==UpdatePhase.Downloading),"busy guard");
         Check((state.Button=="Restart now")==(phase==UpdatePhase.Ready),"restart only if verified");
-        Check(state.Running=="0.6.3" && !string.IsNullOrEmpty(state.Status),"running version stays fixed");
+        Check(state.Running=="0.7.0 beta" && !string.IsNullOrEmpty(state.Status),"running version stays fixed");
         using var frame=demo.Menu(.76f,Feeds.DefaultLeague,"F9",state,7);
-        Check(frame.Height<=360 && Renderer.MenuHit(285,371)==7,"compact update button");
+        Check(frame.Height<=360 && Renderer.MenuHit(401,371)==7,"compact update button");
     }
     using var panel=demo.Menu(1.5f,Feeds.DefaultLeague,"F9",view);
     using var menuPng=panel.Encode(SKEncodedImageFormat.Png,100);

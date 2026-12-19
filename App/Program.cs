@@ -14,6 +14,11 @@ namespace ExileAssist;
 internal static class Program
 {
     internal static readonly string Running=typeof(Program).Assembly.GetName().Version!.ToString(3);
+#if PREVIEW_BUILD
+    internal static readonly string DisplayVersion=Running+" beta";
+#else
+    internal static readonly string DisplayVersion=Running;
+#endif
     [STAThread]
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     public static int Main(string[] args)
@@ -96,6 +101,8 @@ internal sealed partial class Controller:IDisposable
             if(options.Length is 2 or 3 && Enum.TryParse<CurrencyMode>(options[0],out var mode) && Enum.IsDefined(mode) && bool.TryParse(options[1],out bool stacks))
             { renderer.Mode=options.Length==3 && options[2]=="v2"?mode:CurrencyMode.Auto;renderer.StackTotals=stacks; }
         }catch(Exception e)when(e is IOException or UnauthorizedAccessException){}
+        try{renderer.Restore(File.ReadAllLines(Path.Combine(folder,"pricing.txt")));}
+        catch(Exception e)when(e is IOException or UnauthorizedAccessException){}
         quick=new(renderer,SaveDisplay,Dismiss,MenuUpdate);
 
         layer=new LayerWindow(WindowMessage);
@@ -195,7 +202,8 @@ internal sealed partial class Controller:IDisposable
     }
     void SaveDisplay()
     {
-            try{Directory.CreateDirectory(folder);File.WriteAllLines(Path.Combine(folder,"display.txt"),[renderer.Mode.ToString(),renderer.StackTotals.ToString(),"v2"]);}
+            try{Directory.CreateDirectory(folder);File.WriteAllLines(Path.Combine(folder,"display.txt"),[renderer.Mode.ToString(),renderer.StackTotals.ToString(),"v2"]);
+                File.WriteAllLines(Path.Combine(folder,"pricing.txt"),renderer.Preferences());}
             catch(Exception e)when(e is IOException or UnauthorizedAccessException){Tip("Settings","Saved for this session only.",true);}
     }
     void ChangeCurrency(Target target)
@@ -306,6 +314,7 @@ internal sealed partial class Controller:IDisposable
     async Task Analyze(Target t,Frame frame,Market source,CancellationTokenSource job)
     {
         var token=job.Token;
+        var calibration=renderer.Calibration;
         try
         {
             var result=await Task.Run(async ()=>{
@@ -315,7 +324,7 @@ internal sealed partial class Controller:IDisposable
                     var reference=await icons.ConfigureAwait(false);
                     var ocr=await engine.ConfigureAwait(false);
                     token.ThrowIfCancellationRequested();
-                    return Recognition.Scan(frame,source.ForScan(),ocr,reference,token);
+                    return Recognition.Scan(frame,source.ForScan(),ocr,reference,token,calibration);
                 }
                 finally{worker.Release();}
             });
@@ -323,6 +332,7 @@ internal sealed partial class Controller:IDisposable
                 if(token.IsCancellationRequested || pending!=job || market!=source)return;
                 Watch();
                 if(!shown || pending!=job || session.Foreground!=t)return;
+                renderer.LastScan=result.Info;
                 displayed=result.Reprice(source.Snapshot);
                 Paint(t,displayed);
             });

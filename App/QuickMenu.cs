@@ -44,7 +44,7 @@ internal sealed class QuickMenu:Form
     }
     protected override void OnMouseMove(MouseEventArgs e)
     {
-        int next=Renderer.MenuHit(e.X/factor,e.Y/factor);
+        int next=Renderer.MenuHit(e.X/factor,e.Y/factor,renderer.Diagnostics);
         if(next==hover)return;
         hover=next;SetPointer();Invalidate();
     }
@@ -52,19 +52,18 @@ internal sealed class QuickMenu:Form
     protected override void OnMouseClick(MouseEventArgs e)
     {
         if(e.Button!=MouseButtons.Left)return;
-        int id=Renderer.MenuHit(e.X/factor,e.Y/factor);
+        int id=Renderer.MenuHit(e.X/factor,e.Y/factor,renderer.Diagnostics);
         if(id<0)return;
         if(id==7){if(!update.Busy)updateAction();return;}
         if(id==6){clear();return;}
-        if(id<4)renderer.Mode=(CurrencyMode)id;
-        else renderer.StackTotals=id==4;
+        renderer.Choose(id,(ModifierKeys & Keys.Shift)!=0);
         changed();Invalidate();
     }
     public bool UnderPointer=>Visible && Bounds.Contains(System.Windows.Forms.Cursor.Position);
     public void Present(Target t,string name,string scan)
     {
         league=name;key=scan;hover=-1;
-        factor=Math.Clamp(Math.Min(t.Width/1280f,t.Height/1080f),.76f,2.5f);
+        factor=Math.Clamp(Math.Min(t.Width/1280f,t.Height/1080f),.60f,2.5f);
         int w=(int)Math.Round(Renderer.MenuWidth*factor),h=(int)Math.Round(Renderer.MenuHeight*factor);
         Bounds=new Rectangle(t.Left+(t.Width-w)/2,t.Top+(t.Height-h)/2,w,h);
         Show();Invalidate();

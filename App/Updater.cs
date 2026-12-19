@@ -25,7 +25,7 @@ internal sealed partial class Controller
     string OptOut=>Path.Combine(folder,"no-auto-update");
     string previousVersion="";
     void ShowPhase(UpdatePhase phase,string detail="")=>
-        quick.ShowUpdate(new(Program.Running,phase,detail,previousVersion));
+        quick.ShowUpdate(new(Program.DisplayVersion,phase,detail,previousVersion));
     void MenuUpdate()
     {
         if(staged!=null){RestartForUpdate();return;}
@@ -75,14 +75,18 @@ internal sealed partial class Controller
         var ct=downloads.Token;
         try{
             var current=typeof(Controller).Assembly.GetName().Version!;
+#if PREVIEW_BUILD
+            // The eventual stable 0.7.0 must replace a preview of the same version.
+            current=new Version(current.Major,current.Minor);
+#endif
             using var http=new HttpClient(new HttpClientHandler{UseCookies=false}){Timeout=TimeSpan.FromMinutes(6),MaxResponseContentBufferSize=200_000_000};
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("ExileAssist/"+current.ToString(3));
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("ExileAssist/"+Program.Running);
             var json=await http.GetStringAsync(ReleaseAsset.Latest,ct);
             if(stopped)return;
             var release=ReleaseAsset.Read(json,current);
             if(release==null){
                 ShowPhase(UpdatePhase.Current,DateTime.Now.ToString("HH:mm"));
-                if(manual)Tip("Exile Assist","You have the latest stable version.");
+                if(manual)Tip("Exile Assist","No newer stable release available.");
                 return;
             }
             ShowPhase(UpdatePhase.Downloading,release.Version.ToString());

@@ -85,6 +85,17 @@ foreach(string file in Directory.GetFiles(fixture).Where(x=>x.EndsWith(".png")||
         renderer.Mode=CurrencyMode.Auto;
         Console.WriteLine("PASS rewards "+ids.Length);
     }
+    if(stem=="gem-reward"){
+        var visible=renderer.Arrange(scan,book.Items.Max(q=>q.At));
+        if(scan.Info.Screen!="Runeshape" || visible.Count(x=>x.Best)!=1 ||
+            visible.Single(x=>x.Best).Amount!=visible.Max(x=>x.Amount))throw new Exception("Top reward");
+        renderer.LastScan=scan.Info;
+        renderer.Diagnostics=true;
+        using var menu=renderer.Menu(1.5f,book.League,"F9",new UpdateView("0.7.0 beta",UpdatePhase.Idle));
+        using var preview=menu.Encode(SKEncodedImageFormat.Png,100);
+        File.WriteAllBytes(Path.Combine(path,"diagnostics.png"),preview.ToArray());
+        renderer.Diagnostics=false;
+    }
     using var layer=renderer.Live(scan,icons,book.Items.Max(q=>q.At));
     Console.WriteLine($"Matched {scan.Hits.Count(h=>h.Source==SourceKind.Card)} of {boxes.Count} cards");
     using var source=SKBitmap.Decode(file);
@@ -108,7 +119,7 @@ foreach(string file in Directory.GetFiles(fixture).Where(x=>x.EndsWith(".png")||
         using var boardFile=File.Create(Path.Combine(path,stem+"-board.png"));pngBoard.SaveTo(boardFile);
     }
     var roi=stem switch{
-        "gem-reward"=>SKRectI.Create(302,61,548,248),
+        "gem-reward"=>SKRectI.Create(0,0,source.Width,source.Height),
         "gem-stash"=>SKRectI.Create(0,92,698,751),
         "rune"=>SKRectI.Create(1174,381,874,553),
         "essences"=>SKRectI.Create(265,158,600,174),

@@ -79,12 +79,16 @@ public static class Rewards
         string count=m.Groups[1].Value;
         int qty=count is "I" or "i" or "l"?1:int.Parse(count,System.Globalization.CultureInfo.InvariantCulture);
         var key=Book.Clean(m.Groups[2].Value);
-        if(!book.Names.TryGetValue(key,out var items)||items.Length!=1||items[0].Stash)return default;
+        // Recover merged words without editing letters, numeric levels or tiers.
+        if(!book.Names.TryGetValue(key,out var items) &&
+            !book.CompactNames.TryGetValue(key.Replace(" ",""),out items))return default;
+        if(items.Length!=1||items[0].Stash)return default;
         return (items[0],qty);
     }
-    public static List<Hit> Find(Frame f,Book book,Ocr engine,CancellationToken token)
+    public static List<Hit> Find(Frame f,Book book,Ocr engine,CancellationToken token,Contrast profile=Contrast.Auto,ScanTrace? trace=null)
     {
         var list=new List<Hit>();
+        int shift=profile switch{Contrast.Dim=>-18,Contrast.Bright=>18,_=>0};
         foreach(var rect in Bands(f))
         {
             token.ThrowIfCancellationRequested();
@@ -108,7 +112,7 @@ public static class Rewards
             for(int x=right-3;x>=Math.Max(0,right-h*14);x--)
             {
                 int ink=0;
-                for(int y=top;y<bottom;y++)if(f.Light(x,y)<98)ink++;
+                for(int y=top;y<bottom;y++)if(f.Light(x,y)<98+shift)ink++;
                 // A vertical rule between the recipe symbols and quantity runs
                 // almost the full row height. Never parse it as digits.
                 if(right-x>h*1.5 && ink>=(bottom-top)*.85 &&
@@ -117,15 +121,18 @@ public static class Rewards
                 if(last-x>h*.36)break;
             }
             if(right-left<h*1.5)continue;
+            string sample="";
             foreach(int threshold in new[]{0,110,86,-1})
             {
+                token.ThrowIfCancellationRequested();
+                if(threshold!=0 && trace!=null)trace.Retries++;
                 // Native size is an independent retry for high-DPI glyphs.
                 int zoom=threshold<0?1:2;
                 int w=(right-left+18)*zoom,height=(bottom-top+12)*zoom;
                 byte[] pixels=new byte[w*height];Array.Fill(pixels,(byte)255);
                 for(int y=top;y<bottom;y++)for(int x=left;x<right-1;x++)
                 {
-                    int lum=f.Light(x,y);
+                    int lum=f.Light(x,y)-shift;
                     byte v=(byte)(threshold<=0?Math.Clamp((lum-46)*2,0,255):lum<threshold?0:255);
                     int p=((6+y-top)*w+9+x-left)*zoom;
                     pixels[p]=v;
@@ -133,10 +140,25 @@ public static class Rewards
                 }
                 var text=string.Join(" ",engine.Read(pixels,w,height,7).Select(r=>r.Text));
                 var (item,qty)=ParseReward(text,book);
-                if(item==null)continue;
-                list.Add(new(new(left,top,right-left,bottom-top),SourceKind.Reward,item.Name,item,qty));
+                if(item==null){
+                    if(text.Length>sample.Length)sample=text;
+                    continue;
+                }
+                trace?.Record(mid,h,text,item,qty);
+                sample="";
+                // Locate the parchment margin independently from the name.
+                int start=left,gap=0;
+                for(int x=left;x>=Math.Max(0,right-16*h);x--){
+                    int paper=0;
+                    for(int y=mid-h/3;y<=mid+h/3;y+=3)if(Paper(f,x,y))paper++;
+                    if(paper>=h*.065f){start=x;gap=0;}
+                    else if(++gap>h*.22f)break;
+                }
+                var band=new Area(start,mid-h*.46f,right-start,h*.92f);
+                list.Add(new Hit(new(left,top,right-left,bottom-top),SourceKind.Reward,item.Name,item,qty){RewardBand=band});
                 break;
             }
+            if(sample.Length>0)trace?.Record(mid,h,sample,null,0);
         }
         return list;
     }

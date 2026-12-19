@@ -30,61 +30,101 @@ public enum CurrencyMode {Exalted,Chaos,Divine,Auto}
 public sealed partial class Renderer
 {
     public void Cycle()=>Mode=(CurrencyMode)(((int)Mode+1)%4);
-    public const int MenuWidth=384,MenuHeight=450;
+    public const int MenuWidth=540,MenuHeight=460;
+    public bool Diagnostics;
     public static readonly Area[] Controls=[
-        new(20,107,110,88),new(137,107,110,88),new(254,107,110,88),
-        new(20,203,344,42),new(20,287,172,39),new(192,287,172,39),new(328,15,40,38),new(211,351,153,39)];
-    public static int MenuHit(float x,float y)=>Array.FindIndex(Controls,b=>b.Has(x,y));
+        new(149,122,118,40),new(276,122,118,40),new(403,122,115,40),
+        new(22,122,118,40),new(220,246,145,35),new(373,246,145,35),
+        new(486,12,38,38),new(348,357,170,38),
+        new(22,66,134,34),new(166,66,162,34),
+        new(220,186,164,36),new(393,186,36,36),new(482,186,36,36),
+        new(220,295,298,37)];
+    public static readonly Area[] Profiles=[new(220,122,94,38),new(322,122,94,38),new(424,122,94,38)];
+    public static int MenuHit(float x,float y,bool diagnostics=false)
+    {
+        int id=Array.FindIndex(Controls,b=>b.Has(x,y));
+        if(!diagnostics || id is >=6 and <=9)return id;
+        int profile=Array.FindIndex(Profiles,b=>b.Has(x,y));
+        return profile<0?-1:14+profile;
+    }
+    public void Choose(int id,bool fast=false)
+    {
+        switch(id){
+            case >=0 and <=3: Mode=(CurrencyMode)id;break;
+            case 4: case 5: StackTotals=id==4;break;
+            case 8: case 9: Diagnostics=id==9;break;
+            case 10: Minimum=(Minimum+1)%4;break;
+            case 11: case 12:
+                if(Minimum!=0)Multiple=Math.Clamp(Multiple+(id==11?-1:1)*(fast?10:1),1,999);
+                break;
+            case 13: Highlight=!Highlight;break;
+            case >=14 and <=16: Calibration=(Contrast)(id-14);break;
+        }
+    }
     public SKBitmap Menu(float scale,string league,string scanKey,UpdateView update,int hover=-1)
     {
         var bmp=new SKBitmap((int)Math.Round(MenuWidth*scale),(int)Math.Round(MenuHeight*scale),SKColorType.Bgra8888,SKAlphaType.Premul);
-        using var c=new SKCanvas(bmp);c.Clear(C("#101316"));c.Scale(scale);
-        const string white="#F5EFE2",gold="#DFBD83",dim="#ACB1B6";
-        Box(c,new(0,0,384,MenuHeight),3,"#101316","#927853");
-        Box(c,new(1,1,382,68),2,"#1D1D1D");
-        Box(c,new(1,69,382,1),0,"#514334");
-        Text(c,"Exile Assist",20,25,21,white);
-        Text(c,"v"+update.Running,155,25,13,gold,limit:65);
-        if(update.Previous.Length>0)Text(c,"from v"+update.Previous,316,25,11,dim,SKTextAlign.Right,false,92);
-        Text(c,league,21,49,12.5f,dim,strong:false,limit:300);
-        Text(c,"×",348,33,24,hover==6?white:dim,SKTextAlign.Center,false);
-        Text(c,"PRICE CURRENCY",21,90,11,gold);
-        for(int i=0;i<3;i++)
-        {
-            var b=Controls[i];string name=((CurrencyMode)i).ToString(),unit=name.ToLowerInvariant(),ink=Ink(unit);
-            bool on=(int)Mode==i;
-            Box(c,b,6,on?Tint(unit):hover==i?"#272C31":"#191D21",on||hover==i?ink:"#35393B",on?1.65f:1);
-            Sprite(c,unit,null,new(b.X+32,b.Y+8,46,46));
-            Text(c,name,b.X+55,b.Y+67,14,ink,SKTextAlign.Center);
-            if(on)Dot(c,b.Right-11,b.Y+11,3.4f,ink);
+        using var c=new SKCanvas(bmp);c.Clear(C("#101417"));c.Scale(scale);
+        const string white="#F4F1E9",gold="#EDC988",dim="#A8B3BC",mint="#77E4BC";
+        Box(c,new(0,0,540,460),6,"#101417","#8D7753",1.5f);
+        Text(c,"Exile Assist",22,31,21,white);
+        Text(c,"v"+update.Running,157,32,12,gold,limit:97);
+        Text(c,league,470,32,12,dim,SKTextAlign.Right,false,210);
+        Text(c,"×",505,30,23,hover==6?white:dim,SKTextAlign.Center,false);
+        void Button(int id,string label,bool on=false,string? sprite=null){
+            var b=id>=14?Profiles[id-14]:Controls[id];
+            string ink=sprite!=null?Ink(sprite):on?gold:dim;
+            Box(c,b,6,on?"#322A1E":hover==id?"#2B343B":"#191F24",on?gold:hover==id?dim:"#364048");
+            if(sprite!=null)Sprite(c,sprite,null,new(b.X+12,b.MidY-12,24,24));
+            Text(c,label,b.X+(b.W+(sprite==null?0:25))/2,b.MidY,13,ink,SKTextAlign.Center,true,b.W-14);
         }
-        bool auto=Mode==CurrencyMode.Auto;
-        Box(c,Controls[3],6,auto?"#2F291F":hover==3?"#272C31":"#191D21",auto?gold:"#35393B");
-        Dot(c,38,224,6,auto?gold:"#5D6468");Dot(c,38,224,4,"#15181B");
-        if(auto)Dot(c,38,224,2.6f,gold);
-        Text(c,"Auto",53,224,14,white);
-        Text(c,"Divine  ›  Chaos  ›  Exalted",349,224,12,dim,SKTextAlign.Right,false);
-        Text(c,"INVENTORY",21,270,11,gold);
-        Box(c,new(20,287,344,39),6,"#191D21","#35393B");
-        for(int i=4;i<6;i++){
-            var b=Controls[i];bool on=StackTotals==(i==4);
-            if(on||hover==i)Box(c,b,6,on?"#392F21":"#272C31",on?"#A18A64":"#44494D");
-            Text(c,i==4?"Stack total":"Per item",b.X+86,b.MidY,13,on?gold:dim,SKTextAlign.Center);
+        for(int i=8;i<=9;i++){
+            var b=Controls[i];bool chosen=Diagnostics==(i==9);
+            Text(c,i==8?"Pricing":"Recognition",b.X+b.W/2,b.MidY-3,14,chosen?gold:hover==i?white:dim,SKTextAlign.Center);
+            if(chosen)Box(c,new(b.X,97,b.W,3),1,gold);
         }
-        Box(c,new(20,342,344,1),0,"#34393E");
-        string accent=update.Phase switch{
-            UpdatePhase.Current=>"#72DFC0",UpdatePhase.Failed=>"#FFA584",
-            UpdatePhase.Ready=>gold,_=>dim};
-        Dot(c,26,362,3.5f,accent);
-        Text(c,update.Status,38,362,13,accent,limit:164);
-        Text(c,update.Note,21,381,11.5f,dim,strong:false,limit:182);
-        var button=Controls[7];
-        bool active=hover==7&&!update.Busy;
-        Box(c,button,6,update.Busy?"#191D21":active?"#463822":"#30291E",update.Busy?"#35393B":active?"#FFE0A4":"#876C43");
-        Text(c,update.Button,button.X+button.W/2,button.MidY,12.5f,update.Busy?dim:gold,SKTextAlign.Center,true,137);
-        Box(c,new(20,403,344,1),0,"#34393E");
-        Text(c,scanKey+"   Price check",21,426,12,white,strong:false);
-        Text(c,"F6   Currency     F8   Menu     Esc   Close",363,426,11,dim,SKTextAlign.Right,false);
+        foreach(int y in new[]{100,344,410})Box(c,new(22,y,496,1),0,"#364048");
+        if(!Diagnostics){
+            for(int i=0;i<4;i++){
+                string name=((CurrencyMode)i).ToString();
+                Button(i,name,i==(int)Mode,i==3?null:name.ToLowerInvariant());
+            }
+            Text(c,"Minimum stack value",22,196,14,white);
+            Text(c,"Shift + click for steps of 10",22,216,11,dim,strong:false);
+            Button(10,Minimum==0?"Show all":((CurrencyMode)(Minimum-1))+"   ›",Minimum!=0);
+            Button(11,"−");Button(12,"+");
+            Text(c,Minimum==0?"—":Multiple.ToString(),455,204,14,Minimum==0?dim:white,SKTextAlign.Center);
+            Text(c,"Inventory prices",22,264,14,white);
+            Button(4,"Stack total",StackTotals);Button(5,"Per item",!StackTotals);
+            Text(c,"Runeshape",22,313,14,white);
+            var sw=Controls[13];
+            Box(c,sw,6,hover==13?"#263134":"#191F24","#364048");
+            Text(c,"Highlight best priced stack",234,313,13,white,strong:false);
+            Box(c,new(466,303,38,20),10,Highlight?mint:"#49545A");
+            Dot(c,Highlight?494:476,313,7,"#101417");
+        }
+        else{
+            Text(c,"OCR calibration",22,141,14,white);
+            for(int i=0;i<3;i++)Button(14+i,((Contrast)i).ToString(),i==(int)Calibration);
+            Text(c,"Choose the screen brightness, then scan again with "+scanKey+".",22,179,12,dim,strong:false);
+            var s=LastScan;
+            Text(c,"LAST SCAN",22,211,11,gold);
+            Text(c,s.Screen,114,211,13,white);
+            Text(c,$"{s.Rows} lines   ·   {s.Matched} matched   ·   {s.Retries} retries",516,211,12,dim,SKTextAlign.Right,false,250);
+            for(int i=0;i<s.Details.Length;i++){
+                string line=s.Details[i];
+                bool missed=line.StartsWith('?');
+                Text(c,line,22,237+i*21,12.5f,missed?"#F5BC75":mint,strong:false,limit:493);
+            }
+            if(s.Details.Length==0)Text(c,"Press "+scanKey+" in game, then F8 to review the scan.",22,255,13,dim,strong:false);
+        }
+        var color=update.Phase switch{UpdatePhase.Current=>mint,UpdatePhase.Failed=>"#FFA584",_=>gold};
+        Dot(c,27,367,4,color);
+        Text(c,update.Status,40,367,13,color,limit:195);
+        if(update.Previous.Length>0)Text(c,"from v"+update.Previous,331,367,11,dim,SKTextAlign.Right,false,87);
+        Text(c,update.Note,40,387,11.5f,dim,strong:false,limit:291);
+        Button(7,update.Button,!update.Busy);
+        Text(c,scanKey+"   Scan         F6   Currency         F8   Menu         Esc   Close",270,435,12,dim,SKTextAlign.Center,false);
         c.Flush();return bmp;
     }
 }
