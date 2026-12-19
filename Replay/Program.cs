@@ -2,6 +2,7 @@ using ExileAssist;
 using SkiaSharp;
 using System.Diagnostics;
 using System.Text;
+if(args.Length>=2 && args[0]=="--rewards")return RewardAudit.Run(args);
 if(args.Length!=2){Console.Error.WriteLine("Replay <image folder> <test output folder>");return 1;}
 var fixture=args[0];
 var path=args[1];

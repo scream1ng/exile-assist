@@ -19,6 +19,24 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+      - name: Run Runeshape OCR regression
+        env:
+          OMP_THREAD_LIMIT: "1"
+          QA_FONT: /usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libtesseract5 fonts-dejavu-core
+          dotnet restore Replay --locked-mode
+          dotnet build Replay -c Release --no-restore
+          for h in 900 1080 1440 2160; do
+            dotnet run --project Replay -c Release --no-build -- --rewards "$RUNNER_TEMP/rewards/$h" "$h"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ocr-results
+          path: ${{ runner.temp }}/rewards/*/audit.tsv
+          if-no-files-found: ignore
       - name: Test and publish win-x64
         run: |
           dotnet restore Tests --locked-mode

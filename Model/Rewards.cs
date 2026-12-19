@@ -46,26 +46,28 @@ public static class Rewards
                 start=-1;
             }
             float limit=Math.Clamp(f.H*.088f,72,200);
-            // A long recipe gets a separate reward strip below the symbols.
-            // Its gap to the adjacent card is about 10% of the combined height.
+            // Infer the text strip independently for each card. A short card
+            // may be sandwiched between two double-height recipes or vice versa.
             foreach(var r in rows)
             {
-                if(r.H<42)continue;
-                bool wrapped=rows.Any(q=>{
+                bool Adjacent(float unit)=>rows.Any(q=>{
                     float gap=Math.Max(q.Y-r.Bottom,r.Y-q.Bottom);
-                    return gap>=.055f*r.H && gap<=.155f*r.H && q.H>=.43f*r.H && q.H<=1.18f*r.H;
+                    float ratio=q.H/unit;
+                    return gap>=1 && gap<=.35f*unit &&
+                        (Math.Abs(ratio-1)<.24f || Math.Abs(ratio-1.9f)<.32f);
                 });
-                if(wrapped)yield return r with{Y=r.Bottom-r.H*.47f,H=r.H*.47f};
-            }
-            foreach(var r in rows)
-                if(r.H<=limit && rows.Any(q=>Math.Abs(q.H-r.H)<r.H*.23 && Math.Abs(Math.Abs(q.Y-r.Y)-r.H*1.21f)<r.H*.18))
+                if(r.H>=42 && Adjacent(r.H*.53f))
+                    yield return r with{Y=r.Bottom-r.H*.47f,H=r.H*.47f};
+                if(r.H<=limit && Adjacent(r.H))
                 {
                     yield return r;
-                    // The final row can merge into the empty parchment below.
+                    // Allow a fallback strip when the final row blends into
+                    // the parchment below the list.
                     float next=r.Y+r.H*1.21f;
                     if(next+r.H<f.H && Paper(f,right-25,(int)next+6))
                         yield return r with{Y=next};
                 }
+            }
         }
     }
     public static (Quote? item,int quantity) ParseReward(string text,Book book)
@@ -88,12 +90,22 @@ public static class Rewards
             token.ThrowIfCancellationRequested();
             int right=(int)rect.Right,mid=(int)rect.MidY,h=(int)rect.H;
             if(list.Any(i=>Math.Abs(i.Box.Right-right)<h && Math.Abs(i.Box.MidY-mid)<h*.5f))continue;
+            // Repeated spaces in aligned names also form vertical edges.
+            // Require a break in the paper immediately outside the card.
+            bool border=false;
+            for(int x=right;x<Math.Min(f.W,right+5);x++){
+                int outside=0;
+                for(int y=mid-h*2/5;y<=mid+h*2/5;y++)
+                    if(Paper(f,x,y))outside++;
+                if(outside<h*.24f){border=true;break;}
+            }
+            if(!border)continue;
             int edge=right;
             while(right>edge-16 && !Paper(f,right-2,mid))right--;
             if(right<=edge-16)right=edge;
             int last=right,left=right;
             int top=mid-(int)(h*.3),bottom=mid+(int)(h*.3);
-            for(int x=right-3;x>=Math.Max(0,right-h*10);x--)
+            for(int x=right-3;x>=Math.Max(0,right-h*14);x--)
             {
                 int ink=0;
                 for(int y=top;y<bottom;y++)if(f.Light(x,y)<98)ink++;
@@ -101,20 +113,23 @@ public static class Rewards
                 // almost the full row height. Never parse it as digits.
                 if(right-x>h*1.5 && ink>=(bottom-top)*.85 &&
                    f.Light(x,mid-h*2/5)<135 && f.Light(x,mid+h*2/5)<135)break;
-                if(ink>=2){left=x;last=x;}
-                if(last-x>h*.268)break;
+                if(ink>=1){left=x;last=x;}
+                if(last-x>h*.36)break;
             }
             if(right-left<h*1.5)continue;
-            foreach(int threshold in new[]{0,110,86})
+            foreach(int threshold in new[]{0,110,86,-1})
             {
-                int w=(right-left)*2+36,height=(bottom-top)*2+24;
+                // Native size is an independent retry for high-DPI glyphs.
+                int zoom=threshold<0?1:2;
+                int w=(right-left+18)*zoom,height=(bottom-top+12)*zoom;
                 byte[] pixels=new byte[w*height];Array.Fill(pixels,(byte)255);
                 for(int y=top;y<bottom;y++)for(int x=left;x<right-1;x++)
                 {
                     int lum=f.Light(x,y);
-                    byte v=(byte)(threshold==0?Math.Clamp((lum-46)*2,0,255):lum<threshold?0:255);
-                    int p=(12+(y-top)*2)*w+18+(x-left)*2;
-                    pixels[p]=pixels[p+1]=pixels[p+w]=pixels[p+w+1]=v;
+                    byte v=(byte)(threshold<=0?Math.Clamp((lum-46)*2,0,255):lum<threshold?0:255);
+                    int p=((6+y-top)*w+9+x-left)*zoom;
+                    pixels[p]=v;
+                    if(zoom==2)pixels[p+1]=pixels[p+w]=pixels[p+w+1]=v;
                 }
                 var text=string.Join(" ",engine.Read(pixels,w,height,7).Select(r=>r.Text));
                 var (item,qty)=ParseReward(text,book);

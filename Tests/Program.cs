@@ -111,6 +111,19 @@ Group("Runeshape rewards below recipe symbols",()=>{
     Check(labels.Length==2 && labels[0].Amount==10.44m && labels[0].Label=="2× → 10.4" && labels[1].Label=="5.22","independent stack totals");
     Check(!labels[0].Bounds.Overlaps(labels[1].Bounds),"separate badges");
 });
+Group("Round-trip every unambiguous exchange name and Runeshape stack size",()=>{
+    foreach(var group in book.Names.Values.Where(g=>g.Length==1 && !g[0].Stash)){
+        var q=group[0];
+        foreach(int qty in new[]{1,2,3,4,6,10}){
+            var hit=Rewards.ParseReward($"{qty}× {q.Name.Replace('\'','’')}",book);
+            Check(hit.item==q && hit.quantity==qty,"reward "+q.Id+" "+qty);
+        }
+    }
+    foreach(string label in new[]{"Rare Unique Item","1x Verisium Pile","Support: Concussive Runes",
+            "Skill Level 20: Repulsion","5x Random Currency","1x Uncut Skill Gem (Level ?)"}){
+        Check(Rewards.ParseReward(label,book).item==null,"skip ambiguous "+label);
+    }
+});
 Group("Runeshape quantity OCR and exact uncut gem levels",()=>{
     foreach(var prefix in new[]{"1x","ix","Ix","lx","i ×","iX"}){
         var hit=Rewards.ParseReward(prefix+" Uncut Skill Gem (Level 19)",book);
