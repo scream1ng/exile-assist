@@ -1,4 +1,4 @@
-EXILE ASSIST   /   F9     0.6.3     Windows x64 test
+EXILE ASSIST   /   F9     0.6.4     Windows x64 test
 19 December 2026
 
 FIRST RUN
@@ -88,3 +88,10 @@ The tray menu lets you disable automatic checks or check manually.
 Choosing Exit Exile Assist installs any staged update and stays closed.
 Previous program files use .previous suffixes. Extract a fresh ZIP to
 a new folder if installation fails.
+
+GEM STASH
+
+Sort by Gem Level and leave the level headings visible. Press F9 to see
+one price per gem type beside each recognised level. "ea" means per gem.
+The labels leave the Roman numerals visible. Hover and rescan an item
+if the heading is clipped or the picture is unclear.

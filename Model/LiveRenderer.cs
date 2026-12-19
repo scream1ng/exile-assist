@@ -51,7 +51,8 @@ public sealed partial class Renderer
             if(age.Length>0)value+=" "+age;
             bool uncertain=hit.Quote==null;
             Area box;
-            if(hit.Source==SourceKind.Reward)
+            if(hit.Source==SourceKind.GemHeader)box=b;
+            else if(hit.Source==SourceKind.Reward)
             {
                 float scale=Math.Clamp(b.H/30f,.72f,2.7f);
                 float height=28*scale,width=127*scale;
@@ -192,6 +193,17 @@ public sealed partial class Renderer
                 Area a=new(b.X-side-9*k,b.MidY-side/2,side,side);
                 if(a.X>=0 && a.Y>=0 && !badges.Any(u=>u.Bounds.Overlaps(a)) && !scan.Hits.Any(u=>u.Box.Overlaps(a)))
                     ItemArt(c,icons,hit,a);
+            }
+            if(hit.Source==SourceKind.GemHeader){
+                float scale=b.H/22;
+                string name=hit.Name.Split(' ')[1];
+                Box(c,b,4*scale,Tint(badge.Unit),"#65"+Ink(badge.Unit)[1..],scale);
+                ItemArt(c,icons,hit,new(b.X+3*scale,b.Y+scale,20*scale,20*scale));
+                Text(c,name,b.X+27*scale,b.MidY,12.5f*scale,"#F5EFDE",limit:52*scale);
+                if(badge.Amount!=null)Sprite(c,badge.Unit,null,new(b.X+81*scale,b.Y+2*scale,18*scale,18*scale));
+                Text(c,badge.Label,b.Right-25*scale,b.MidY,13*scale,Ink(badge.Unit),SKTextAlign.Right,true,42*scale);
+                Text(c,"ea",b.Right-6*scale,b.MidY,11*scale,"#BDC5CC",SKTextAlign.Right,false);
+                continue;
             }
             BadgePrice(c,badge);
         }

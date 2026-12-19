@@ -137,7 +137,7 @@ public sealed class Ocr:IDisposable
                 rows[n]=new(rows[n].Words.Select(p=>p with {Box=new(p.Box.X/scale,p.Box.Y/scale,p.Box.W/scale,p.Box.H/scale)}).ToArray());
         return rows;
     }
-    Row? Detail(Frame f,Area b,int variant,bool digits)
+    internal Row? Detail(Frame f,Area b,int variant,bool digits)
     {
         int x=(int)b.X,y=(int)b.Y,w=(int)MathF.Ceiling(b.W),h=(int)MathF.Ceiling(b.H);
         if(x<0||y<0||x+w>f.W||y+h>f.H||h<=0 || w<=0 || w>f.W/3 || h>f.H/9)return null;

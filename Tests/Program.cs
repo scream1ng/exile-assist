@@ -111,6 +111,25 @@ Group("Runeshape rewards below recipe symbols",()=>{
     Check(labels.Length==2 && labels[0].Amount==10.44m && labels[0].Label=="2× → 10.4" && labels[1].Label=="5.22","independent stack totals");
     Check(!labels[0].Bounds.Overlaps(labels[1].Bounds),"separate badges");
 });
+Group("Uncut gem prices by level and type",()=>{
+    var gems=new[]{"Skill","Spirit","Support"}.Select((type,i)=>{
+        var gem=QuoteFor($"Uncut {type} Gem (Level 5)") with{At=at,Chaos=1.5m+i};
+        return new Hit(new(102+174*i,295,168,22),SourceKind.GemHeader,gem.Name,gem,1);
+    }).ToList();
+    using var ui=new Renderer();
+    var scan=new Result(2048,1157,book.League,gems);
+    foreach(var mode in Enum.GetValues<CurrencyMode>()){
+        ui.Mode=mode;
+        foreach(bool totals in new[]{true,false}){
+            ui.StackTotals=totals;
+            var labels=ui.Arrange(scan,at);
+            Check(labels.Count==3 && labels.All(b=>b.Bounds==b.Hit.Box),"one badge per type in header");
+            Check(labels.Select(b=>b.Amount).SequenceEqual(new decimal?[]{1.5m,2.5m,3.5m}),"unit prices independent of stack setting");
+            using var overlay=ui.Live(scan,null,at);
+            Check(overlay.GetPixel(105,302).Alpha>0 && overlay.GetPixel(105,333).Alpha==0,"preserve level numerals");
+        }
+    }
+});
 Group("Stable release checks",()=>{
     var v=new Version(0,6,0);
     string address="https://github.com/"+ReleaseAsset.Repo+"/releases/download/v0.7.0/";

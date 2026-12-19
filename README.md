@@ -21,6 +21,8 @@ A Windows x64 price overlay for Path of Exile 2. Press **F9** for a single scan.
 
 **Auto** starts on first launch and once when upgrading from 0.5. Later choices persist. Orange represents Divine, gold represents Chaos and blue represents Exalted. Auto uses the highest denomination worth at least one unit and falls back to Exalted for small values. Runeshape rewards show the whole stack. A label of **3× → 8.1** means 8.1 total. Exchange cards show unit prices.
 
+**Gem stash** — Sort by Gem Level and press F9. Price labels appear beside visible level headings. Each recognised uncut Skill, Spirit or Support gem type receives its own per-item estimate. Hover and rescan if the heading is hidden or the icon is unclear.
+
 ## Data and updates
 
 OCR runs locally. Screenshots stay on your PC. The app requests cached economy estimates directly from [poe.ninja](https://poe.ninja/docs/api). In-game offers can differ. Some effects, partially hidden names and quantities can confuse OCR. Verify expensive trades in game.

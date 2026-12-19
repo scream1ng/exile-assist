@@ -44,6 +44,8 @@ foreach(string file in Directory.GetFiles(fixture).Where(x=>x.EndsWith(".png")||
             "rune"=>Has("Greater Resolve Rune",1) && Has("Orb of Alchemy",20) && Has("Vaal Orb",4) && Has("Regal Orb",19)
                     && Has("Exalted Orb",3) && Has("Exalted Orb",20) && Has("Orb of Augmentation",30)
                     && scan.Hits.Count(h=>h.Selected)==1 && final.Count(h=>h.Name=="Greater Resolve Rune")==1,
+            "gem-stash"=>final.Where(x=>x.Source==SourceKind.GemHeader).Select(x=>x.Quote?.Id)
+                .SequenceEqual(new[]{"uncut-skill-gem-19","uncut-skill-gem-18","uncut-skill-gem-17","uncut-skill-gem-14","uncut-skill-gem-13","uncut-spirit-gem-13"}),
             "annulment"=>final.Count(h=>h.Source==SourceKind.Reward)==2 &&
                 final.Where(h=>h.Source==SourceKind.Reward).OrderBy(h=>h.Box.Y)
                     .Select(h=>(h.Name,h.Quantity)).SequenceEqual(new (string,int?)[]{("Orb of Annulment",2),("Orb of Annulment",1)}),
@@ -100,6 +102,7 @@ foreach(string file in Directory.GetFiles(fixture).Where(x=>x.EndsWith(".png")||
         using var boardFile=File.Create(Path.Combine(path,stem+"-board.png"));pngBoard.SaveTo(boardFile);
     }
     var roi=stem switch{
+        "gem-stash"=>SKRectI.Create(0,92,698,751),
         "rune"=>SKRectI.Create(1174,381,874,553),
         "essences"=>SKRectI.Create(265,158,600,174),
         "exchange"=>SKRectI.Create(274,96,910,678),

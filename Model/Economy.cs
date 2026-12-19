@@ -155,7 +155,7 @@ public sealed class Market : IDisposable
         client.Timeout=TimeSpan.FromSeconds(18);
         client.MaxResponseContentBufferSize=15*1024*1024;
         string? contact=Environment.GetEnvironmentVariable("EXILEASSIST_PUBLIC_CONTACT");
-        string agent="ExileAssist-F9/0.6.3 (+https://github.com/scream1ng/exile-assist/issues)";
+        string agent="ExileAssist-F9/0.6.4 (+https://github.com/scream1ng/exile-assist/issues)";
         if(contact!=null && Regex.IsMatch(contact,@"^[a-zA-Z0-9@._+:/\-]{4,115}$"))agent+=" (contact "+contact+")";
         client.DefaultRequestHeaders.UserAgent.ParseAdd(agent);
         client.DefaultRequestHeaders.Accept.ParseAdd("application/json");

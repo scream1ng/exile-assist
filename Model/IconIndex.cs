@@ -6,7 +6,7 @@ namespace ExileAssist;
 
 // Match a known square only after the interface edges support a grid.
 // Normalized color samples ignore the top-left count. Never infer tiers from identical pictures.
-public sealed class IconIndex
+public sealed partial class IconIndex
 {
     const int Tiles=12;
     readonly Dictionary<string,byte[]> art=new();
@@ -31,11 +31,12 @@ public sealed class IconIndex
             var raw=canvas.Bytes;
             var feature=VectorOf(raw,canvas.Width,canvas.Height,new(0,0,canvas.Width,canvas.Height));
             var entire=VectorOf(raw,canvas.Width,canvas.Height,new(0,0,canvas.Width,canvas.Height),true);
+            if(file.Name.StartsWith("uncut") && VectorOf(raw,canvas.Width,canvas.Height,new(0,0,canvas.Width,canvas.Height),true,true) is {} gvec)gemVectors[file.Name]=gvec;
             if(feature!=null && entire!=null){art[file.Name]=encoded;vectors[file.Name]=feature;full[file.Name]=entire;}
         }
     }
 
-    static float[]? VectorOf(byte[] img,int w,int h,Area box,bool complete=false)
+    static float[]? VectorOf(byte[] img,int w,int h,Area box,bool complete=false,bool gem=false)
     {
         if(box.X<0||box.Y<0||box.Right>w+.1f||box.Bottom>h+.1f)return null;
         var v=new float[Tiles*Tiles*3];
@@ -44,6 +45,7 @@ public sealed class IconIndex
         float step=box.W/(Tiles*3);
         for(int y=0;y<Tiles;y++)for(int x=0;x<Tiles;x++)
         {
+            if(gem && y>=7)continue;
             if(!complete && y<4 && x<7)continue;
             int b=0,g=0,r=0;
             for(int a=0;a<3;a++)
@@ -61,7 +63,7 @@ public sealed class IconIndex
         for(int i=0;i<3;i++)sum[i]*=2.4f/index;
         float length=0;
         for(int i=0;i<index;i++)v[i]-=sum[i%3];
-        if(complete)
+        if(complete && !gem)
         {
             // The liquid colours distinguish otherwise very similar exchange silhouettes.
             for(int i=0;i<index;i+=3)

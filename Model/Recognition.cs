@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 namespace ExileAssist;
 
-public enum SourceKind { Title, Row, Cell, Exchange, Card, Reward }
+public enum SourceKind { Title, Row, Cell, Exchange, Card, Reward, GemHeader }
 public sealed record Hit(Area Box, SourceKind Source, string Name, Quote? Quote, int? Quantity, string? Art=null, bool Selected=false)
 {
     public string Picture=>Art??Quote?.Art??"";
@@ -180,6 +180,15 @@ public static class Recognition
             {
                 int? qty=cell.Source==SourceKind.Exchange ? 1 : cell.Quote!=null ? ocr?.Digits(frame,cell.Box) : null;
                 hits.Add(cell with{Quantity=qty});
+            }
+        }
+        if(ocr!=null){
+            var gems=icons.GemHeaders(frame,book,ocr,token);
+            // Generic grid matches in this panel cannot resolve gem levels.
+            if(gems.Count>0){
+                float u=frame.H/1157f;
+                hits.RemoveAll(h=>h.Source==SourceKind.Cell && h.Box.X<640*u && h.Box.MidY>=200*u && h.Box.MidY<805*u);
+                hits.AddRange(gems);
             }
         }
         string? message=ocr==null?"OCR unavailable. Check the OCR folder and Visual C++ x64 runtime.":

@@ -1,4 +1,4 @@
-# Exile Assist F9 0.6.3
+# Exile Assist F9 0.6.4
 
 This is the source for the portable, unsigned Windows x64 test. The app uses .NET 10, WPF, a WinForms notification icon, SkiaSharp, Tesseract and Leptonica. There is no installer, browser, trade client or cloud OCR service. The included runtime is for running the app. A developer rebuilding from source needs a .NET 10 SDK and access to NuGet.
 
