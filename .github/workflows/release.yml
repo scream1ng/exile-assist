@@ -8,7 +8,7 @@ permissions:
   contents: write
 concurrency: release-windows
 jobs:
-  release:
+  build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -26,7 +26,30 @@ jobs:
           dotnet restore App --locked-mode
           dotnet publish App -c Release -r win-x64 --self-contained true --no-restore -o dist
           python3 package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable
+          path: |
+            Exile-Assist-*-Windows-x64.zip
+            version.txt
+          retention-days: 1
+          compression-level: 0
+  release:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: portable
+      - name: Verify Windows restart and normal exit
+        shell: pwsh
+        run: ./Tests/Restart.ps1
       - name: Publish new versions only
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

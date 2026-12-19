@@ -3,6 +3,7 @@ namespace ExileAssist;
 public enum UpdatePhase {Idle,Checking,Current,Downloading,Ready,Failed}
 public sealed record UpdateView(string Running,UpdatePhase Phase,string Detail="",string Previous="")
 {
+    public static bool CanRestart(bool visible,bool pending,bool trayOpen)=>!visible && !pending && !trayOpen;
     public bool Busy=>Phase is UpdatePhase.Checking or UpdatePhase.Downloading;
     public string Status=>Phase switch{
         UpdatePhase.Checking=>"Checking for updates…",
@@ -12,14 +13,14 @@ public sealed record UpdateView(string Running,UpdatePhase Phase,string Detail="
         UpdatePhase.Failed=>"Update check failed",
         _=>"Automatic checks off"};
     public string Note=>Phase switch{
-        UpdatePhase.Ready=>"Reopen after installation",
+        UpdatePhase.Ready=>"Restarting automatically…",
         UpdatePhase.Current=>"Checked at "+Detail,
         UpdatePhase.Failed=>"Check connection and folder",
         UpdatePhase.Downloading=>"Keep Exile Assist open",
         UpdatePhase.Checking=>"GitHub Releases",
         _=>"Manual checks available"};
     public string Button=>Phase switch{
-        UpdatePhase.Ready=>"Exit and install",
+        UpdatePhase.Ready=>"Restart now",
         UpdatePhase.Failed=>"Try again",
         UpdatePhase.Checking=>"Checking…",
         UpdatePhase.Downloading=>"Downloading…",

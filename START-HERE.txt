@@ -1,4 +1,4 @@
-EXILE ASSIST   /   F9     0.6.2     Windows x64 test
+EXILE ASSIST   /   F9     0.6.3     Windows x64 test
 19 December 2026
 
 FIRST RUN
@@ -78,12 +78,13 @@ is an unsigned beta. See the GitHub repository for build and test notes.
 APP UPDATES
 
 Press F8 to see the version currently running and check for updates.
-When a verified download is ready, click Exit and install. Reopen
-Exile Assist and check F8 again to confirm the new version.
+After a verified download, the overlay restarts automatically when the
+scan and price labels clear and the tray menu is closed. You can also
+press Restart now in F8. The game stays open.
 
-A stable GitHub release is checked at startup and every six hours.
-Downloads are verified against the SHA-256 published by GitHub. Exit
-from the tray after the notification and reopen normally. Use a writable
-folder. The tray menu lets you disable automatic checks or check manually.
-An already prepared update installs on exit. Previous program files are
-kept with .previous suffixes. Extract a fresh ZIP if installation fails.
+The app checks GitHub on startup and every six hours. Downloads are
+verified against the SHA-256 published by GitHub. Use a writable folder.
+The tray menu lets you disable automatic checks or check manually.
+Choosing Exit Exile Assist installs any staged update and stays closed.
+Previous program files use .previous suffixes. Extract a fresh ZIP to
+a new folder if installation fails.

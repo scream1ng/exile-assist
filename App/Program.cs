@@ -18,11 +18,15 @@ internal static class Program
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     public static int Main(string[] args)
     {
-        if(args is ["--finish-update",var id] && int.TryParse(id,out int pid))return Controller.Install(pid);
+        // Older versions pass only the parent PID. Their update button should relaunch too.
+        if(args is ["--finish-update",var id,..] && int.TryParse(id,out int pid))
+            return Controller.Install(pid,args.Length==2 || args[2]=="restart");
+        bool updated=args is ["--updated"];
         Forms.Application.SetHighDpiMode(Forms.HighDpiMode.PerMonitorV2);
         using var single=new Mutex(true,@"Local\ExileAssist.F9.Demo.01",out bool first);
         if(!first)
         {
+            if(updated)return 0;
             MessageBox.Show("Exile Assist is already running. Exit the earlier copy via the gold and teal tray icon before starting version "+Running+".",
                 "Exile Assist F9",MessageBoxButton.OK,MessageBoxImage.Information);
             return 0;
@@ -32,7 +36,7 @@ internal static class Program
             RenderOptions.ProcessRenderMode=RenderMode.SoftwareOnly;
             Forms.Application.EnableVisualStyles();
             var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
-            using var controller=new Controller(app);
+            using var controller=new Controller(app,updated);
             app.DispatcherUnhandledException+=(_,e)=>{
                 e.Handled=true; controller.Stop(); Fail(e.Exception); app.Shutdown(1);
             };
@@ -83,9 +87,10 @@ internal sealed partial class Controller:IDisposable
     bool stopped, mouse, shown, conflictReported, knownGame, checkTitle;
     nint last;
     long retryTitle;
-    public Controller(Application app)
+    readonly bool updated;
+    public Controller(Application app,bool updated)
     {
-        this.app=app;
+        this.app=app;this.updated=updated;
         try{
             var options=File.ReadAllLines(Path.Combine(folder,"display.txt"));
             if(options.Length is 2 or 3 && Enum.TryParse<CurrencyMode>(options[0],out var mode) && Enum.IsDefined(mode) && bool.TryParse(options[1],out bool stacks))
@@ -98,7 +103,14 @@ internal sealed partial class Controller:IDisposable
         settings=new(k=>Native.Bind(layer.Handle,SettingsID,k),()=>Native.UnregisterHotKey(layer.Handle,SettingsID));
         scan=new(k=>Native.Bind(layer.Handle,ScanID,k),()=>Native.UnregisterHotKey(layer.Handle,ScanID));
         escape=new(k=>Native.Bind(layer.Handle,DismissID,k),()=>Native.UnregisterHotKey(layer.Handle,DismissID));
-        market=CreateMarket(Feeds.DefaultLeague);
+        string league=Feeds.DefaultLeague;
+        if(updated){
+            string? saved=Environment.GetEnvironmentVariable("EXILE_ASSIST_RESUME_LEAGUE");
+            if(!string.IsNullOrEmpty(saved) && Feeds.ValidLeague(saved))league=saved;
+            if(int.TryParse(Environment.GetEnvironmentVariable("EXILE_ASSIST_RESUME_KEY"),out int key)
+                && key is Session.F9 or 0x76 or 0x79)session.Configure(key);
+        }
+        market=CreateMarket(league);
         using var source=typeof(Controller).Assembly.GetManifestResourceStream("Tray.ico")??throw new InvalidOperationException("Missing tray icon.");
         using var loaded=new Icon(source,32,32);
         icon=(Icon)loaded.Clone();
@@ -169,7 +181,8 @@ internal sealed partial class Controller:IDisposable
     {
         tray.Visible=true;SaveDisplay();Watch();pulse.Start();Refresh();refreshClock.Start();updateTimer.Start();
         if(!File.Exists(OptOut))CheckRelease(false);
-        if(!conflictReported)Tip("Exile Assist "+Program.Running+" · "+market.League,
+        if(updated && !conflictReported)Tip("Updated to v"+Program.Running,"Exile Assist restarted. Press F8 in game to see the installed version.");
+        else if(!conflictReported)Tip("Exile Assist "+Program.Running+" · "+market.League,
             "Close Exiled Exchange 2 if F9 runs /exit. Hover an item in PoE 2 and press F9 once. F8 opens settings. F6 changes currency.");
     }
     void Tip(string title,string message,bool warn=false)=>tray.ShowBalloonTip(6500,title,message,warn?Forms.ToolTipIcon.Warning:Forms.ToolTipIcon.Info);

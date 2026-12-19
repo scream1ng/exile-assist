@@ -230,12 +230,14 @@ Group("Every word break in the exchange catalogue",()=>{
 });
 Group("Overlay positions and image matching",()=>{
     using var demo=new Renderer();
-    var view=new UpdateView("0.6.2",UpdatePhase.Current,"19:42","0.6.1");
+    for(int mask=0;mask<8;mask++)
+        Check(UpdateView.CanRestart((mask&1)!=0,(mask&2)!=0,(mask&4)!=0)==(mask==0),"defer restart until idle");
+    var view=new UpdateView("0.6.3",UpdatePhase.Current,"19:42","0.6.2");
     foreach(var phase in Enum.GetValues<UpdatePhase>()){
-        var state=view with{Phase=phase,Detail="0.6.3"};
+        var state=view with{Phase=phase,Detail="0.6.4"};
         Check(state.Busy==(phase==UpdatePhase.Checking || phase==UpdatePhase.Downloading),"busy guard");
-        Check((state.Button=="Exit and install")==(phase==UpdatePhase.Ready),"exit only if verified");
-        Check(state.Running=="0.6.2" && !string.IsNullOrEmpty(state.Status),"running version stays fixed");
+        Check((state.Button=="Restart now")==(phase==UpdatePhase.Ready),"restart only if verified");
+        Check(state.Running=="0.6.3" && !string.IsNullOrEmpty(state.Status),"running version stays fixed");
         using var frame=demo.Menu(.76f,Feeds.DefaultLeague,"F9",state,7);
         Check(frame.Height<=360 && Renderer.MenuHit(285,371)==7,"compact update button");
     }

@@ -14,18 +14,28 @@ internal sealed partial class Controller
     readonly Forms.ToolStripMenuItem checkUpdate=new("Check for app updates");
     readonly CancellationTokenSource downloads=new();
     string? staged;
-    bool checking;
+    bool checking,restartRequested;
+    readonly DispatcherTimer restartTimer=new(){Interval=TimeSpan.FromSeconds(5)};
+    void RestartForUpdate()
+    {
+        if(stopped || staged==null || app.Dispatcher.HasShutdownStarted)return;
+        restartRequested=true;
+        app.Shutdown();
+    }
     string OptOut=>Path.Combine(folder,"no-auto-update");
     string previousVersion="";
     void ShowPhase(UpdatePhase phase,string detail="")=>
         quick.ShowUpdate(new(Program.Running,phase,detail,previousVersion));
     void MenuUpdate()
     {
-        if(staged!=null){app.Shutdown();return;}
+        if(staged!=null){RestartForUpdate();return;}
         CheckRelease(true);
     }
     void AddUpdater()
     {
+        restartTimer.Tick+=(_,_)=>{
+            if(UpdateView.CanRestart(shown,pending!=null,menu.Visible))RestartForUpdate();
+        };
         // The installer keeps the previous binary next to the running copy.
         try{
             var info=FileVersionInfo.GetVersionInfo(Path.Combine(AppContext.BaseDirectory,ReleaseAsset.Exe+".previous"));
@@ -98,21 +108,27 @@ internal sealed partial class Controller
             if(stopped)return;
             staged=dir;
             ShowPhase(UpdatePhase.Ready,release.Version.ToString());
-            checkUpdate.Text="Install "+release.Version+" on exit";
-            Tip("Update ready","Exit Exile Assist to install "+release.Version+". Reopen it normally.");
+            checkUpdate.Text="Restarting for "+release.Version;
+            restartTimer.Start();
+            Tip("Update ready","Exile Assist will restart automatically to install "+release.Version+" once your scan clears.");
         }catch(OperationCanceledException)when(ct.IsCancellationRequested){}
         catch(Exception){if(!stopped){ShowPhase(UpdatePhase.Failed);checkUpdate.Text="Update unavailable · retry";if(manual)Tip("Update unavailable","Check GitHub Releases and ensure the extracted folder is writable.",true);}}
         finally{checking=false;checkUpdate.Enabled=staged==null;if(checkUpdate.Text?.EndsWith("…")==true)checkUpdate.Text="Check for app updates";}
     }
     void FinishUpdate()
     {
-        updateTimer.Stop();downloads.Cancel();
+        restartTimer.Stop();updateTimer.Stop();downloads.Cancel();
         if(staged==null)return;
         try{
-            Process.Start(new ProcessStartInfo(Path.Combine(staged,ReleaseAsset.Exe)){UseShellExecute=false,ArgumentList={"--finish-update",Environment.ProcessId.ToString()}});
+            var start=new ProcessStartInfo(Path.Combine(staged,ReleaseAsset.Exe)){
+                UseShellExecute=false,WorkingDirectory=AppContext.BaseDirectory,
+                ArgumentList={"--finish-update",Environment.ProcessId.ToString(),restartRequested?"restart":"stay-closed"}};
+            start.Environment["EXILE_ASSIST_RESUME_LEAGUE"]=market.League;
+            start.Environment["EXILE_ASSIST_RESUME_KEY"]=session.Key.ToString();
+            using var helper=Process.Start(start)??throw new InvalidOperationException();
         }catch(Exception){System.Windows.MessageBox.Show("Could not apply the update. Download the latest ZIP from GitHub Releases.");}
     }
-    internal static int Install(int pid)
+    internal static int Install(int pid,bool restart)
     {
         string source=Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
         if(!System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(source),@"^\.update-[a-f0-9]{32}$"))return 1;
@@ -128,11 +144,21 @@ internal sealed partial class Controller
                 changed.Push(target);
             }
             try{File.WriteAllText(Path.Combine(source,"done"),"");}catch(Exception){}
-            return 0;
         }catch(Exception){
             while(changed.TryPop(out var path))try{File.Move(path+".previous",path,true);}catch(Exception){}
             System.Windows.MessageBox.Show("Could not install Exile Assist. Extract the latest GitHub release to a new folder.");
             return 1;
+        }
+        // A launch failure must never roll back a successful installation.
+        if(!restart)return 0;
+        try{
+            using var next=Process.Start(new ProcessStartInfo(Path.Combine(root,ReleaseAsset.Exe)){
+                UseShellExecute=false,WorkingDirectory=root,ArgumentList={"--updated"}
+            })??throw new InvalidOperationException();
+            return 0;
+        }catch(Exception){
+            System.Windows.MessageBox.Show("Update installed. Open ExileAssist-F9.exe from your original folder to continue.");
+            return 2;
         }
     }
 }

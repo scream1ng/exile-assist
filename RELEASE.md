@@ -1,7 +1,5 @@
-Press **F8** in game to see your running version and check for updates. If a previous executable is present, the header also shows the version you upgraded from.
+**Exile Assist now restarts automatically after a verified update.** The game stays open. Active scans and visible prices delay the restart. F8 offers **Restart now** and displays the running version.
 
-- **Check for updates** uses the same GitHub updater as the tray menu.
-- **Up to date** shows the time of the last successful check.
-- **Exit and install** appears after a newer download has been verified. Reopen Exile Assist after installation and confirm the new version in F8.
-
-For 0.6.0 or 0.6.1, use **Check for app updates** in the tray, wait for the ready notification, exit the app and reopen it. Alternatively extract the Windows x64 ZIP to a new folder and run ExileAssist-F9.exe. This beta is unsigned.
+- Upgrading from v0.6.2? Click **Exit and install** once when ready. The new installer reopens the overlay for you. Older versions also use this installer when exiting with a pending update.
+- From v0.6.3 onward, normal tray Exit leaves the overlay closed. Automatic restarts retain your league and scan shortcut.
+- For a fresh install, extract the Windows x64 ZIP to a writable folder and run ExileAssist-F9.exe. Keep the OCR folder in place. This beta is unsigned.

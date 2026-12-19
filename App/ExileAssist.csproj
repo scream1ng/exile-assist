@@ -15,7 +15,7 @@
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <DebugType>none</DebugType>
     <AssemblyName>ExileAssist-F9</AssemblyName>
-    <Version>0.6.2</Version>
+    <Version>0.6.3</Version>
     <Description>Exile Assist F9 · Local item recognition and poe.ninja pricing</Description>
     <Product>Exile Assist F9</Product>
     <Copyright>Independent community tool · 2026</Copyright>
