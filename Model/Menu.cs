@@ -73,8 +73,8 @@ public sealed partial class Renderer
         Text(c,"×",505,30,23,hover==6?white:dim,SKTextAlign.Center,false);
         void Button(int id,string label,bool on=false,string? sprite=null){
             var b=id>=14?Profiles[id-14]:Controls[id];
-            string ink=sprite!=null?Ink(sprite):on?gold:dim;
-            Box(c,b,6,on?"#322A1E":hover==id?"#2B343B":"#191F24",on?gold:hover==id?dim:"#364048");
+            string ink=sprite!=null?Ink(sprite):on?mint:dim;
+            Box(c,b,6,on?"#223C35":hover==id?"#2B343B":"#191F24",on?"#467C6C":hover==id?dim:"#364048");
             if(sprite!=null)Sprite(c,sprite,null,new(b.X+12,b.MidY-12,24,24));
             Text(c,label,b.X+(b.W+(sprite==null?0:25))/2,b.MidY,13,ink,SKTextAlign.Center,true,b.W-14);
         }
@@ -90,7 +90,7 @@ public sealed partial class Renderer
                 Button(i,name,i==(int)Mode,i==3?null:name.ToLowerInvariant());
             }
             Text(c,"Minimum stack value",22,196,14,white);
-            Text(c,"Shift + click for steps of 10",22,216,11,dim,strong:false);
+            Text(c,Minimum==0?"Click Show all to set a filter":"Shift + click for steps of 10",22,216,11,dim,strong:false);
             Button(10,Minimum==0?"Show all":((CurrencyMode)(Minimum-1))+"   ›",Minimum!=0);
             Button(11,"−");Button(12,"+");
             Text(c,Minimum==0?"—":Multiple.ToString(),455,204,14,Minimum==0?dim:white,SKTextAlign.Center);
@@ -99,12 +99,12 @@ public sealed partial class Renderer
             Text(c,"Runeshape",22,313,14,white);
             var sw=Controls[13];
             Box(c,sw,6,hover==13?"#263134":"#191F24","#364048");
-            Text(c,"Highlight best priced stack",234,313,13,white,strong:false);
+            Text(c,"Highlight best reward",234,313,13,white,strong:false);
             Box(c,new(466,303,38,20),10,Highlight?mint:"#49545A");
             Dot(c,Highlight?494:476,313,7,"#101417");
         }
         else{
-            Text(c,"OCR calibration",22,141,14,white);
+            Text(c,"Screen brightness",22,141,14,white);
             for(int i=0;i<3;i++)Button(14+i,((Contrast)i).ToString(),i==(int)Calibration);
             Text(c,"Choose the screen brightness, then scan again with "+scanKey+".",22,179,12,dim,strong:false);
             var s=LastScan;
@@ -124,7 +124,12 @@ public sealed partial class Renderer
         if(update.Previous.Length>0)Text(c,"from v"+update.Previous,331,367,11,dim,SKTextAlign.Right,false,87);
         Text(c,update.Note,40,387,11.5f,dim,strong:false,limit:291);
         Button(7,update.Button,!update.Busy);
-        Text(c,scanKey+"   Scan         F6   Currency         F8   Menu         Esc   Close",270,435,12,dim,SKTextAlign.Center,false);
+        int left=22;
+        foreach(var shortcut in new[]{("F5","Acts",66),("F6","Currency",98),(scanKey,"Scan",73),("F10","Pin",65),("F11","Clear pins",109),("Esc","Close",78)}){
+            Text(c,shortcut.Item1,left,435,11.5f,gold);
+            Text(c,shortcut.Item2,left+(shortcut.Item1.Length==3?28:22),435,11.5f,dim,strong:false);
+            left+=shortcut.Item3;
+        }
         c.Flush();return bmp;
     }
 }

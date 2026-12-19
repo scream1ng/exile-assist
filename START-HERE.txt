@@ -1,19 +1,84 @@
-EXILE ASSIST   /   F9     0.7.0     Windows x64
-19 December 2026
+EXILE ASSIST    0.8.3    Windows x64
+20 December 2026
 
-NEW IN 0.7.0
+F8 > APP
 
-Press F9 with Runeshape open. A mint outline and star mark the highest
-priced known stack when at least two rewards can be compared. Exact ties
-share the highlight. Unpriced rewards may be more valuable.
-F8 > Pricing controls highlighting and the minimum stack value. Click
-Show all to choose a currency, then use + or - (Shift for steps of 10).
-F8 > Recognition shows the last scan. Try Dim or Bright and rescan with F9
-if text is hard to read. Settings are shared with earlier versions.
+Choose your league or switch between F9 and F7 without leaving the game.
+Use F9 conflicts for shortcut help. Refresh prices checks poe.ninja.
+Automatic updates controls future background checks. Check for updates
+runs a manual check. Exit closes Exile Assist after confirmation.
+The tray uses the same controls. League and scan key are session settings.
 
-FIRST RUN
+GRAND EXPEDITION
 
-1. Exit any earlier version from its teal tray icon. Close other F6, F8 or F9 tools. In particular,
+Exit any previous copy from the tray. Extract the whole ZIP to a new folder.
+Start ExileAssist-F9.exe and check F8 for 0.8.3.
+
+1. Open the large map. Hover over any map location and press F10 to mark it.
+2. Repeat for up to six distinct locations. Gold #1 is your priority.
+3. Found a better one? Hover any marked location and press F10 to move it to
+   first place. Other markers shift down in order. Ranking is manual.
+4. F11 clears all six. Do this before closing the map or starting a new set.
+   Alt+Tab pauses pins. Return to the same game window to resume.
+   Resizing or moving the game window clears marks.
+   A detected zone change can also clear them.
+5. F9 scans prices without resetting the group. The top strip shows scan
+   feedback and pin count. F7 is the alternative price key.
+
+Leave the expanded map open at the same zoom. Walk until all six markers
+are outside the view. Walk back. The original numbers should reappear when
+the map outlines match. Searching means recognition is uncertain.
+If recognition fails, return to a known part of the map. Use F11 to reset.
+
+While pins are active, this build samples the entire visible
+game client locally (up to 25 frames per second) to match outline segments
+and icons. It keeps sparse reference points in memory. It does not save or
+upload images. Press F11 to stop. Tracking can affect frame rate.
+Zoom changes, obscured terrain, similar icons, very fast movement or too
+few recognisable features may cause missing or incorrect matches.
+
+CAMPAIGN GUIDE
+
+Exit the previous copy in the tray and extract this entire ZIP into a new
+folder. Launch ExileAssist-F9.exe. Leave the OCR directory beside it.
+Keep the previous folder to switch back. This ZIP is unsigned.
+
+1. Run the English Windows game client in windowed or borderless mode.
+   Press F8 and choose Campaign. Game log should show Connected.
+   If needed click Choose file and select logs\Client.txt under the game folder.
+   For Steam use Manage > Browse local files to locate the game directory.
+2. Guest works immediately. For separate saves, click Change next to Character.
+   Type your character name exactly or select an existing save. A recent
+   level-up name may belong to a party member. Switch manually on character
+   changes. Only a matching level-up supplies a level. To restore automatic
+   log discovery use Auto-find log in this dialog.
+3. Enter a campaign zone. Check the bottom two lines against the route.
+   The app reads the latest area from the log and follows new zone names.
+   The top strip is click-through. Change size, background and collapse
+   behaviour in F8 > Appearance. Non-campaign areas pause the coach.
+4. Use F5 to open the route. Click a row to set your current objective.
+   Click its square to confirm or undo. Skip advances without confirming.
+   Current returns to the selected step. All steps toggles a bonus filter.
+   Entering another zone does not confirm earlier rewards. Confirm boss
+   kills and rewards yourself. A return to town may need a manual correction.
+5. In F8 > Campaign select a route from Recommended, Completionist
+   and Speedrun. These are suggested routes. Completionist adds supported
+   side objectives, not every possible encounter. Some acts allow other orders.
+6. Quest hints are experimental and off by default. Enabling them reads the
+   upper-right quest region roughly every six seconds while the coach shows
+   and checks F9 scans. A possible match prompts you to confirm in F5.
+   It cannot prove a boss died or a reward was collected.
+7. Test a town portal, a different act and a restart. If tracking is wrong,
+   report only your zone, expected step and the step shown. Do not share
+   your whole log. It can contain private chat.
+
+Only local progress, profile names, settings and a selected log path are
+saved to %LOCALAPPDATA%\ExileAssist\F9\campaign-080.json. Game logs and
+OCR are processed locally. The log reader reads the recent tail and new
+lines. The campaign needs no game account, Chrome or cloud AI.
+
+PRICE CHECK
+1. Exit any earlier version from its teal tray icon. Close other F5, F6, F8 or F9 tools. In particular,
    Exiled Exchange 2 can bind F9 to /exit, which can log you out of the game.
 2. Extract the entire ZIP to a new local folder. Keep the OCR folder next
    to ExileAssist-F9.exe. Run that executable as a normal Windows user.
@@ -45,13 +110,13 @@ Choose Stack total or Per item for inventory. Preferences save on this PC.
 The exchange list always quotes one item. "ea" indicates a per-item value
 when the stack count could not be read in total mode.
 
-F8 or Esc closes the menu. F9 closes it and captures one new view. Only the
-menu accepts clicks. Price labels pass clicks through. Close other tools
-using F6, F8 or F9 before testing. These keys are reserved while the game has
+F8 or Esc closes the menu. F9 closes it and captures one new view. Only menus and the
+checklist accept clicks. Price labels pass clicks through. Close other tools
+using F5, F6, F8 or F9 before testing. These keys are reserved while the game has
 focus. The tray menu still controls league selection, scan key and exit.
 
   ?       Uncertain identity or tier. Hover the item and press F9 again.
-  —       No usable quote in this league. Check the tray for data status.
+  —       No usable quote in this league. Check F8 > App for data status.
   2h      Saved price checked two hours ago. Quotes expire after 24 hours.
   <0.01   Positive amount smaller than 0.01 in the selected currency.
 
@@ -62,20 +127,20 @@ poe.ninja estimates. Please check expensive or ambiguous items in game.
 F9 takes one snapshot. It never clicks, types, copies the item to the clipboard
 or opens a browser. Press it again for a new view. Clicking outside the menu, scrolling, changing
 focus, moving or resizing the game, or waiting 12 seconds clears the overlay.
-Esc is active during a check or while settings are open. Exit from the tray to stop.
+Esc is active during a check or while settings are open. Use F8 > App > Exit to stop.
 
 IF A PRICE IS MISSING
 
 * If you see "SAMPLE PRICES", the earlier test program is still running.
 * A hover over the tray icon should say "in game" when the game has focus.
-  A busy key means another app has the shortcut. Choose F7 or F10 in the
-  tray only if necessary. A single scan key is active at a time.
+  A busy key means another app has the shortcut. Choose F7 in F8 > App
+  if necessary. A single scan key is active at a time.
 * If OCR is unavailable, first check the two DLLs in the OCR folder. You may
   need Microsoft's Visual C++ x64 Redistributable for recent Visual Studio.
   https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist
 * If capture is blank, use Windowed Fullscreen and try standard SDR output.
   For ambiguous tiers or levels, show the complete tooltip before pressing F9.
-* The tray shows the feed count. A first download may take a short while.
+* F8 > App shows the feed count. A first download may take a short while.
   A dated snapshot is included for the default league. Saved prices
   for other leagues are kept separate. No other league supplies missing prices.
 * To remove the program, exit from the tray and delete the extracted folder.
@@ -83,7 +148,7 @@ IF A PRICE IS MISSING
 
 The app contacts poe.ninja for estimates and GitHub for updates. Screen pixels and recognised text
 remain on this PC. The Windows app has no screenshot log or analytics. This
-is an unsigned release. See the GitHub repository for build and test notes.
+is an unsigned build. See the GitHub repository for build and test notes.
 
 APP UPDATES
 
@@ -94,7 +159,7 @@ press Restart now in F8. The game stays open.
 
 The app checks GitHub on startup and every six hours. Downloads are
 verified against the SHA-256 published by GitHub. Use a writable folder.
-The tray menu lets you disable automatic checks or check manually.
+F8 > App and the tray menu let you disable automatic checks or check manually.
 Choosing Exit Exile Assist installs any staged update and stays closed.
 Previous program files use .previous suffixes. Extract a fresh ZIP to
 a new folder if installation fails.

@@ -1,4 +1,4 @@
-Exile Assist F9 0.7.0 — independent release
+Exile Assist F9 0.8.0 — independent release
 This product is not affiliated with or endorsed by Grinding Gear Games.
 Path of Exile 2, game imagery and item names belong to Grinding Gear Games.
 Game assets are referenced for private identification and price annotation.
@@ -30,3 +30,12 @@ See tesseract.txt, leptonica.txt, Tesseract-English.txt and Apache-2.0.txt.
 Inter Regular and Bold — https://rsms.me/inter/ (Inter-OFL.txt)
 SkiaSharp 3.119.4 — https://github.com/mono/SkiaSharp (Skia* notices)
 .NET 10 desktop runtime — https://dotnet.microsoft.com/ (remaining notices)
+
+Campaign route reference pages for the 0.8.0 test
+https://guides.craftman.dev/poe2/1.0/leveling/act-1/
+https://guides.craftman.dev/poe2/1.0/leveling/act-2/
+https://guides.craftman.dev/poe2/1.0/leveling/act-3/
+https://guides.craftman.dev/poe2/1.0/leveling/act-4/
+https://timesaver.gg/blog/poe2-act-5-act-6-walkthrough-zone-order
+https://outputlag.com/guides/path-of-exile-2-1-0-campaign-acts-zones-bosses/
+https://github.com/S-Borkowski/ExilePact2/blob/main/docs/quest-tracker/quest-tracker-research.md

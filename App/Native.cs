@@ -17,6 +17,7 @@ internal static class Native
     [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetWindowText(nint hwnd,StringBuilder text,int count);
     [DllImport("user32.dll")] static extern bool GetClientRect(nint hwnd,out Rect bounds);
     [DllImport("user32.dll")] static extern bool ClientToScreen(nint hwnd,ref Point topLeft);
+    [DllImport("user32.dll")] internal static extern bool IsWindow(nint hwnd);
     [DllImport("user32.dll")] static extern bool IsIconic(nint hwnd);
     [DllImport("user32.dll",SetLastError=true)] static extern bool RegisterHotKey(nint hwnd,int id,uint modifiers,uint vk);
     [DllImport("user32.dll",SetLastError=true)] internal static extern bool UnregisterHotKey(nint hwnd,int id);

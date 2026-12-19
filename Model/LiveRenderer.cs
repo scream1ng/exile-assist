@@ -236,19 +236,19 @@ public sealed partial class Renderer
             }
             BadgePrice(c,badge);
         }
-        if(Minimum>0 && scan.Message==null && scan.Hits.Any(x=>!x.Selected) &&
-           !scan.Hits.Any(x=>!x.Selected && Passes(x,now)))
-            scan=scan with{Message="Below "+FloorLabel+"   ·   F8 to change filter"};
-        if(!string.IsNullOrWhiteSpace(scan.Message))
-        {
-            using var font=new SKFont(regular,15*k);
-            float width=Math.Min(scan.Width-28*k,font.MeasureText(scan.Message)+46*k);
-            float start=(scan.Width-width)/2;
-            var b=new Area(start,20*k,width,34*k);
-            Box(c,b,8*k,"#F010171D","#405457",k);
-            Dot(c,b.X+15*k,b.MidY,3.6f*k,"#51E3CE");
-            Text(c,scan.Message,b.X+28*k,b.MidY,font.Size,"#F3F6F8",strong:false,limit:b.W-39*k);
-        }
         c.Flush();return bmp;
+    }
+    public string ScanStatus(Result scan,DateTimeOffset now)
+    {
+        if(scan.Message is string m)return m switch{
+            _ when m.StartsWith("No clear")=>"No match",
+            _ when m.StartsWith("OCR")=>"OCR unavailable",
+            _ when m.StartsWith("Waiting")=>"Loading prices",
+            _ when m.StartsWith("Tier")=>"Check tier",
+            _ when m.StartsWith("Checking")=>"Scanning",
+            _ when m.StartsWith("F6")=>Mode.ToString(),
+            _=>"Scan failed"};
+        if(Minimum>0 && scan.Hits.Any(x=>!x.Selected) && !scan.Hits.Any(x=>!x.Selected && Passes(x,now)))return "Below "+FloorLabel;
+        return "";
     }
 }

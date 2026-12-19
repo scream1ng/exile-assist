@@ -1,0 +1,147 @@
+namespace ExileAssist;
+
+// A sparse record of the expanded map. No captured frames are retained.
+// Align directly against known views instead of accumulating rounded frame deltas.
+public sealed class MapMemory
+{
+    readonly record struct Feature(int X,int Y);
+    sealed record View(int X,int Y,Feature[] Points);
+    sealed record Slot(int X,int Y,int AnchorX,int AnchorY);
+    readonly List<Slot> slots=[];
+    readonly List<View> views=[];
+    readonly int w,h,cols,step,cell;
+    readonly byte[] mask;
+    readonly int[] votes;
+    readonly Feature[] grid;
+    readonly List<Feature> samples=new(6000);
+    int x,y,retry,misses;
+    bool aligned;
+    public int Count=>slots.Count;
+    public bool Located=>aligned;
+    public int Visible=>Enumerable.Range(0,Count).Count(i=>At(i).Visible);
+    public (int X,int Y,bool Visible) At(int i){
+        var point=slots[i];
+        int u=point.X+x,v=point.Y+y;
+        return (u,v,aligned && u>=0 && u<w && v>=0 && v<h);
+    }
+    public MapMemory(int width,int height){
+        w=width;h=height;step=h>=1000?2:1;cell=Math.Max(12,h/56);
+        cols=(2*w+7)/4+2;
+        votes=new int[cols*((2*h+7)/4+2)];
+        mask=new byte[w*h];grid=new Feature[(w/cell+1)*(h/cell+1)];
+    }
+    // Use thin violet map contours.
+    // Reject broad areas of scenery and exclude the edges with fixed UI.
+    Feature[] Extract(byte[] a){
+        Array.Clear(mask);Array.Clear(grid);samples.Clear();
+        int gap=Math.Max(3,h/270),stride=w*4,m=4*gap,n=stride*gap;
+        int L(int i)=>a[i]+a[i+1]+a[i+2];
+        int sample=0;
+        for(int j=h/18;j<h*89/100;j+=step)
+        for(int i=w/32;i<w-w/32;i++){
+            if(j<h/6 && (i<w/4||i>w*3/4))continue;
+            int p=j*stride+4*i,b=a[p],g=a[p+1],r=a[p+2];
+            // Isolate the violet overlay. Warm fire, floating labels, the player's
+            // blue health bar and the gold pins move independently of the map.
+            if(b<86 || b>212 || b-r<7 || b-g<9 || b-g>68 || Math.Abs(r-g)>22 || r<58)continue;
+            int lum=r+g+b;
+            int hor=lum-Math.Max(L(p-m),L(p+m)),ver=lum-Math.Max(L(p-n),L(p+n));
+            if(Math.Max(hor,ver)<34)continue;
+            
+            var f=new Feature(i,j);
+            mask[j*w+i]=1;
+            int index=(j/cell)*(w/cell+1)+i/cell;
+            if(grid[index].Y==0)grid[index]=f;
+            sample++;
+        }
+        int skip=Math.Max(1,(sample+5999)/6000),k=0;
+        for(int j=h/18;j<h*89/100;j+=step)for(int i=w/32;i<w-w/32;i++){
+            byte kind=mask[j*w+i];if(kind!=0 && k++%skip==0)samples.Add(new(i,j));
+        }
+        var points=grid.Where(f=>f.Y!=0).ToArray();
+        if(points.Length<=400)return points;
+        return Enumerable.Range(0,400).Select(idx=>points[idx*points.Length/400]).ToArray();
+    }
+    bool Align(View v,out int tx,out int ty){
+        tx=ty=0;
+        Array.Clear(votes);
+        foreach(var f in v.Points)
+            foreach(var g in samples){
+                int p=(g.Y-f.Y+h)/4*cols+(g.X-f.X+w)/4;
+                votes[p]++;
+            }
+        int best=0,bin=0;
+        // Merge four adjacent bins to keep an exact shift straddling bins together.
+        for(int p=0;p<votes.Length-cols-1;p++){
+            if(votes[p]==0)continue;
+            int n=votes[p]+votes[p+1]+votes[p+cols]+votes[p+cols+1];
+            if(n>best){best=n;bin=p;}
+        }
+        if(best<9)return false;
+        int cx=bin%cols*4-w,cy=bin/cols*4-h;
+        int score=0;
+        for(int dy=cy-1;dy<=cy+8;dy++)
+        for(int dx=cx-1;dx<=cx+8;dx++){
+            int hits=0,exact=0,seen=0,minX=w,maxX=0,minY=h,maxY=0;
+            foreach(var f in v.Points){
+                int i=f.X+dx,j=f.Y+dy;
+                if(i<w/32||i>=w-w/32||j<h/18||j>=h*89/100)continue;
+                seen++;
+                int offset=j*w+i;
+                if(mask[offset]!=0)exact++;
+                else if((j-h/18)%step!=0)offset-=w;
+                if(mask[offset]==0 && mask[offset-1]==0 && mask[offset+1]==0 &&
+                  mask[offset+w*step]==0 && mask[offset+w*step-1]==0 && mask[offset+w*step+1]==0)continue;
+                hits++;minX=Math.Min(i,minX);maxX=Math.Max(i,maxX);minY=Math.Min(j,minY);maxY=Math.Max(j,maxY);
+            }
+            int quality=hits+exact*2;
+            if(quality>score && hits>=Math.Max(9,seen*.16) && (maxX-minX>w/6||maxY-minY>h/4)){
+                score=quality;tx=v.X+dx;ty=v.Y+dy;
+            }
+        }
+        return score>0;
+    }
+    int Distance(View a)=>Math.Max(Math.Abs(a.X-x),Math.Abs(a.Y-y));
+    void Remember(Feature[] points,bool force=false){
+        if(points.Length<10 || views.Any(a=>Distance(a)<(force?h/14:h/4)))return;
+        if(views.Count>=22){
+            int i=views.FindIndex(a=>!slots.Any(t=>Math.Abs(a.X-t.AnchorX)<h/12 && Math.Abs(a.Y-t.AnchorY)<h/12));
+            if(i<0)return;
+            views.RemoveAt(i);
+        }
+        views.Add(new(x,y,points));
+    }
+    Feature[] latest=[];
+    // Drop the previous screen position while keeping reference views and ranks.
+    // The first frame after a focus change must establish a fresh alignment.
+    public void Suspend(){aligned=false;misses=4;}
+    public void Update(byte[] pixels){
+        latest=Extract(pixels);
+        if(slots.Count==0){aligned=true;return;}
+        bool locked=false;
+        if(latest.Length>=9&&views.Count>0){
+            var ordered=views.OrderBy(Distance).ToArray();
+            // Prefer nearby keyframes. Cycle through older ones after a discontinuity.
+            for(int j=0;j<Math.Min(3,ordered.Length);j++){
+                int ix=j==0?0:1+(retry++%(ordered.Length-1));
+                if(!Align(ordered[ix],out var xx,out var yy))continue;
+                x=xx;y=yy;locked=true;break;
+            }
+        }
+        // A marker is a map coordinate. Ground pixels scroll at a different
+        // speed, so they cannot validate a pin or determine the camera offset.
+        // Brief visual effects can cover the outlines. Keep the last good
+        // position for up to three captures, without recording a bad view.
+        misses=locked?0:Math.Min(4,misses+1);
+        aligned=locked || (aligned && misses<=3);
+        if(locked)Remember(latest);
+    }
+    public string Add(int px,int py,byte[] pixels){
+        if(!aligned||misses!=0)return "Find map first";
+        int i=slots.FindIndex(s=>Math.Abs(s.X+x-px)<=MapPin.Radius(h)&&Math.Abs(s.Y+y-py)<=MapPin.Radius(h));
+        if(i>=0){var item=slots[i];slots.RemoveAt(i);slots.Insert(0,item);return "Top tower";}
+        if(Count==Towers.Limit)return "Full · F11";
+        if(views.Count==0 && latest.Length<10)return "Open map";
+        slots.Add(new(px-x,py-y,x,y));Remember(latest,true);return "";
+    }
+}

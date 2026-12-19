@@ -103,9 +103,15 @@ internal sealed partial class Controller:IDisposable
         }catch(Exception e)when(e is IOException or UnauthorizedAccessException){}
         try{renderer.Restore(File.ReadAllLines(Path.Combine(folder,"pricing.txt")));}
         catch(Exception e)when(e is IOException or UnauthorizedAccessException){}
-        quick=new(renderer,SaveDisplay,Dismiss,MenuUpdate);
+        guide=new(Coach.Load(CampaignFile));
+        quick=new(renderer,()=>{SaveDisplay();guide.Data.Save(CampaignFile);},Dismiss,MenuUpdate,guide,ConfigureGuide,AppAction);
 
         layer=new LayerWindow(WindowMessage);
+        for(int i=0;i<rings.Length;i++)rings[i]=new LayerWindow(WindowMessage);
+        clearKey=new(k=>Native.Bind(layer.Handle,ClearId,k),()=>Native.UnregisterHotKey(layer.Handle,ClearId));
+        pinKey=new(k=>Native.Bind(layer.Handle,PinId,k),()=>Native.UnregisterHotKey(layer.Handle,PinId));
+        bar=new LayerWindow(WindowMessage);coachLayer=new LayerWindow(WindowMessage);
+        act=new(k=>Native.Bind(layer.Handle,ActId,k),()=>Native.UnregisterHotKey(layer.Handle,ActId));
         currency=new(k=>Native.Bind(layer.Handle,CurrencyID,k),()=>Native.UnregisterHotKey(layer.Handle,CurrencyID));
         settings=new(k=>Native.Bind(layer.Handle,SettingsID,k),()=>Native.UnregisterHotKey(layer.Handle,SettingsID));
         scan=new(k=>Native.Bind(layer.Handle,ScanID,k),()=>Native.UnregisterHotKey(layer.Handle,ScanID));
@@ -115,33 +121,42 @@ internal sealed partial class Controller:IDisposable
             string? saved=Environment.GetEnvironmentVariable("EXILE_ASSIST_RESUME_LEAGUE");
             if(!string.IsNullOrEmpty(saved) && Feeds.ValidLeague(saved))league=saved;
             if(int.TryParse(Environment.GetEnvironmentVariable("EXILE_ASSIST_RESUME_KEY"),out int key)
-                && key is Session.F9 or 0x76 or 0x79)session.Configure(key);
+                && key is Session.F9 or 0x76)session.Configure(key);
         }
         market=CreateMarket(league);
         using var source=typeof(Controller).Assembly.GetManifestResourceStream("Tray.ico")??throw new InvalidOperationException("Missing tray icon.");
         using var loaded=new Icon(source,32,32);
         icon=(Icon)loaded.Clone();
         tray=new Forms.NotifyIcon {Icon=icon,ContextMenuStrip=menu,Text="Exile Assist "+Program.Running+" · F9"};
+        menu.Renderer=new TrayStyle();
         menu.ShowImageMargin=false;menu.ShowCheckMargin=true;
-        menu.Items.Add(new Forms.ToolStripMenuItem("Exile Assist "+Program.Running+"  ·  poe.ninja  ·  F6 currency  ·  F8 settings"){Enabled=false});
+        menu.Items.Add(new Forms.ToolStripMenuItem("Exile Assist   v"+Program.DisplayVersion+"      F8 in game"){Enabled=false});
         menu.Items.Add(status);
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add(leagues);
-        foreach(int k in new[]{Session.F9,0x76,0x79})
+        foreach(int k in new[]{Session.F9,0x76})
             keys.DropDownItems.Add(new Forms.ToolStripMenuItem("F"+(k-0x6f)+(k==Session.F9?"   (default)":""),null,
                 (_,_)=>Dispatch(()=>Switch(k))){Tag=k});
         menu.Items.Add(keys);
+        menu.Items.Add(new Forms.ToolStripMenuItem("Help with F9 conflicts",null,(_,_)=>Dispatch(Warning)));
+        menu.Items.Add(new Forms.ToolStripSeparator());
+        menu.Items.Add(new Forms.ToolStripMenuItem("Refresh poe.ninja prices",null,(_,_)=>Dispatch(Refresh)));
         AddUpdater();
-        menu.Items.Add(new Forms.ToolStripMenuItem("Check price cache",null,(_,_)=>Dispatch(Refresh)));
-        menu.Items.Add(new Forms.ToolStripMenuItem("F9 conflict warning",null,(_,_)=>Dispatch(Warning)));
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add(new Forms.ToolStripMenuItem("Exit Exile Assist",null,(_,_)=>Dispatch(()=>app.Shutdown())));
+        void Style(Forms.ToolStrip list){
+            list.Renderer=menu.Renderer;
+            foreach(Forms.ToolStripItem item in list.Items)
+                if(item is Forms.ToolStripMenuItem)item.Padding=new Forms.Padding(5,5,7,5);
+        }
+        Style(menu);Style(keys.DropDown);
         menu.Opening+=(_,_)=>{
             leagues.Text="League   ·   "+market.League;
             foreach(Forms.ToolStripItem o in leagues.DropDownItems.Cast<Forms.ToolStripItem>().ToArray())o.Dispose();
             leagues.DropDownItems.Clear();
-            foreach(string league in market.Choices.Prepend(market.League).Distinct())
+            foreach(string league in Leagues())
                 leagues.DropDownItems.Add(new Forms.ToolStripMenuItem(league,null,(_,_)=>Dispatch(()=>ChooseLeague(league))){Checked=league==market.League});
+            Style(leagues.DropDown);
             status.Text=State();
             keys.Text="Scan key   ·   "+session.KeyName;
             foreach(Forms.ToolStripMenuItem x in keys.DropDownItems)x.Checked=(int)x.Tag! ==session.Key;
@@ -163,12 +178,44 @@ internal sealed partial class Controller:IDisposable
         });
         return value;
     }
+    string[] Leagues()=>market.Choices.Prepend(market.League).Distinct().ToArray();
+    void SyncSettings()
+    {
+        var s=guide.App;
+        // Freeze the list while the picker is open so background refresh cannot move a target.
+        if(s.Page!=AppPage.Leagues)s.Choices=Leagues();
+        var state=State();
+        bool busy=!refreshing.IsCompleted;
+        if(s.State!=state || s.Auto!=auto.Checked || s.Busy!=busy || s.Conflict!=scan.Failed){
+            s.State=state;s.Auto=auto.Checked;s.Busy=busy;s.Conflict=scan.Failed;
+            quick.Invalidate();
+        }
+    }
+    void AppAction(int id)
+    {
+        var s=guide.App;
+        switch(id){
+            case 111:case 112:
+                s.Reset();Switch(id==111?Session.F9:0x76);break;
+            case 114:Refresh();break;
+            case 118:if(s.Page==AppPage.Exit)Dispatch(()=>app.Shutdown());return;
+            case >=120 and <=124:
+                int i=s.Offset+id-120;
+                if(s.Page!=AppPage.Leagues||i>=s.Choices.Length)return;
+                ChooseLeague(s.Choices[i]);s.Reset();break;
+            case 125:SetAutomatic(!auto.Checked);break;
+            default:s.Navigate(id);break;
+        }
+        quick.SetSource(market.League,session.KeyName);
+        SyncSettings();
+    }
     void ChooseLeague(string league)
     {
         if(league==market.League)return;
-        Dismiss();prices.Cancel();market.Dispose();prices.Dispose();
+        if(!settingsTarget.HasValue)Dismiss();
+        prices.Cancel();market.Dispose();prices.Dispose();
         prices=new();market=CreateMarket(league);refreshing=Task.CompletedTask;Refresh();
-        Tip("League changed",league+" · hover a named item and press "+session.KeyName+".");
+        if(!settingsTarget.HasValue)Tip("League changed",league+" · hover a named item and press "+session.KeyName+".");
     }
     void Refresh()
     {
@@ -198,7 +245,8 @@ internal sealed partial class Controller:IDisposable
         "Exile Assist · Check F9 first",MessageBoxButton.OK,MessageBoxImage.Warning);
     void Switch(int key)
     {
-        Dismiss();scan.Want(0);session.Configure(key);conflictReported=false;Watch();
+        if(!settingsTarget.HasValue)Dismiss();
+        scan.Want(0);session.Configure(key);conflictReported=false;Watch();
     }
     void SaveDisplay()
     {
@@ -223,7 +271,7 @@ internal sealed partial class Controller:IDisposable
     }
     void Watch()
     {
-        if(stopped)return;
+        if(stopped||dialog)return;
         long now=Environment.TickCount64;
         nint win=Native.GetForegroundWindow();
         if(last!=win){last=win;knownGame=false;checkTitle=true;retryTitle=now+1000;}
@@ -251,6 +299,8 @@ internal sealed partial class Controller:IDisposable
             conflictReported=true;
             Tip("Scan key unavailable",session.KeyName+" is in use. Close other price checkers or choose Scan key in the tray.",true);
         }
+        if(settingsTarget.HasValue && guide.Tab==5)SyncSettings();
+        PinFocus(active,now);TickGuide(active,now);
         string state=scan.Failed?"key busy":active.HasValue?"in game":"waiting for game";
         string label="Exile Assist "+Program.Running+" · "+session.KeyName+" · "+state;
         if(tray.Text!=label)tray.Text=label;
@@ -266,17 +316,23 @@ internal sealed partial class Controller:IDisposable
         nint before=session.Foreground?.Window??0;Watch();
         if(session.Foreground is not Target target || before!=target.Window)return 0;
         int key=(int)((lp.ToInt64()>>16)&0xffff);
+        if(wp==PinId && key==0x79 && pinKey.Active==key){AddPin(target);return 0;}
+        if(wp==ClearId && key==0x7A && clearKey.Active==key){ClearPin("Cleared");return 0;}
         if(wp==DismissID && key==Session.Escape){Dismiss();return 0;}
         if(wp==CurrencyID && key==0x75 && currency.Active==key){ChangeCurrency(target);return 0;}
-        if(wp==SettingsID && key==0x77 && settings.Active==key)
+        bool checklist=wp==ActId && key==0x74 && act.Active==key;
+        if(checklist || wp==SettingsID && key==0x77 && settings.Active==key)
         {
-            bool closing=settingsTarget.HasValue;
+            bool closing=settingsTarget.HasValue && (guide.Tab==4)==checklist;
+            guide.Tab=checklist?4:0;if(checklist)guide.Follow();
+            collapse=Environment.TickCount64+10000;
             Dismiss();
             if(!closing && Capture.Current(target))
             {
                 escape.Want(Session.Escape);
                 mouse=Native.MouseDismissal(layer.Handle);
                 settingsTarget=target;
+                guide.App.Reset();SyncSettings();
                 quick.Present(target,market.League,session.KeyName);
             }
             return 0;
@@ -290,6 +346,7 @@ internal sealed partial class Controller:IDisposable
     {
         if(!shown||!session.Visible||session.Foreground!=t||!Capture.Current(t)){Dismiss();return;}
         if(noticeUntil>Environment.TickCount64)result=result with{Message="F6    ·    "+renderer.Mode};
+        scanStatus=renderer.ScanStatus(result,DateTimeOffset.UtcNow);
         using var pixels=renderer.Live(result,icons.IsCompletedSuccessfully?icons.Result:null,DateTimeOffset.UtcNow);
         var frame=Frames.Copy(pixels);
         if(!Capture.Current(t)){Dismiss();return;}
@@ -303,7 +360,7 @@ internal sealed partial class Controller:IDisposable
         {Dismiss();Tip("Dismissal unavailable","Close other overlays using Esc and try again.",true);return;}
         shown=true;pulse.Interval=TimeSpan.FromMilliseconds(40);
         Frame? frame;
-        try{frame=Capture.Once(t);}
+        try{HideHud();frame=Capture.Once(t);}
         catch(Exception){Paint(t,new(t.Width,t.Height,market.League,[],"Capture failed. Use Windowed Fullscreen."));return;}
         if(frame==null){Dismiss();return;}
         pending=new();
@@ -333,6 +390,7 @@ internal sealed partial class Controller:IDisposable
                 Watch();
                 if(!shown || pending!=job || session.Foreground!=t)return;
                 renderer.LastScan=result.Info;
+                guide.Data.Observe(result.QuestLines);
                 displayed=result.Reprice(source.Snapshot);
                 Paint(t,displayed);
             });
@@ -350,7 +408,7 @@ internal sealed partial class Controller:IDisposable
     }
     void Dismiss()
     {
-        noticeUntil=0;settingsTarget=null;quick.Hide();pending?.Cancel();pending=null;displayed=null;session.Dismiss();
+        scanStatus="";noticeUntil=0;settingsTarget=null;quick.Hide();pending?.Cancel();pending=null;displayed=null;session.Dismiss();
         if(shown){shown=false;layer.ClearFrame();}
         pulse.Interval=TimeSpan.FromMilliseconds(100);escape.Want(0);
         if(mouse){Native.MouseDismissal(0);mouse=false;}
@@ -358,7 +416,7 @@ internal sealed partial class Controller:IDisposable
     public void Stop()
     {
         if(stopped)return;
-        stopped=true;FinishUpdate();refreshClock.Stop();prices.Cancel();pulse.Stop();currency.Want(0);settings.Want(0);scan.Want(0);
+        stopped=true;clearKey.Want(0);pinKey.Want(0);ClearPin();act.Want(0);HideHud();FinishUpdate();refreshClock.Stop();prices.Cancel();pulse.Stop();currency.Want(0);settings.Want(0);scan.Want(0);
         Dismiss();tray.Visible=false;
     }
     public void Dispose()

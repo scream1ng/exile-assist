@@ -31,6 +31,20 @@ internal sealed partial class Controller
         if(staged!=null){RestartForUpdate();return;}
         CheckRelease(true);
     }
+    readonly Forms.ToolStripMenuItem auto=new("Automatic app updates"){CheckOnClick=true};
+    void SetAutomatic(bool enabled)
+    {
+        try{
+            Directory.CreateDirectory(folder);
+            if(enabled)File.Delete(OptOut);
+            else File.WriteAllText(OptOut,"off");
+            auto.Checked=enabled;
+            if(enabled)CheckRelease(false);
+        }catch(Exception e)when(e is IOException or UnauthorizedAccessException){
+            auto.Checked=!File.Exists(OptOut);
+            Tip("Update settings","Could not save the change.",true);
+        }
+    }
     void AddUpdater()
     {
         restartTimer.Tick+=(_,_)=>{
@@ -53,16 +67,8 @@ internal sealed partial class Controller
                 Directory.Delete(Path.Combine(path,"OCR"));Directory.Delete(path);
             }catch(Exception){}
         }
-        var auto=new Forms.ToolStripMenuItem("Automatic app updates"){Checked=!File.Exists(OptOut),CheckOnClick=true};
-        auto.Click+=(_,_)=>{
-            try{
-                Directory.CreateDirectory(folder);
-                if(auto.Checked)File.Delete(OptOut);
-                else File.WriteAllText(OptOut,"off");
-                if(auto.Checked)CheckRelease(false);
-            }catch(IOException){auto.Checked=!File.Exists(OptOut);}
-            catch(UnauthorizedAccessException){auto.Checked=!File.Exists(OptOut);}
-        };
+        auto.Checked=!File.Exists(OptOut);
+        auto.Click+=(_,_)=>SetAutomatic(auto.Checked);
         checkUpdate.Click+=(_,_)=>CheckRelease(true);
         menu.Items.Add(auto);menu.Items.Add(checkUpdate);
         updateTimer.Tick+=(_,_)=>{if(auto.Checked)CheckRelease(false);};
@@ -76,8 +82,8 @@ internal sealed partial class Controller
         try{
             var current=typeof(Controller).Assembly.GetName().Version!;
 #if PREVIEW_BUILD
-            // The eventual stable 0.7.0 must replace a preview of the same version.
-            current=new Version(current.Major,current.Minor);
+            // Accept the matching stable patch, never a lower patch.
+            current=current.Build>0?new Version(current.Major,current.Minor,current.Build-1):new Version(current.Major,current.Minor);
 #endif
             using var http=new HttpClient(new HttpClientHandler{UseCookies=false}){Timeout=TimeSpan.FromMinutes(6),MaxResponseContentBufferSize=200_000_000};
             http.DefaultRequestHeaders.UserAgent.ParseAdd("ExileAssist/"+Program.Running);

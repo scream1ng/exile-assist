@@ -1,0 +1,189 @@
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+namespace ExileAssist;
+public sealed record Objective(int Id,int Act,int Stop,string Zone,string Action,string Bonus,int Mode);
+public sealed class Progress
+{
+    public int Cursor{get;set;}
+    public int Furthest{get;set;}=-1;
+    public bool Manual{get;set;}
+    public int Level{get;set;}
+    public HashSet<int> Done{get;set;}=[];
+    public HashSet<int> Visited{get;set;}=[];
+}
+public sealed class Coach
+{
+    static Objective[] Read()
+    {
+        using var file=new StreamReader(typeof(Coach).Assembly.GetManifestResourceStream("Campaign.txt")!);
+        List<Objective> all=[];int visit=0;
+        while(file.ReadLine() is {} line){
+            var r=line.Split('|');if(r.Length!=3)throw new InvalidDataException(line);
+            foreach(var part in r[2].Split(';')){
+                var p=part.TrimStart('+','*').Split('#');
+                all.Add(new(all.Count,int.Parse(r[0]),visit,r[1],p[0],p.Length>1?p[1]:"",part[0]=='*'?2:part[0]=='+'?1:0));
+            }
+            visit++;
+        }
+        return all.ToArray();
+    }
+    public static readonly Objective[] All=Read();
+    public static readonly string[] Modes=["Speedrun","Recommended","Completionist"];
+    public string Profile{get;set;}="Guest";
+    public Dictionary<string,Progress> Saves{get;set;}=new(){{"Guest",new()}};
+    public string ManualPath{get;set;}="";
+    public int Mode{get;set;}=1;
+    public bool Enabled{get;set;}=true;
+    public int Size{get;set;}=1;
+    public int Opacity{get;set;}=1;
+    public int Bar{get;set;}
+    public bool Hints{get;set;}
+    public string Zone="",Log="Waiting for log",Candidate="",Hint="";
+    public bool SaveError,Paused;
+    public int Revision;
+    [System.Text.Json.Serialization.JsonIgnore] public Progress P=>Saves[Profile];
+    [System.Text.Json.Serialization.JsonIgnore] public Objective Current=>All[P.Cursor];
+    public IEnumerable<Objective> Route()=>All.Where(o=>o.Mode<=Mode);
+    public static Coach Load(string path)
+    {
+        if(!File.Exists(path))return new();
+        try{
+            var x=JsonSerializer.Deserialize<Coach>(File.ReadAllText(path))!;
+            if(x.Mode is <0 or >2 || x.Size is <0 or >2 || x.Opacity is <0 or >2 || x.Bar is <0 or >2 ||
+                x.ManualPath==null || !x.Saves.ContainsKey(x.Profile)||x.Saves.Values.Any(p=>p.Cursor<0||p.Cursor>=All.Length||p.Done==null||p.Visited==null))
+                throw new InvalidDataException();
+            return x;
+        }catch{return new(){SaveError=true};}
+    }
+    public void Save(string path)
+    {
+        try{
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path+".tmp",JsonSerializer.Serialize(this));File.Move(path+".tmp",path,true);
+            SaveError=false;
+        }catch{SaveError=true;}
+    }
+    public void Select(string name)
+    {
+        name=name.Trim();if(name.Length is 0 or >40)return;
+        Profile=Saves.Keys.FirstOrDefault(k=>k.Equals(name,StringComparison.OrdinalIgnoreCase))??name;
+        Saves.TryAdd(Profile,new());Zone=Hint="";Paused=false;Adjust();Revision++;
+    }
+    public void Adjust()
+    {
+        if(Current.Mode>Mode)P.Cursor=(Route().FirstOrDefault(x=>x.Id>P.Cursor)??Route().Last()).Id;
+        Hint="";Revision++;
+    }
+    public void Jump(int id)
+    {
+        if(id<0||id>=All.Length||All[id].Mode>Mode)return;
+        P.Manual=true;P.Cursor=id;Hint="";Paused=false;Revision++;
+    }
+    public void Move(int dir)
+    {
+        var r=Route().ToArray();Jump(r[Math.Clamp(Array.IndexOf(r,Current)+dir,0,r.Length-1)].Id);
+    }
+    public void Toggle(int id)
+    {
+        if(!P.Done.Add(id))P.Done.Remove(id);
+        else if(P.Cursor==id)Move(1);
+        Revision++;
+    }
+    public string Next()
+    {
+        var n=Route().FirstOrDefault(x=>x.Id>P.Cursor);
+        return n==null?"Review your bonuses in F5":n.Stop==Current.Stop?n.Action:"Travel to "+n.Zone;
+    }
+    public static string Norm(string s)=>Regex.Replace(s.Trim().ToLowerInvariant().Replace("’","'"),@"^the |[^a-z0-9]","");
+    public void Enter(string zone)
+    {
+        string key=Norm(zone);
+        if(key.Length==0 || key is "unknown" or "null" or "atlas" or "worldmap")return;
+        if(key=="dreadnoughtswake")key="dreadnoughtvanguard";
+        if(key=="roothollow")key="grimtangle";
+        if(key==Norm(Zone))return;
+        Zone=zone;Hint="";Revision++;
+        var found=Route().Where(o=>Norm(o.Zone)==key).ToArray();
+        Paused=found.Length==0;
+        if(Paused)return;
+        var here=Current;
+        // Prefer the next occurrence on revisits, but never skip an entire leg on a town portal.
+        bool hub=key is "clearfellencampment" or "arduracaravan" or "zigguratencampment" or "kingsmarch" or "hideaway" or "allthatremains" or "corruptedexpanse";
+        var visits=found.Select(o=>o.Stop).Distinct().ToArray();
+        int stop=visits.Contains(here.Stop)?here.Stop:visits.FirstOrDefault(v=>v>P.Furthest,visits.Last());
+        if(P.Furthest>=0 && (hub || visits.Length>1) && !visits.Contains(here.Stop)){
+            int next=Route().FirstOrDefault(x=>x.Stop>Math.Max(here.Stop,P.Furthest))?.Stop??-1;
+            if(hub && stop!=next && here.Act==found[0].Act)return;
+            if(stop!=next && visits.Any(v=>v<=P.Furthest))stop=visits.Last(v=>v<=P.Furthest);
+        }
+        P.Visited.Add(stop);P.Furthest=Math.Max(P.Furthest,stop);
+        if(here.Stop==stop && !P.Done.Contains(here.Id))return;
+        var tasks=found.Where(x=>x.Stop==stop).ToArray();
+        var open=tasks.FirstOrDefault(x=>!P.Done.Contains(x.Id));
+        Jump((open??Route().FirstOrDefault(o=>o.Stop>stop && !P.Done.Contains(o.Id))??tasks.Last()).Id);
+    }
+    public void Observe(IEnumerable<string> lines)
+    {
+        if(!Hints||Paused||!Enabled||Norm(Zone)!=Norm(Current.Zone))return;
+        var words=Current.Action.Split(' ').Where(w=>w.Length>=4).Select(Norm).ToArray();
+        foreach(var line in lines){
+            string s=Norm(line);
+            if(s.Length<6 || !words.Any(w=>w.Length>=5 && s.Contains(w)))continue;
+            if(!Regex.IsMatch(s,"defeated|questcomplete|questcompleted|questfinished|slain|rewardclaimed"))continue;
+            Hint="Possible completion   ·   Confirm in F5";Revision++;return;
+        }
+    }
+}
+public sealed class LogReader
+{
+    static readonly Regex Scene=new(@"\[SCENE\]\s+Set Source \[([^\]]+)\]",RegexOptions.Compiled);
+    static readonly Regex Entry=new(@"^:\s*You have entered (.+?)\.?$",RegexOptions.Compiled);
+    static readonly Regex Level=new(@"^:\s*([\p{L}\p{N}_-]{1,40}) \([^)]+\) (?:is now level|has reached level) (\d{1,3})\.?$",RegexOptions.Compiled);
+    static readonly Regex Gen=new("Generating level [0-9]+ area \"([^\"]+)\"",RegexOptions.Compiled);
+    static readonly Dictionary<string,string> Codes=new(){
+        ["G1_1"]="The Riverbank",["G1_2"]="Clearfell",["G1_3"]="Mud Burrow",["G1_4"]="The Grelwood",
+        ["G1_5"]="The Red Vale",["G1_6"]="The Grim Tangle",["G6_2"]="Asala's Dream"};
+    public record Batch(string? Zone,string Candidate,int Level,string Status);
+    string file="";byte[] left=[];
+    long pos;
+    DateTime created;
+    public Batch Tail(string path,string profile)
+    {
+        try{
+            if(string.IsNullOrEmpty(path))return new(null,"",0,"F8 · Select Client.txt");
+            using var f=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete);
+            var stamp=File.GetCreationTimeUtc(path);
+            bool reset=file!=path || OperatingSystem.IsWindows() && stamp!=created || f.Length<pos || f.Length-pos>2097152;
+            if(reset){pos=Math.Max(0,f.Length-2097152);left=[];file=path;created=stamp;}
+            f.Position=pos;
+            var buf=new byte[Math.Clamp(f.Length-pos,0,2097152)];
+            f.ReadExactly(buf);pos=f.Position;
+            if(left.Length!=0)buf=[..left,..buf];
+            int split=Array.LastIndexOf(buf,(byte)10)+1;
+            left=buf.Length-split<8192?buf[split..]:[];
+            var lines=Encoding.UTF8.GetString(buf,0,split).Split('\n');
+            string? zone=null;string candidate="";int level=0;
+            for(int i=reset && f.Position>buf.Length?1:0;i<lines.Length-1;i++){
+                string l=lines[i].TrimEnd();if(l.Length>4096)continue;
+                int end=l.IndexOf("] ",StringComparison.Ordinal);if(end<0)continue;
+                var msg=l[(end+2)..];
+                if(msg.StartsWith("[SCENE]") && Scene.Match(msg) is {Success:true} s){
+                    string area=s.Groups[1].Value;
+                    if(area is not ("(null)" or "(unknown)" or "Atlas" or "WorldMap"))zone=area;
+                }else if(msg.StartsWith("Generating level") && Gen.Match(msg) is {Success:true} g){
+                    zone=Codes.GetValueOrDefault(g.Groups[1].Value,g.Groups[1].Value);
+                }else if(msg.StartsWith(':')){
+                    if(Entry.Match(msg) is {Success:true} e)zone=e.Groups[1].Value;
+                    if(Level.Match(msg) is {Success:true} m){
+                        candidate=m.Groups[1].Value;
+                        if(candidate.Equals(profile,StringComparison.OrdinalIgnoreCase) && int.TryParse(m.Groups[2].Value,out int v) && v is >=1 and <=100)level=v;
+                    }
+                }
+            }
+            return new(zone,candidate,level,"Connected");
+        }catch(Exception e)when(e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException){
+            return new(null,"",0,"Cannot read log");
+        }
+    }
+}

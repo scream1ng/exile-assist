@@ -17,6 +17,7 @@ public sealed record Hit(Area Box, SourceKind Source, string Name, Quote? Quote,
 }
 public sealed record Result(int Width,int Height,string League,List<Hit> Hits,string? Message=null)
 {
+    public string[] QuestLines{get;init;}=[];
     public ScanInfo Info{get;init;}=ScanInfo.Empty;
 }
 public static class Recognition
@@ -210,7 +211,7 @@ public static class Recognition
             book.Count==0?"Waiting for league prices…":
             hits.Count==0?"No clear match. Hover an item and scan again.":
             hits.All(h=>h.Quote==null)?"Tier unclear. Hover the item and scan again.":null;
-        return new(frame.W,frame.H,book.League,hits,message){Info=trace.Summary(hits,rows.Count,exchange)};
+        return new(frame.W,frame.H,book.League,hits,message){QuestLines=rows.Where(r=>r.Box.X>frame.W*.55 && r.Confidence>65 && Regex.IsMatch(r.Text,"defeated|quest complete|slain|reward claimed",RegexOptions.IgnoreCase)).Take(8).Select(r=>r.Text).ToArray(),Info=trace.Summary(hits,rows.Count,exchange)};
     }
     public static float Scale(int w,int h)=>Math.Clamp(Math.Min(h/1080f,w/1680f),.58f,3.8f);
 }

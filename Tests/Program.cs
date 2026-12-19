@@ -14,6 +14,37 @@ void Group(string name,Action action)
     action();
     Console.WriteLine($"PASS {name} ({checks-before} checks)");
 }
+if(Environment.GetEnvironmentVariable("HIDEOUT") is string first && Environment.GetEnvironmentVariable("WALK") is string second)Group("Two actual hideout views",()=>{
+    var a=Frame.Load(first);var b=Frame.Load(second);
+    int errors=0;
+    foreach(var (w,h) in new[]{(1366,940),(1920,1080),(2560,1440),(3840,2160)}){
+        byte[] Place(Frame f,int off){
+            var data=new byte[w*h*4];
+            for(int j=0;j<f.H;j++)Buffer.BlockCopy(f.Pixels,j*f.W*4,data,((j+(h-920)/2+off)*w+(w-1310)/2+off)*4,f.W*4);
+            return data;
+        }
+        int l=(w-1310)/2,t=(h-920)/2;
+        foreach(int shift in new[]{0,1,3}){
+            var one=Place(a,0);var two=Place(b,shift);
+            foreach(bool rev in new[]{false,true}){
+                var m=new MapMemory(w,h);
+                int dx=-32+shift,dy=220+shift;
+                m.Update(rev?two:one);
+                m.Add(l+258+(rev?dx:0),t+389+(rev?dy:0),one);
+                m.Suspend();
+                Check(m.Count==1 && !m.Located && m.Visible==0,"paused map keeps pins hidden");
+                m.Update(rev?one:two);
+                var pos=m.At(0);
+                int ex=l+258+(rev?0:dx),ey=t+389+(rev?0:dy);
+                if(!pos.Visible||Math.Abs(pos.X-ex)>3||Math.Abs(pos.Y-ey)>3){
+                    Console.WriteLine($"miss {w} {shift} {rev} {pos.Visible} delta {pos.X-ex},{pos.Y-ey}");errors++;
+                }
+            }
+        }
+    }
+    Check(errors==0,$"{errors} real-view misses out of 24");
+});
+if(Environment.GetEnvironmentVariable("PAIR_ONLY")=="1")return;
 var output=Path.GetFullPath(args.FirstOrDefault() ?? "rendered");
 Directory.CreateDirectory(output);
 static void Icon(string path)
@@ -415,6 +446,227 @@ if(args.Contains("--network"))
     Check(actual.Chaos>0,"online quote");
     Console.WriteLine("Network OK, "+fresh.Length+" runes, "+actual.Name+" "+Book.Amount(actual.Chaos)+" Chaos.");
 }
+Group("Campaign, profiles, log changes and HUD",()=>{
+    var d=new Coach();var v=new GuideView(d);
+    var file=Path.Combine(output,"log.txt");
+    File.WriteAllText(file,"[INFO Client 2] [SCENE] Set Source [Clearfell Encampment]\r\n[INFO Client 2] : Friend (Warrior) is now level 7\n[INFO Client 2] : Oak (Master at Arms) is now level 53\r\n[DEBUG Client 2] Generating level 2 area \"G1_2\" with seed 44\n");
+    var reader=new LogReader();var batch=reader.Tail(file,"Oak");
+    Check(batch.Zone=="Clearfell" && batch.Level==53 && batch.Candidate=="Oak","zone and profile");
+    Check(reader.Tail(file,"Oak").Zone==null,"idle");
+    File.AppendAllText(file,"[INFO Client 2] [SCENE] Set Source [The Gre");
+    Check(reader.Tail(file,"Oak").Zone==null,"fragment");
+    File.AppendAllText(file,"lwood]\n[INFO Client 2] #Party: You have entered Keth.\n");
+    Check(reader.Tail(file,"Oak").Zone=="The Grelwood","fragment parsed");
+    File.WriteAllText(file,"[INFO Client 2] : You have entered Keth.\n");
+    Check(reader.Tail(file,"Oak").Zone=="Keth","truncated log");
+    Check(reader.Tail(file+"-missing","Oak").Status!="Connected","missing log");
+    foreach(int m in new[]{0,1,2}){
+        var walk=new Coach{Mode=m};
+        foreach(var group in walk.Route().GroupBy(o=>o.Stop)){
+            var first=group.First();walk.Enter(first.Zone);
+            Check(walk.Current.Stop==first.Stop,$"route {m} {first.Stop} {first.Zone} got {walk.Current.Zone} {walk.Current.Stop}");
+            Check(walk.P.Done.Count==0,"no fake confirmations");
+        }
+        foreach(int a in Enumerable.Range(1,6))Check(walk.Route().Any(x=>x.Act==a),"all acts");
+    }
+    foreach(var step in Coach.All){
+        var single=new Coach{Mode=2};single.Enter(step.Zone);
+        Check(single.Current.Zone==step.Zone && single.Current.Act==step.Act,"direct entry "+step.Zone);
+        Check(step.Action.Length>4 && step.Action.Length<80,"line length");
+    }
+    d.Select("Oak");d.Enter("Clearfell");d.P.Level=53;
+    var beira=d.P.Cursor;
+    d.Enter("Clearfell Encampment");Check(d.P.Cursor==beira,"temporary portal");
+    d.Enter("Clearfell");d.Hints=true;
+    d.Observe(["Beira of the Rotten Pack"]);Check(d.Hint=="","name alone ignored");
+    d.Observe(["Beira defeated"]);Check(d.Hint!=""&&d.P.Done.Count==0,"only suggest");
+    d.Toggle(beira);Check(d.Current.Bonus=="10% cold res","reward separate");
+    d.Enter("The Grelwood");Check(!d.P.Done.Contains(beira+1),"bonus not inferred");
+    d.Enter("Shoreline Hideout");Check(d.Paused,"hide out of campaign");
+    d.Select("Guest");Check(d.P.Done.Count==0 && d.P.Level==0,"guest isolated");
+    d.Select("Oak");var save=Path.Combine(output,"test.json");d.Save(save);var loaded=Coach.Load(save);
+    Check(loaded.P.Done.SetEquals([beira])&&loaded.P.Level==53,"saved named progress");
+    d.Log="Connected";d.Enter("Clearfell");d.Jump(beira);d.Toggle(beira);v.Follow();
+    using var render=new Renderer();
+    void Write(string name,SKBitmap b){using(b)using(var outFile=b.Encode(SKEncodedImageFormat.Png,100))File.WriteAllBytes(Path.Combine(output,name+".png"),outFile.ToArray());}
+    Write("top",render.Strip(1.5f,d,true,"Running","F9"));
+    Write("bottom",render.Strip(1.5f,d,false,"Running","F9"));
+    for(int i=0;i<=4;i++){
+        v.Tab=i;
+        Write("page"+i,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.3 beta",UpdatePhase.Idle),-1));
+    }
+    Check(v.Hit(40,141)==60&&v.Hit(72,141)==70,"checklist controls");
+    v.Click(55);Check(v.Act==6,"act six");v.Click(56);Check(v.List().All(x=>x.Bonus!=""),"bonus filter");
+    v.Tab=2;Check(v.Hit(290,230)==90&&v.Hit(456,170)==39,"campaign controls");
+    v.Click(v.Hit(480,220));Check(d.Mode==2,"pick completionist");
+    v.Click(v.Hit(365,75));Check(v.Tab==3,"appearance tab");
+    v.Click(v.Hit(245,130));Check(d.Size==0,"select small bar");
+    v.Click(v.Hit(360,220));Check(d.Bar==1,"collapse bar");
+    v.Click(v.Hit(465,75));Check(v.Tab==5,"App tab");
+    var settings=v.App;
+    settings.State="24/24 categories · 1470 entries";settings.Auto=true;
+    settings.Choices=[Feeds.DefaultLeague,"Standard","Hardcore","four","five","six"];
+    void AppPreview(string name)=>Write(name,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.3 beta",UpdatePhase.Current,"10:12"),-1));
+    AppPreview("app");
+    Check(v.Hit(260,176)==111 && v.Hit(350,176)==112 && v.Hit(440,176)==113,"scan keys and help");
+    Check(v.Hit(400,222)==114 && v.Hit(495,268)==125 && v.Hit(415,373)==7,"refresh and updates");
+    settings.Busy=true;Check(v.Hit(420,222)==-1,"refresh disabled");settings.Busy=false;
+    settings.Navigate(v.Hit(350,130));Check(v.Hit(280,199)==121,"league picker");
+    settings.Navigate(v.Hit(390,123));Check(settings.Offset==5&&v.Hit(310,160)==120&&v.Hit(280,199)==-1,"league pages");
+    settings.Navigate(v.Hit(460,123));Check(settings.Page==AppPage.Main,"league back");
+    settings.Navigate(v.Hit(470,176));Check(v.Hit(400,271)==112,"help switch to F7");settings.Reset();
+    settings.Navigate(v.Hit(410,314));Check(v.Hit(410,314)==-1 && v.Hit(400,271)==118,"exit needs second click");
+    v.Click(v.Hit(100,77));Check(v.Tab==0&&settings.Page==AppPage.Main,"cancel exit on navigation");
+    Console.WriteLine($"{Coach.All.Length} objectives, {Coach.All.Select(x=>x.Zone).Distinct().Count()} zones");
+});
+if(Environment.GetEnvironmentVariable("HIDEOUT") is string hideout)Group("Map points without icons",()=>{
+    var pic=Frame.Load(hideout);
+    int w=pic.W,h=pic.H;
+    var map=new MapMemory(w,h);
+    var data=new byte[w*h*4];
+    // Keep only violet strokes in the moving overlay. Terrain scrolls independently.
+    int[] px=[258,335],py=[389,473];
+    int failures=0;
+    for(int t=0;t<=60;t++){
+        int d=Math.Min(t,60-t),dx=-15*d,dy=-4*d;
+        for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+            int u=x-dx,v=y-dy,k=(y*w+x)*4;
+            int ground=((y+11*d)%h*w+(x+52*d)%w)*4;
+            int p=(v*w+u)*4;
+            var a=pic.Pixels;
+            bool line=u<w&&v<h&&u<990&&v>230&&v<600&&a[p]>88&&a[p]>a[p+2]+7&&a[p]>a[p+1]+9
+              && Math.Abs(a[p+1]-a[p+2])<22 && u>105;
+            for(int c=0;c<3;c++)data[k+c]=line?a[p+c]:(byte)Math.Min(148,a[ground+1]*(c==0?.61:c==1?.81:.96));
+        }
+        map.Update(data);
+        for(int i=0;i<2;i++){
+            if(t==0)Check(map.Add(px[i],py[i],data)=="","pin bare ground");
+            var at=map.At(i);
+            if(px[i]+dx>25 && (!at.Visible||Math.Abs(at.X-px[i]-dx)>3||Math.Abs(at.Y-py[i]-dy)>3))failures++;
+            if(px[i]+dx<0 && at.Visible)failures++;
+        }
+    }
+    Check(failures==0,$"Incorrect or missing positions {failures}");
+});
+if(Environment.GetEnvironmentVariable("PIN_IMAGE") is string filePath)Group("F10 pin on real map crops",()=>{
+    var src=Frame.Load(filePath);
+    int side=MapPin.Half(src.H)*2+1;
+    byte[] Crop(int x,int y){
+        byte[] data=new byte[side*side*4];
+        for(int i=0;i<side;i++)Buffer.BlockCopy(src.Pixels,((y+i)*src.W+x)*4,data,i*side*4,side*4);
+        return data;
+    }
+    // Pan a viewport over the supplied map. All six towers leave together.
+    (int X,int Y)[] targets=[(741,515),(753,185),(883,271),(834,470),(957,662),(978,129)];
+    foreach(int height in new[]{750,1040}){
+        int width=1080;
+        var map=new MapMemory(width,height);
+        var frame=new byte[width*height*4];
+        void Pan(int left,int noise=0){
+            Array.Clear(frame);
+            for(int j=0;j<Math.Min(height,src.H);j++){
+                int start=Math.Max(0,-left),end=Math.Min(width,src.W-left);
+                if(end>start)Buffer.BlockCopy(src.Pixels,((j*src.W)+left+start)*4,frame,(j*width+start)*4,(end-start)*4);
+            }
+            if(noise!=0)for(int j=0;j<frame.Length;j+=4){
+                int shade=((j/4+noise)%19)-9;
+                for(int z=0;z<3;z++)frame[j+z]=(byte)Math.Clamp(frame[j+z]+shade,0,255);
+            }
+            map.Update(frame);
+        }
+        Pan(320);
+        foreach(var pt in targets)Check(map.Add(pt.X-320,pt.Y,frame)=="","pin initial");
+        int allGone=0;var timer=Stopwatch.StartNew();
+        for(int f=1;f<=100;f++){
+            int left=320+Math.Min(f,100-f)*16;
+            Pan(left);
+            if(left>=1000){
+                Check(map.Visible==0,"all off screen "+f+" "+map.Visible);allGone++;
+            }
+            if(left<=650||left>=1000)Check(map.Located,"map position "+height+" "+f+" "+left);
+            for(int i=0;i<6;i++){
+                var p=map.At(i);var q=targets[i];int ex=q.X-left;
+                if(ex>40)Check(p.Visible && Math.Abs(p.X-ex)<=2 && Math.Abs(p.Y-q.Y)<=2,$"wrong pin h={height} f={f} i={i} {p} want {ex} {q.Y}");
+            }
+        }
+        Console.WriteLine($"Return test {height}px, {allGone} empty frames, {timer.ElapsedMilliseconds} ms");
+        Array.Clear(frame);for(int j=0;j<7;j++)map.Update(frame);
+        Check(map.Visible==0 && map.Count==6,"occluded map hides and retains");
+        map.Suspend();Check(map.Count==6 && map.Visible==0,"pause all pins");
+        for(int j=0;j<6;j++)Pan(410,j+1);
+        for(int i=0;i<6;i++)Check(map.At(i).Visible && Math.Abs(map.At(i).X-targets[i].X+410)<=2,"return after loss "+i);
+    }
+    var all=new Towers();
+    (int X,int Y)[] loc=[(1009,234),(1025,276),(1050,202),(883,271),(1301,148),(834,470)];
+    foreach(var (x,y) in loc){
+        int ox=x-side/2,oy=y-side/2;
+        Check(all.Add(x,y,()=>new MapPin(x,y,src.H,Crop(ox,oy),side,ox,oy))=="","add tower");
+    }
+    Check(all.Count==6 && all.Visible==6,"six towers");
+    Check(all.Add(1340,300,()=>throw new Exception()).StartsWith("Full"),"no overwrite");
+    Check(all.Add(1301,148,()=>throw new Exception())=="Top tower" && all.At(0).X==1301 && all.Count==6,"promote existing");
+    var ordered=Enumerable.Range(0,6).Select(i=>all.At(i)).ToArray();
+    for(int f=1;f<=72;f++){
+        int dx=(int)(55*Math.Sin(f*.24)),dy=(int)(36*Math.Sin(f*.3));
+        bool blank=f>=15&&f<33;
+        all.Track((pin,guide)=>{
+            int l=Math.Clamp(pin.X-side/2,dx,src.W-side+dx),t=Math.Clamp(pin.Y-side/2,dy,src.H-side+dy);
+            var data=Crop(l-dx,t-dy);
+            if(blank && pin.X>1200)Array.Clear(data);
+            return pin.Follow(data,side,l,t,guide);
+        });
+        for(int i=0;i<6;i++){
+            var a=all.At(i);var orig=ordered[i];
+            Check(a.X==orig.X+dx&&a.Y==orig.Y+dy&&a.Visible==(!blank||i!=0),$"group f={f} i={i} {a} expected {orig.X+dx},{orig.Y+dy}");
+        }
+    }
+    all.Clear();Check(all.Count==0 && all.Visible==0,"F11 reset");
+    using var ui=new Renderer();
+    var none=new Result(1280,720,"Test",[],"No clear match. Hover an item and scan again.");
+    Check(ui.ScanStatus(none,DateTimeOffset.Now)=="No match","single status");
+    using(var empty=ui.Live(none,null,DateTimeOffset.Now))Check(empty.Pixels.All(p=>p.Alpha==0),"no toast");
+    using(var strip=ui.Strip(1.25f,new Coach(),true,"No match","F9",false,"6/6 towers"))
+    using(var png=strip.Encode(SKEncodedImageFormat.Png,100)) File.WriteAllBytes(Path.Combine(output,"top6.png"),png.ToArray());
+    for(int rank=1;rank<=6;rank++){
+        using var sprite=ui.TowerBadge(1080,rank);
+        Check(sprite.GetPixel(sprite.Width/2,sprite.Height/2).Alpha==0,"open centre");
+        using var png=sprite.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(Path.Combine(output,$"tower{rank}.png"),png.ToArray());
+    }
+    var clock=Stopwatch.StartNew();int count=0;
+    foreach(var (x,y) in new[]{(978,129),(1009,234),(1025,276),(1050,202),(883,271),(1301,148),(834,470),(1094,679),(741,515),(957,662),(752,185),(1167,235)}){
+        var first=Crop(x-side/2,y-side/2);
+        var pin=new MapPin(x,y,src.H,first,side,x-side/2,y-side/2);
+        Check(pin.Valid,"lock "+x);
+        int a=x,b=y;
+        for(int i=0;i<48;i++){
+            int u=pin.X-side/2,v=pin.Y-side/2;
+            a+=(int)(20*Math.Cos(i*.42));b+=(int)(13*Math.Sin(i*.58));
+            var raw=Crop(x-a+u,y-b+v);
+            for(int j=0;j<raw.Length;j+=4){
+                int z=(i+j/4)%21-10;
+                for(int k=0;k<3;k++)raw[j+k]=(byte)Math.Clamp(raw[j+k]+z,0,255);
+            }
+            bool found=pin.Follow(raw,side,u,v);
+            Check(found && pin.X==a&&pin.Y==b,$"tracking {x} frame {i} found {found} got {pin.X} {pin.Y} expected {a} {b}");count++;
+        }
+        for(int n=0;n<3;n++)Check(!pin.Follow(new byte[first.Length],side,pin.X-side/2,pin.Y-side/2),"hide on loss");
+        Check(!pin.Follow(first,side,pin.X-side/2,pin.Y-side/2),"stay lost");
+    }
+    // The two adjacent silver-blue map emblems near the top of this screenshot.
+    {
+        int x=975,y=80,l=x-side/2;
+        byte[] raw=Crop(l,0);
+        var pair=new MapPin(x,y,src.H,raw,side,l,0);
+        Check(pair.Valid,"pair lock");
+        Check(pair.Follow(Crop(l+17,19),side,l,0)&&pair.X==x-17&&pair.Y==y-19,"retain correct icon when twin moves in");
+        var gone=Crop(l+17,19);
+        for(int j=-16;j<=16;j++)Array.Clear(gone,((pair.Y+j)*side+pair.X-l-16)*4,33*4);
+        Check(!pair.Follow(gone,side,l,0),"hide when original leaves instead of jumping to twin");
+        Check(pair.Follow(Crop(l+19,20),side,l,0)&&pair.X==x-19&&pair.Y==y-20,"return from brief obstruction");
+    }
+    Check(!new MapPin(200,200,src.H,new byte[side*side*4],side,90,90).Valid,"reject blank");
+    Console.WriteLine($"Map replay {count} translations in {clock.ElapsedMilliseconds} ms incl. copies and lighting changes");
+});
 Console.WriteLine($"PASS {checks} checks. Windows input and desktop composition require a Windows PC.");
 return;
 sealed class SimulatedNetwork : HttpMessageHandler
