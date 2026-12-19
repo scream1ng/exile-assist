@@ -1,0 +1,35 @@
+name: Windows release
+on:
+  push:
+    branches: [main]
+    paths: ['App/ExileAssist.csproj']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: release-windows
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Test and publish win-x64
+        run: |
+          dotnet restore Tests --locked-mode
+          dotnet run --project Tests -c Release --no-restore -- "$RUNNER_TEMP/checks"
+          dotnet restore App --locked-mode
+          dotnet publish App -c Release -r win-x64 --self-contained true --no-restore -o dist
+          python3 package.py
+      - name: Publish new versions only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=v$(cat version.txt)
+          if gh release view "$tag" >/dev/null 2>&1; then exit 0; fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "Exile Assist $tag" --notes-file RELEASE.md Exile-Assist-*-Windows-x64.zip
