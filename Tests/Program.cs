@@ -111,6 +111,18 @@ Group("Runeshape rewards below recipe symbols",()=>{
     Check(labels.Length==2 && labels[0].Amount==10.44m && labels[0].Label=="2× → 10.4" && labels[1].Label=="5.22","independent stack totals");
     Check(!labels[0].Bounds.Overlaps(labels[1].Bounds),"separate badges");
 });
+Group("Runeshape quantity OCR and exact uncut gem levels",()=>{
+    foreach(var prefix in new[]{"1x","ix","Ix","lx","i ×","iX"}){
+        var hit=Rewards.ParseReward(prefix+" Uncut Skill Gem (Level 19)",book);
+        Check(hit.item?.Id=="uncut-skill-gem-19" && hit.quantity==1,"level 19 "+prefix);
+    }
+    foreach(var prefix in new[]{"111x","II1x","|ix","11ix","six","0x","1ix"})
+        Check(Rewards.ParseReward(prefix+" Uncut Skill Gem (Level 19)",book).item==null,"reject "+prefix);
+    Check(Rewards.ParseReward("ix Uncut Skill Gem",book).item==null,"missing level");
+    Check(Rewards.ParseReward("ix Uncut Skill Gem (Level 29)",book).item==null,"unknown level");
+    Check(Rewards.ParseReward("ix Uncut Spirit Gem (Level 19)",book).item?.Id=="uncut-spirit-gem-19","spirit");
+    Check(Rewards.ParseReward("2x Uncut Support Gem (Level 5)",book).quantity==2,"support stack");
+});
 Group("Uncut gem prices by level and type",()=>{
     var gems=new[]{"Skill","Spirit","Support"}.Select((type,i)=>{
         var gem=QuoteFor($"Uncut {type} Gem (Level 5)") with{At=at,Chaos=1.5m+i};

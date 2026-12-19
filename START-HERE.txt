@@ -1,4 +1,4 @@
-EXILE ASSIST   /   F9     0.6.4     Windows x64 test
+EXILE ASSIST   /   F9     0.6.5     Windows x64 test
 19 December 2026
 
 FIRST RUN

@@ -68,6 +68,18 @@ public static class Rewards
                 }
         }
     }
+    public static (Quote? item,int quantity) ParseReward(string text,Book book)
+    {
+        // The small serif 1 can be read as i, I or l. Only accept these
+        // as a standalone single quantity before x and an exact item name.
+        var m=Regex.Match(text,@"(?<![a-zA-Z0-9|])([1-9][0-9]?|[Iil])\s*[xX×]\s*(.+)$");
+        if(!m.Success)return default;
+        string count=m.Groups[1].Value;
+        int qty=count is "I" or "i" or "l"?1:int.Parse(count,System.Globalization.CultureInfo.InvariantCulture);
+        var key=Book.Clean(m.Groups[2].Value);
+        if(!book.Names.TryGetValue(key,out var items)||items.Length!=1||items[0].Stash)return default;
+        return (items[0],qty);
+    }
     public static List<Hit> Find(Frame f,Book book,Ocr engine,CancellationToken token)
     {
         var list=new List<Hit>();
@@ -105,11 +117,8 @@ public static class Rewards
                     pixels[p]=pixels[p+1]=pixels[p+w]=pixels[p+w+1]=v;
                 }
                 var text=string.Join(" ",engine.Read(pixels,w,height,7).Select(r=>r.Text));
-                var m=Regex.Match(text,@"(?<![a-zA-Z0-9|])([1-9][0-9]?|[Il])\s*[xX×]\s*(.+)$");
-                if(!m.Success || !int.TryParse(m.Groups[1].Value.Replace('I','1').Replace('l','1'),out int qty) || qty<1)continue;
-                var key=Book.Clean(m.Groups[2].Value);
-                if(!book.Names.TryGetValue(key,out var items)||items.Length!=1||items[0].Stash)continue;
-                var item=items[0];
+                var (item,qty)=ParseReward(text,book);
+                if(item==null)continue;
                 list.Add(new(new(left,top,right-left,bottom-top),SourceKind.Reward,item.Name,item,qty));
                 break;
             }

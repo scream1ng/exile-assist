@@ -44,6 +44,11 @@ foreach(string file in Directory.GetFiles(fixture).Where(x=>x.EndsWith(".png")||
             "rune"=>Has("Greater Resolve Rune",1) && Has("Orb of Alchemy",20) && Has("Vaal Orb",4) && Has("Regal Orb",19)
                     && Has("Exalted Orb",3) && Has("Exalted Orb",20) && Has("Orb of Augmentation",30)
                     && scan.Hits.Count(h=>h.Selected)==1 && final.Count(h=>h.Name=="Greater Resolve Rune")==1,
+            "gem-reward" or "gem-hover"=>final.Length==8 &&
+                final.Count(x=>x.Quote?.Id=="uncut-skill-gem-19")==1 &&
+                (stem=="gem-hover" || final.Any(x=>x.Source==SourceKind.Reward && x.Quote?.Id=="uncut-skill-gem-19" && x.Quantity==1)) &&
+                Has("Greater Orb of Augmentation",3) && final.Count(x=>x.Name.StartsWith("Warding Rune of ") && x.Quantity==1)==6 &&
+                renderer.Arrange(scan,book.Items.Max(q=>q.At)).Any(b=>b.Hit.Quote?.Id=="uncut-skill-gem-19" && b.Amount>0),
             "gem-stash"=>final.Where(x=>x.Source==SourceKind.GemHeader).Select(x=>x.Quote?.Id)
                 .SequenceEqual(new[]{"uncut-skill-gem-19","uncut-skill-gem-18","uncut-skill-gem-17","uncut-skill-gem-14","uncut-skill-gem-13","uncut-spirit-gem-13"}),
             "annulment"=>final.Count(h=>h.Source==SourceKind.Reward)==2 &&
@@ -102,6 +107,7 @@ foreach(string file in Directory.GetFiles(fixture).Where(x=>x.EndsWith(".png")||
         using var boardFile=File.Create(Path.Combine(path,stem+"-board.png"));pngBoard.SaveTo(boardFile);
     }
     var roi=stem switch{
+        "gem-reward"=>SKRectI.Create(302,61,548,248),
         "gem-stash"=>SKRectI.Create(0,92,698,751),
         "rune"=>SKRectI.Create(1174,381,874,553),
         "essences"=>SKRectI.Create(265,158,600,174),
