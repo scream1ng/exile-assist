@@ -44,6 +44,9 @@ foreach(string file in Directory.GetFiles(fixture).Where(x=>x.EndsWith(".png")||
             "rune"=>Has("Greater Resolve Rune",1) && Has("Orb of Alchemy",20) && Has("Vaal Orb",4) && Has("Regal Orb",19)
                     && Has("Exalted Orb",3) && Has("Exalted Orb",20) && Has("Orb of Augmentation",30)
                     && scan.Hits.Count(h=>h.Selected)==1 && final.Count(h=>h.Name=="Greater Resolve Rune")==1,
+            "annulment"=>final.Count(h=>h.Source==SourceKind.Reward)==2 &&
+                final.Where(h=>h.Source==SourceKind.Reward).OrderBy(h=>h.Box.Y)
+                    .Select(h=>(h.Name,h.Quantity)).SequenceEqual(new (string,int?)[]{("Orb of Annulment",2),("Orb of Annulment",1)}),
             "bag"=>Has("Greater Desert Rune",1) && Has("Verisium",211) && Has("Divine Orb"),
             "exchange"=>Has("Simulacrum") && Has("Simulacrum Splinter") && scan.Hits.Count(h=>h.Source==SourceKind.Exchange && h.Quote!=null)>=26,
             "essences"=>final.Length==4 && final.All(h=>h.Quote?.Feed=="Essences"),

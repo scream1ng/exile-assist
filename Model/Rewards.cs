@@ -8,7 +8,7 @@ public static class Rewards
         int delta=f.Pixels[i+2]-f.Pixels[i];
         return f.Pixels[i+1]>127 && delta>7 && delta<95;
     }
-    static IEnumerable<Area> Bands(Frame f)
+    public static IEnumerable<Area> Bands(Frame f)
     {
         int min=Math.Clamp(f.H/12,90,156);
         List<(int y,int end)> edges=[];
@@ -41,12 +41,24 @@ public static class Rewards
                 if(start<0)continue;
                 if(y+5<f.H){int ahead=0;for(int x=x0;x<right;x+=2)if(Paper(f,x,y+5))ahead++;if(ahead>min*.17f)continue;}
                 int h=y-start;
-                if(h>=21 && h<=Math.Clamp(f.H*.088f,72,200) && right>=h*3 && cluster.Any(e=>e.y>=start&&e.y<y))
+                if(h>=21 && h<=2*Math.Clamp(f.H*.088f,72,200) && right>=h*3 && cluster.Any(e=>e.y>=start&&e.y<y))
                     rows.Add(new(0,start,right,h));
                 start=-1;
             }
+            float limit=Math.Clamp(f.H*.088f,72,200);
+            // A long recipe gets a separate reward strip below the symbols.
+            // Its gap to the adjacent card is about 10% of the combined height.
             foreach(var r in rows)
-                if(rows.Any(q=>Math.Abs(q.H-r.H)<r.H*.23 && Math.Abs(Math.Abs(q.Y-r.Y)-r.H*1.21f)<r.H*.18))
+            {
+                if(r.H<42)continue;
+                bool wrapped=rows.Any(q=>{
+                    float gap=Math.Max(q.Y-r.Bottom,r.Y-q.Bottom);
+                    return gap>=.055f*r.H && gap<=.155f*r.H && q.H>=.43f*r.H && q.H<=1.18f*r.H;
+                });
+                if(wrapped)yield return r with{Y=r.Bottom-r.H*.47f,H=r.H*.47f};
+            }
+            foreach(var r in rows)
+                if(r.H<=limit && rows.Any(q=>Math.Abs(q.H-r.H)<r.H*.23 && Math.Abs(Math.Abs(q.Y-r.Y)-r.H*1.21f)<r.H*.18))
                 {
                     yield return r;
                     // The final row can merge into the empty parchment below.

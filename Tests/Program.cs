@@ -88,6 +88,29 @@ Row Line(string s,float y=100,float x=260,float w=148,float h=16,float confidenc
 List<Hit> Read(params Row[] rows)=>Recognition.FromRows(book,[..rows],1);
 var english=QuoteFor("Greater Resolve Rune");
 var known=english with{At=at,Chaos=.1234m};
+Group("Runeshape rewards below recipe symbols",()=>{
+    foreach(int scale in new[]{1,2}){
+        int w=800*scale,h=940*scale;
+        var frame=new Frame(w,h,new byte[w*h*4]);
+        foreach(var (top,height) in new[]{(140,98),(248,98),(356,52),(419,52)})
+            for(int y=top*scale;y<(top+height)*scale;y++)
+                for(int x=44*scale;x<700*scale;x++){
+                    int k=(y*w+x)*4;
+                    frame.Pixels[k]=145;frame.Pixels[k+1]=173;frame.Pixels[k+2]=190;frame.Pixels[k+3]=255;
+                }
+        var bands=Rewards.Bands(frame).ToList();
+        foreach(int y in new[]{215,323,382,445})
+            Check(bands.Any(b=>Math.Abs(b.MidY/scale-y)<2 && b.H/scale<55),"reward strip "+y);
+    }
+    using var ui=new Renderer();
+    var orb=QuoteFor("Orb of Annulment") with{At=at,Chaos=5.22m,DivineRate=20m};
+    var rewards=new Result(1066,955,book.League,[
+        new Hit(new(456,201,242,26),SourceKind.Reward,orb.Name,orb,2),
+        new Hit(new(460,309,238,26),SourceKind.Reward,orb.Name,orb,1)]);
+    var labels=ui.Arrange(rewards,at).OrderBy(b=>b.Bounds.Y).ToArray();
+    Check(labels.Length==2 && labels[0].Amount==10.44m && labels[0].Label=="2× → 10.4" && labels[1].Label=="5.22","independent stack totals");
+    Check(!labels[0].Bounds.Overlaps(labels[1].Bounds),"separate badges");
+});
 Group("Stable release checks",()=>{
     var v=new Version(0,6,0);
     string address="https://github.com/"+ReleaseAsset.Repo+"/releases/download/v0.7.0/";
