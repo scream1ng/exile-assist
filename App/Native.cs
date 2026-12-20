@@ -26,6 +26,22 @@ internal static class Native
     [DllImport("user32.dll",SetLastError=true)] static extern bool SetWindowPos(nint hwnd,nint order,int x,int y,int w,int h,uint flags);
 
     [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
+    internal readonly record struct Move(nint Window,int X,int Y);
+    [DllImport("user32.dll")] static extern nint BeginDeferWindowPos(int count);
+    [DllImport("user32.dll")] static extern nint DeferWindowPos(nint batch,nint hwnd,nint order,int x,int y,int w,int h,uint flags);
+    [DllImport("user32.dll")] static extern bool EndDeferWindowPos(nint batch);
+    internal static void MoveTogether(System.Collections.Generic.List<Move> moves)
+    {
+        if(moves.Count==0)return;
+        const uint flags=0x1|0x4|0x10|0x200; // Keep size, Z-order, focus and owner order.
+        var batch=BeginDeferWindowPos(moves.Count);
+        foreach(var m in moves){
+            if(batch==0)break;
+            batch=DeferWindowPos(batch,m.Window,0,m.X,m.Y,0,0,flags);
+        }
+        if(batch!=0 && EndDeferWindowPos(batch))return;
+        foreach(var m in moves)SetWindowPos(m.Window,0,m.X,m.Y,0,0,flags);
+    }
     internal static bool F11Down()=>GetAsyncKeyState(0x7A)<0;
     internal static bool Bind(nint hwnd,int id,int key)=>RegisterHotKey(hwnd,id,NoRepeat,(uint)key);
     internal static bool IsGame(nint hwnd)

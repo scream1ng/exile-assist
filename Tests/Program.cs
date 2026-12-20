@@ -45,6 +45,34 @@ if(Environment.GetEnvironmentVariable("HIDEOUT") is string first && Environment.
     Check(errors==0,$"{errors} real-view misses out of 24");
 });
 if(Environment.GetEnvironmentVariable("PAIR_ONLY")=="1")return;
+if(Environment.GetEnvironmentVariable("SHOALS") is string shore)Group("Bleached Shoals movement",()=>{
+    foreach(var path in shore.Split(';')){
+        var image=Frame.Load(path);
+        int w=image.W,h=image.H;
+        var map=new MapMemory(w,h);
+        var pixels=new byte[w*h*4];
+        map.Update(image.Pixels);
+        int x0=w/3,y0=h/2;
+        for(int i=0;i<18;i++)map.Add(x0+40*i,y0,image.Pixels);
+        var timer=new Stopwatch();
+        int errors=0,jerks=0,prevX=0,prevY=0;
+        for(int f=1;f<=100;f++){
+            int d=Math.Min(f,100-f),dx=6*d,dy=3*d;
+            Array.Clear(pixels);
+            for(int j=0;j<h-dy;j++)Buffer.BlockCopy(image.Pixels,j*w*4,pixels,((j+dy)*w+dx)*4,(w-dx)*4);
+            if(f%13==0)Array.Clear(pixels);
+            timer.Start();map.Update(pixels);timer.Stop();
+            var pt=map.At(0);int ex=pt.X-x0-dx,ey=pt.Y-y0-dy;
+            if(!pt.Visible||Math.Abs(ex)>2||Math.Abs(ey)>2)errors++;
+            if(Math.Abs(ex-prevX)>2||Math.Abs(ey-prevY)>2)jerks++;
+            prevX=ex;prevY=ey;
+        }
+        Console.WriteLine($"{w}x{h} {timer.ElapsedMilliseconds}ms / 100 frames, errors {errors}, jumps {jerks}");
+        Check(errors<=1 && jerks<=2,"only one possible missed frame at reversal");
+        Check(map.Count==18 && Math.Abs(prevX)<=2 && Math.Abs(prevY)<=2,"return to origin");
+    }
+});
+
 var output=Path.GetFullPath(args.FirstOrDefault() ?? "rendered");
 Directory.CreateDirectory(output);
 static void Icon(string path)
@@ -82,9 +110,12 @@ Group("Foreground, release, dismissal and stale results",()=>{
     s.Focus(game,1);
     Check(!s.Press('D',5),"D unbound");
     Check(s.Press(Session.F9,10) && s.Visible,"show");
-    Check(s.Press(Session.F9,20) && s.Visible,"replace on repeat");
-    s.Focus(game,12010);Check(s.Visible,"repeat restarts lifetime");
-    s.Focus(game,12020);Check(!s.Visible,"timeout");
+    s.ShowNotice(15);Check(s.ScanActive,"currency retains scan");
+    Check(s.Press(Session.F9,20) && !s.Visible && !s.ScanActive,"repeat closes scan");
+    s.ShowNotice(21);Check(s.Visible && !s.ScanActive,"currency alone hides rates");
+    Check(s.Press(Session.F9,22) && s.ScanActive,"scan after currency notice");
+    s.Focus(game,12010);Check(s.Visible,"new scan lifetime");
+    s.Focus(game,12022);Check(!s.Visible && !s.ScanActive,"timeout");
     s.Press(Session.F9,12040);Check(s.Press(Session.Escape,12060) && !s.Visible,"Esc");
     foreach(Target? next in new Target?[]{null,game with{Top=42},game with{Left=5},game with{Window=42},game with{Width=1600},game with{Height=450}})
     {
@@ -96,7 +127,8 @@ Group("Foreground, release, dismissal and stale results",()=>{
     s.Focus(game,15000);s.Press(Session.F9,15001);
     s.Configure(0x76);
     Check(!s.Visible && !s.Press(Session.F9,15002),"old key removed");
-    Check(s.Press(0x76,15003),"rebind");
+    Check(s.Press(0x76,15003) && s.ScanActive,"rebind");
+    Check(s.Press(0x76,15004) && !s.Visible,"second F7 closes rebound scan");
     s.Dismiss();Check(!s.Visible,"dismissal");
 });
 Group("Simulated registration conflict and rebind",()=>{
@@ -489,11 +521,29 @@ Group("Campaign, profiles, log changes and HUD",()=>{
     d.Log="Connected";d.Enter("Clearfell");d.Jump(beira);d.Toggle(beira);v.Follow();
     using var render=new Renderer();
     void Write(string name,SKBitmap b){using(b)using(var outFile=b.Encode(SKEncodedImageFormat.Png,100))File.WriteAllBytes(Path.Combine(output,name+".png"),outFile.ToArray());}
+    var rateTime=DateTimeOffset.UtcNow;
+    var currency=new Quote("Currency","chaos","Chaos Orb","","","",false,1,rateTime){DivineRate=27.5m,ExaltedRate=.08m};
+    v.Rates=ExchangeRates.From(new("league",[currency]));
+    Check(v.Rates==new ExchangeRates(27.5m,12.5m,rateTime),"currency conversion direction");
+    Check(ExchangeRates.From(new("other",[]))==null,"empty league has no rates");
+    Check(ExchangeRates.From(new("league",[currency with{ExaltedRate=0}]))?.ChaosExalted==null,"zero rate unavailable");
+    Check(v.Rates!.Expired(rateTime.AddHours(25)) && v.Rates.Cached(rateTime.AddHours(1)),"rate freshness");
+    foreach(float k in new[]{.85f,1f,1.25f,2f}){
+        using var idle=render.Strip(k,d,true,"3 pins","F9");
+        using var active=render.Strip(k,d,true,"3 pins","F9",true,true,v.Rates);
+        Check(idle.Width==active.Width && active.Height==(int)Math.Round(64*k),"fixed scan width");
+        Check(active.GetPixel((int)(372*k),(int)(30*k)).Green>150,"scan underline");
+        Check(active.GetPixel(1,(int)(46*k)).Alpha>0,"shared outer edge");
+    }
+    Write("idle",render.Strip(1,d,true,"3 pins","F9"));
+    Write("scan",render.Strip(1,d,true,"3 pins","F9",false,true,v.Rates));
+    Write("cached",render.Strip(1,d,true,"Loading prices","F7",false,true,v.Rates,true));
+    Write("offline",render.Strip(1,d,true,"No match","F9",false,true));
     Write("top",render.Strip(1.5f,d,true,"Running","F9"));
     Write("bottom",render.Strip(1.5f,d,false,"Running","F9"));
     for(int i=0;i<=4;i++){
         v.Tab=i;
-        Write("page"+i,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.6 beta",UpdatePhase.Idle),-1));
+        Write("page"+i,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.8 beta",UpdatePhase.Idle),-1));
     }
     Check(v.Hit(40,141)==60&&v.Hit(72,141)==70,"checklist controls");
     v.Click(55);Check(v.Act==6,"act six");v.Click(56);Check(v.List().All(x=>x.Bonus!=""),"bonus filter");
@@ -506,7 +556,7 @@ Group("Campaign, profiles, log changes and HUD",()=>{
     var settings=v.App;
     settings.State="24/24 categories · 1470 entries";settings.Auto=true;
     settings.Choices=[Feeds.DefaultLeague,"Standard","Hardcore","four","five","six"];
-    void AppPreview(string name)=>Write(name,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.6 beta",UpdatePhase.Current,"10:12"),-1));
+    void AppPreview(string name)=>Write(name,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.8 beta",UpdatePhase.Current,"10:12"),-1));
     AppPreview("app");
     Check(v.Hit(260,176)==111 && v.Hit(350,176)==112 && v.Hit(440,176)==113,"scan keys and help");
     Check(v.Hit(400,222)==114 && v.Hit(495,268)==125 && v.Hit(415,373)==7,"refresh and updates");
@@ -571,7 +621,7 @@ Group("Permanent bonuses, migration and act exits",()=>{
     using var ui=new Renderer();
     var v=new GuideView(d){Tab=4};v.Review(4);
     v.Click(v.Hit(44,141));Check(d.Missing(4)==9,"confirm first");
-    void Show(string name){using var snap=ui.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.6",UpdatePhase.Idle),-1);using var enc=snap.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(Path.Combine(output,name+".png"),enc.ToArray());}
+    void Show(string name){using var snap=ui.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.8",UpdatePhase.Idle),-1);using var enc=snap.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(Path.Combine(output,name+".png"),enc.ToArray());}
     Show("permanent");
     v.Click(84);v.Click(71);Check(v.Detail>=0&&Coach.All[v.Detail].Details.Contains("Rakiata"),"defence options");Show("details");
     v.Click(87);Check(v.Detail<0&&d.Missing(4)==8,"claim in details");
@@ -700,7 +750,7 @@ if(Environment.GetEnvironmentVariable("PIN_IMAGE") is string filePath)Group("F10
     var none=new Result(1280,720,"Test",[],"No clear match. Hover an item and scan again.");
     Check(ui.ScanStatus(none,DateTimeOffset.Now)=="No match","single status");
     using(var empty=ui.Live(none,null,DateTimeOffset.Now))Check(empty.Pixels.All(p=>p.Alpha==0),"no toast");
-    using(var strip=ui.Strip(1.25f,new Coach(),true,"No match","F9",false,"16 pins"))
+    using(var strip=ui.Strip(1.25f,new Coach(),true,"No match","F9"))
     using(var png=strip.Encode(SKEncodedImageFormat.Png,100)) File.WriteAllBytes(Path.Combine(output,"top6.png"),png.ToArray());
     for(int rank=1;rank<=6;rank++){
         using var sprite=ui.TowerBadge(1080,rank);

@@ -173,7 +173,9 @@ internal sealed partial class Controller:IDisposable
     {
         var value=new Market(folder,league);
         value.Changed+=()=>Dispatch(()=>{
-            if(market!=value || displayed==null || !shown || session.Foreground is not Target t)return;
+            if(market!=value)return;
+            if(settingsTarget.HasValue)SyncSettings();
+            if(displayed==null || !shown || session.Foreground is not Target t)return;
             var next=displayed.Reprice(value.Snapshot);
             if(!ReferenceEquals(next,displayed)){displayed=next;Paint(t,displayed);}
         });
@@ -185,6 +187,8 @@ internal sealed partial class Controller:IDisposable
         var s=guide.App;
         // Freeze the list while the picker is open so background refresh cannot move a target.
         if(s.Page!=AppPage.Leagues)s.Choices=Leagues();
+        var rates=market.Snapshot.Rates;
+        if(guide.Rates!=rates){guide.Rates=rates;quick.Invalidate();}
         var state=State();
         bool busy=!refreshing.IsCompleted;
         if(s.State!=state || s.Auto!=auto.Checked || s.Busy!=busy || s.Conflict!=scan.Failed){
@@ -266,7 +270,7 @@ internal sealed partial class Controller:IDisposable
             escape.Want(Session.Escape);
             mouse=Native.MouseDismissal(layer.Handle);
         }
-        session.Press(session.Key,Environment.TickCount64);
+        session.ShowNotice(Environment.TickCount64);
         noticeUntil=Environment.TickCount64+1350;
         Paint(target,displayed??new Result(target.Width,target.Height,market.League,[]));
     }
@@ -339,8 +343,10 @@ internal sealed partial class Controller:IDisposable
             return 0;
         }
         if(wp!=ScanID || key!=scan.Active || key!=session.Key)return 0;
-        Dismiss();
-        if(session.Press(key,Environment.TickCount64))BeginCheck(target);
+        if(!session.ScanActive)Dismiss();
+        if(!session.Press(key,Environment.TickCount64))return 0;
+        if(session.ScanActive)BeginCheck(target);
+        else Dismiss();
         return 0;
     }
     void Paint(Target t,Result result)

@@ -1,3 +1,9 @@
+0.8.8 Scan toolbar
+Confirm all six shortcuts stay fixed when F9 opens and closes the rates row.
+Try F6 with and without a scan. Check Esc, F7 rebinding and Alt+Tab.
+Check the two ratios against F8 for the same league. Switch leagues and check that old rates disappear.
+Walk with several pins, reverse direction, go offscreen and return.
+
 EXILE ASSIST F9    /    0.6.0    /    Test notes, 19 December 2026
 
 Checks from 0.5

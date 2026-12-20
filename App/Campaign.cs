@@ -140,16 +140,22 @@ internal sealed partial class Controller
         if(gameWindow!=t.Window){gameWindow=t.Window;ResetReader();collapse=now+10000;}
         if(d.Enabled&&!reading&&now>=nextRead){nextRead=now+1000;Poll(t);}
         var state=pinState!=""?pinState:clearKey.Failed?"F11 busy":pinKey.Failed?"F10 busy":scanStatus!=""?scanStatus:pinCount!=""?pinCount:pending!=null?"Scanning":quick.Phase switch{UpdatePhase.Checking=>"Checking",UpdatePhase.Downloading=>"Updating",UpdatePhase.Ready=>"Update ready",UpdatePhase.Failed=>"Check failed",_=>d.SaveError?"Save failed":act.Failed?"F5 busy":scan.Failed?"Scan busy":d.Enabled&&d.Log!="Connected"?"Check log":"Running"};
-        bool small=d.Bar==1 && now>=collapse && state=="Running";
+        bool scanning=session.ScanActive;
+        var nowUtc=DateTimeOffset.UtcNow;
+        var rates=scanning?market.Snapshot.Rates:null;
+        if(rates?.Expired(nowUtc)==true)rates=null;
+        bool cached=rates?.Cached(nowUtc)==true;
+        bool small=!scanning && d.Bar==1 && now>=collapse && state=="Running";
         bool bottom=d.Enabled&&!d.Paused&&!shown&&!settingsTarget.HasValue&&(d.Zone!=""||d.P.Cursor!=0||d.P.Manual);
         if(bottom && pinTask==null)Probe(t,now);
-        string key=$"{t} {small} {bottom} {d.Revision} {state} {pinCount} {session.Key} {d.Bar}";
+        string key=$"{t} {small} {bottom} {d.Revision} {state} {pinCount} {session.Key} {d.Bar} {renderer.Mode} {scanning} {rates} {cached}";
         if(key==hudKey)return;
         hudKey=key;
         float k=Math.Clamp(Math.Min(t.Width/1920f,t.Height/1080f),.67f,2.6f)*new[]{.87f,1f,1.13f}[d.Size];
         void PaintStrip(LayerWindow w,bool top,bool show){
             if(!show){w.ClearFrame();return;}
-            using var bmp=renderer.Strip(k,d,top,state,session.KeyName,small,pinCount);
+            using var bmp=renderer.Strip(top?Math.Min(t.Width/586f,Math.Max(.85f,k)):k,
+                d,top,state,session.KeyName,small,scanning,rates,cached);
             int y=top?t.Top:t.Top+t.Height-(int)(t.Height*.048)-bmp.Height;
             w.Paint(new(t.Window,t.Left+(t.Width-bmp.Width)/2,y,bmp.Width,bmp.Height),Frames.Copy(bmp));
         }

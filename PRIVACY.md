@@ -2,7 +2,7 @@
 
 Pressing F9 captures the visible game area for local text and icon recognition. The Windows overlay does not upload or save screenshots, recognised text or inventory contents. F8 shows up to five text samples from the last scan in memory until replaced or the app exits. The separate developer Replay tool writes annotated images to a local folder when explicitly run.
 
-While F10 pins are active, Exile Assist samples the visible game client up to 25 times per second. Map references and pin locations stay in memory. Tracking pauses when the game loses focus. Hold F11 for one second to clear the pins and stop map tracking.
+While F10 pins are active, Exile Assist samples the visible game client up to 50 times per second during movement and 25 when stationary. Map references and pin locations stay in memory. Tracking pauses when the game loses focus. Hold F11 for one second to clear the pins and stop map tracking.
 
 The campaign guide reads the local game log for area and level changes. Optional quest hints check on-screen text locally every six seconds while eligible. The app saves character profiles, progress and the selected log path locally. Do not post your game log in a public issue.
 

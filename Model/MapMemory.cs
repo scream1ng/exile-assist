@@ -14,7 +14,10 @@ public sealed class MapMemory
     readonly int[] votes;
     readonly Feature[] grid;
     readonly List<Feature> samples=new(6000);
-    int x,y,retry,misses;
+    readonly List<Feature> candidates=new(12000);
+    int x,y,retry,misses,vx,vy;
+    bool steady;
+    public bool Moving=>aligned && (vx!=0||vy!=0);
     bool aligned;
     int nextNumber=1;
     public int Number(int i)=>slots[i].Number;
@@ -45,7 +48,9 @@ public sealed class MapMemory
     public int Visible=>Enumerable.Range(0,Count).Count(i=>At(i).Visible);
     public (int X,int Y,bool Visible) At(int i){
         var point=slots[i];
+        // Only the displayed position may coast through a single obscured frame.
         int u=point.X+x,v=point.Y+y;
+        if(steady && misses>0){u+=vx;v+=vy;}
         return (u,v,aligned && u>=0 && u<w && v>=0 && v<h);
     }
     public MapMemory(int width,int height){
@@ -60,7 +65,7 @@ public sealed class MapMemory
         Array.Clear(mask);Array.Clear(grid);samples.Clear();
         int gap=Math.Max(3,h/270),stride=w*4,m=4*gap,n=stride*gap;
         int L(int i)=>a[i]+a[i+1]+a[i+2];
-        int sample=0;
+        candidates.Clear();
         for(int j=h/18;j<h*89/100;j+=step)
         for(int i=w/32;i<w-w/32;i++){
             if(j<h/6 && (i<w/4||i>w*3/4))continue;
@@ -76,12 +81,10 @@ public sealed class MapMemory
             mask[j*w+i]=1;
             int index=(j/cell)*(w/cell+1)+i/cell;
             if(grid[index].Y==0)grid[index]=f;
-            sample++;
+            candidates.Add(f);
         }
-        int skip=Math.Max(1,(sample+5999)/6000),k=0;
-        for(int j=h/18;j<h*89/100;j+=step)for(int i=w/32;i<w-w/32;i++){
-            byte kind=mask[j*w+i];if(kind!=0 && k++%skip==0)samples.Add(new(i,j));
-        }
+        int skip=Math.Max(1,(candidates.Count+5999)/6000);
+        for(int k=0;k<candidates.Count;k+=skip)samples.Add(candidates[k]);
         var points=grid.Where(f=>f.Y!=0).ToArray();
         if(points.Length<=400)return points;
         return Enumerable.Range(0,400).Select(idx=>points[idx*points.Length/400]).ToArray();
@@ -103,9 +106,13 @@ public sealed class MapMemory
         }
         if(best<9)return false;
         int cx=bin%cols*4-w,cy=bin/cols*4-h;
+        return Refine(v,cx,cy,-1,8,false,out tx,out ty);
+    }
+    bool Refine(View v,int cx,int cy,int low,int high,bool local,out int tx,out int ty){
+        tx=ty=0;
         int score=0;
-        for(int dy=cy-1;dy<=cy+8;dy++)
-        for(int dx=cx-1;dx<=cx+8;dx++){
+        for(int dy=cy+low;dy<=cy+high;dy++)
+        for(int dx=cx+low;dx<=cx+high;dx++){
             int hits=0,exact=0,seen=0,minX=w,maxX=0,minY=h,maxY=0;
             foreach(var f in v.Points){
                 int i=f.X+dx,j=f.Y+dy;
@@ -119,11 +126,12 @@ public sealed class MapMemory
                 hits++;minX=Math.Min(i,minX);maxX=Math.Max(i,maxX);minY=Math.Min(j,minY);maxY=Math.Max(j,maxY);
             }
             int quality=hits+exact*2;
+            if(local && (hits<seen*.52 || quality<seen*.85))continue;
             if(quality>score && hits>=Math.Max(9,seen*.16) && (maxX-minX>w/6||maxY-minY>h/4)){
                 score=quality;tx=v.X+dx;ty=v.Y+dy;
             }
         }
-        return score>0;
+        return score>0 && (!local || (Math.Abs(tx-v.X-cx)<high && Math.Abs(ty-v.Y-cy)<high));
     }
     int Distance(View a)=>Math.Max(Math.Abs(a.X-x),Math.Abs(a.Y-y));
     void Remember(Feature[] points,bool force=false){
@@ -138,7 +146,7 @@ public sealed class MapMemory
     Feature[] latest=[];
     // Drop the previous screen position while keeping reference views and ranks.
     // The first frame after a focus change must establish a fresh alignment.
-    public void Suspend(){aligned=false;misses=4;}
+    public void Suspend(){aligned=steady=false;misses=4;vx=vy=0;}
     public void Update(byte[] pixels){
         latest=Extract(pixels);
         if(slots.Count==0){aligned=true;return;}
@@ -148,13 +156,24 @@ public sealed class MapMemory
             // Prefer nearby keyframes. Cycle through older ones after a discontinuity.
             for(int j=0;j<Math.Min(3,ordered.Length);j++){
                 int ix=j==0?0:1+(retry++%(ordered.Length-1));
-                if(!Align(ordered[ix],out var xx,out var yy))continue;
+                var view=ordered[ix];
+                // Search near the predicted location, then fall back to global alignment.
+                int xx,yy;
+                if(!(j==0 && aligned && misses==0 &&
+                    Refine(view,x-view.X+vx,y-view.Y+vy,-4,4,true,out xx,out yy))
+                    && !Align(view,out xx,out yy))continue;
+                int frames=misses+1;
+                if(aligned && vx==0 && vy==0 && Math.Abs(xx-x)<=1 && Math.Abs(yy-y)<=1){xx=x;yy=y;}
+                int dx=(xx-x)/frames,dy=(yy-y)/frames;
+                bool continuous=aligned && Math.Max(Math.Abs(dx),Math.Abs(dy))<=h/20;
+                steady=continuous && Math.Abs(dx-vx)<=2 && Math.Abs(dy-vy)<=2;
+                vx=continuous?dx:0;vy=continuous?dy:0;
                 x=xx;y=yy;locked=true;break;
             }
         }
         // A marker is a map coordinate. Ground pixels scroll at a different
         // speed, so they cannot validate a pin or determine the camera offset.
-        // Brief visual effects can cover the outlines. Keep the last good
+        // Brief visual effects can cover the outlines. Hold near the last good
         // position for up to three captures, without recording a bad view.
         misses=locked?0:Math.Min(4,misses+1);
         aligned=locked || (aligned && misses<=3);

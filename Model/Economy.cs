@@ -15,10 +15,23 @@ public sealed record Quote(string Feed, string Id, string Name, string Art, stri
     public string Key=>Feed+"/"+Id;
     public string Title{get;}=Book.Clean(Name);
 }
+public sealed record ExchangeRates(decimal? DivineChaos,decimal? ChaosExalted,DateTimeOffset Checked)
+{
+    public bool Expired(DateTimeOffset now)=>now-Checked>TimeSpan.FromHours(24)||Checked>now.AddMinutes(10);
+    public bool Cached(DateTimeOffset now)=>now-Checked>=TimeSpan.FromHours(1);
+    public static ExchangeRates? From(Book book){
+        var q=book.Items.FirstOrDefault(q=>q.Feed=="Currency" && q.At!=DateTimeOffset.MinValue);
+        if(q==null)return null;
+        decimal? divine=q.DivineRate is >0?q.DivineRate:null;
+        decimal? exalt=q.ExaltedRate is >0?1m/q.ExaltedRate:null;
+        return new(divine,exalt,q.At);
+    }
+}
 public sealed class Book
 {
     public readonly string League;
     public readonly Quote[] Items;
+    public readonly ExchangeRates? Rates;
     public readonly Dictionary<string,Quote[]> Names,Images;
     public readonly Dictionary<string,Quote[]> CompactNames;
     public readonly HashSet<string> FirstWords;
@@ -26,6 +39,7 @@ public sealed class Book
     public Book(string league,IEnumerable<Quote> items)
     {
         League=league;Items=items.ToArray();
+        Rates=ExchangeRates.From(this);
         Names=Items.GroupBy(x=>x.Title).ToDictionary(g=>g.Key,g=>g.ToArray());
         Images=Items.Where(x=>x.Art!="").GroupBy(x=>x.Art).ToDictionary(g=>g.Key,g=>g.ToArray());
         CompactNames=Items.GroupBy(x=>x.Title.Replace(" ","")).ToDictionary(g=>g.Key,g=>g.ToArray());

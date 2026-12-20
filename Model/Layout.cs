@@ -16,6 +16,7 @@ public sealed class Session
     public const int Escape=0x1b;
     public Target? Foreground { get;private set; }
     public bool Visible { get;private set; }
+    public bool ScanActive { get;private set; }
     public int Key { get;private set; }=F9;
     private long deadline;
     public string KeyName => "F"+(Key-0x6f);
@@ -38,11 +39,19 @@ public sealed class Session
     {
         if(vk==Escape && Visible) { Dismiss(); return true; }
         if(vk!=Key || Foreground is not Target target) return false;
-        Visible=true;
-        deadline=now+VisibleMs;
+        if(ScanActive){Dismiss();return true;}
+        ScanActive=true;
+        ShowNotice(now);
         return true;
     }
-    public void Dismiss() { Visible=false; }
+    // Cycling currency extends a scan but cannot start one.
+    public void ShowNotice(long now)
+    {
+        if(Foreground==null)return;
+        Visible=true;
+        deadline=now+VisibleMs;
+    }
+    public void Dismiss() { Visible=ScanActive=false; }
 }
 
 // Ties the native registration to focus. A failed registration is retried on

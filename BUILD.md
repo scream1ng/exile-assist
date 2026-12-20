@@ -1,4 +1,4 @@
-# Exile Assist F9 0.8.6
+# Exile Assist F9 0.8.8
 
 This is the source for the portable, unsigned Windows x64 release. The app uses .NET 10, WPF, a WinForms notification icon, SkiaSharp, Tesseract and Leptonica. There is no installer, browser, trade client or cloud OCR service. The included runtime is for running the app. A developer rebuilding from source needs a .NET 10 SDK and access to NuGet.
 
@@ -58,4 +58,4 @@ Omit --full for the faster release check of row detection, OCR, matching and bad
 
 Replay/Rewards.tsv uses symbol count, stack size, expected exchange ID (dash for no exact quote), and test label. Cases 1–324 are derived from the [PoE2DB combinations index](https://poe2db.tw/Runeshape_Combinations) checked on 19 December 2026. Cases 325–366 exercise all uncut gem entries in the bundled poe.ninja snapshot. Reconcile both sources when the league or catalog changes. Some generic or level-dependent rewards have no unique ID in this snapshot. A skip means that no price was attached, and does not prove that the text was read. Labels approximate the English UI, and the symbol shapes, typeface and parchment are synthetic. The TSV is only used by Replay. The app requires an exact unique market match and contains no recipe or price whitelist.
 
-For the preview, add `-p:PreviewBuild=true` to dotnet publish. This enables the beta label and allows the stable 0.8.6 release to replace it.
+For the preview, add `-p:PreviewBuild=true` to dotnet publish. This enables the beta label and allows the stable 0.8.8 release to replace it.

@@ -4,6 +4,7 @@ namespace ExileAssist;
 public sealed class GuideView(Coach data)
 {
     public Coach Data=data;
+    public ExchangeRates? Rates;
     public readonly AppSettings App=new();
     public int Tab,Act,Page;
     public bool Bonuses,MissingOnly;
@@ -86,24 +87,57 @@ public sealed partial class Renderer
 {
     const string Gold="#F1CB85",White="#F4F3EE",Muted="#ADB9C2",Mint="#70E4BB",Dark="#101417";
     static SKBitmap Surface(float k,int w,int h)=>new((int)Math.Round(w*k),(int)Math.Round(h*k),SKColorType.Bgra8888,SKAlphaType.Premul);
-    public SKBitmap Strip(float k,Coach d,bool top,string status,string key,bool compact=false,string pinCount="")
+    void RatePair(SKCanvas c,int x,string from,string to,decimal? rate)
     {
-        bool pins=pinCount!="";
-        int w=top?(compact?95:pins?469:397):610,h=top?19:55;
+        string left="1 "+from,right=Book.Amount(rate)+" "+to;
+        using var font=new SKFont(bold,13);
+        float leftWidth=font.MeasureText(left),rightWidth=Math.Min(108,font.MeasureText(right));
+        float start=x-(leftWidth+rightWidth+76)/2;
+        Sprite(c,from.ToLowerInvariant(),null,new(start,37,20,20));
+        Text(c,left,start+26,47,13,Ink(from.ToLowerInvariant()));
+        Text(c,"=",start+38+leftWidth,47,13,Muted,SKTextAlign.Center,false);
+        Text(c,right,start+50+leftWidth,47,13,Ink(to.ToLowerInvariant()),limit:108);
+        Sprite(c,to.ToLowerInvariant(),null,new(start+56+leftWidth+rightWidth,37,20,20));
+    }
+    public SKBitmap Strip(float k,Coach d,bool top,string status,string key,bool compact=false,
+        bool scanning=false,ExchangeRates? rates=null,bool cached=false)
+    {
+        compact&=!scanning;
+        int w=top?(compact?106:586):610,h=top?(scanning?64:32):55;
         var image=Surface(k,w,h);
         using var c=new SKCanvas(image);c.Clear(SKColors.Transparent);c.Scale(k);
         string bg=new[]{"#950A0E11","#D3090D11","#F9090D11"}[d.Opacity];
-        Box(c,new(0,top?-6:0,w,top?h+6:h),7,bg,"#B59C8055");
+        Box(c,new(0,top?-7:0,w,top?h+7:h),7,bg,top?"#30FFFFFF":"#B59C8055");
         if(top){
-            Dot(c,10,9.5f,2.7f,status=="Running"||status.Contains("pins")?Mint:Gold);
-            Text(c,status,18,9.5f,10.5f,White,strong:false,limit:69);
+            Dot(c,12,15.5f,3,status=="Running"||status.EndsWith(" pin")||status.EndsWith(" pins")?Mint:Gold);
+            Text(c,status,22,15.5f,12,White,strong:false,limit:78);
             if(!compact){
-                Box(c,new(92,4,1,11),0,"#485258");
-                int x=102;
-                foreach(var pair in new[]{("F5","Acts",52),("F6","Currency",77),("F8","Menu",58),(key,"Scan",54),("F10","Pin",53),("F11","Remove",70)}){
-                    if(!pins && pair.Item1=="F11")break;
-                    Text(c,pair.Item1,x,9.5f,10,Gold);
-                    Text(c,pair.Item2,x+(pair.Item1.Length==3?22:17),9.5f,10.5f,White,strong:false);x+=pair.Item3;
+                Box(c,new(106,8,1,15),0,"#30FFFFFF");
+                void Shortcut(int x,int width,string hotkey,string label,bool active=false){
+                    if(active){
+                        Box(c,new(x,0,width,31),0,"#1768FFCA");
+                        Box(c,new(x,29,width,2),0,Mint);
+                    }
+                    int offset=hotkey.Length==3?31:24;
+                    Text(c,hotkey,x+8,15.5f,12,active?Mint:Gold);
+                    Text(c,label,x+8+offset,15.5f,12,active?Mint:White,strong:false,limit:width-offset-12);
+                }
+                Shortcut(112,68,"F5","Acts");
+                Shortcut(180,94,"F6",Mode.ToString());
+                Shortcut(274,74,"F8","Menu");
+                Shortcut(348,76,key,"Scan",scanning);
+                Shortcut(424,68,"F10","Pin");
+                Shortcut(492,90,"F11","Remove");
+            }
+            if(scanning){
+                Box(c,new(7,31,w-14,1),0,"#26FFFFFF");
+                if(rates==null || (rates.DivineChaos==null && rates.ChaosExalted==null))
+                    Text(c,"Rates unavailable   ·   F8  →  App  →  Refresh prices",293,47,12,Muted,SKTextAlign.Center);
+                else{
+                    RatePair(c,158,"Divine","Chaos",rates.DivineChaos);
+                    RatePair(c,428,"Chaos","Exalted",rates.ChaosExalted);
+                    Box(c,new(292,40,1,14),0,"#38FFFFFF");
+                    if(cached)Text(c,"Cached",580,47,10,Gold,SKTextAlign.Right,limit:36);
                 }
             }
         }else{
@@ -129,7 +163,7 @@ public sealed partial class Renderer
     public SKBitmap Panel(float k,GuideView v,string league,string key,UpdateView u,int hover)
     {
         Diagnostics=v.Tab==1;var d=v.Data;
-        var im=Menu(k,league,key,u,hover);using var c=new SKCanvas(im);c.Scale(k);
+        var im=Menu(k,league,key,u,hover,v.Rates);using var c=new SKCanvas(im);c.Scale(k);
         void Button(float x,float y,float w,string s,bool active,int id){
             Box(c,new(x,y,w,32),5,active?"#303126":hover==id?"#26343B":"#1B2329",active?Gold:"#35434B");
             Text(c,s,x+w/2,y+16,12,active?Gold:White,SKTextAlign.Center,limit:w-12);

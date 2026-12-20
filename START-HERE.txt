@@ -1,5 +1,18 @@
-EXILE ASSIST    0.8.6    Windows x64
+EXILE ASSIST    0.8.8 beta    Windows x64
 20 December 2026
+
+TOP BAR
+
+The six shortcuts stay in the first row. F9 shows prices and adds a second
+row with league rates. Press F9 again or Esc to hide both. The same applies
+when using F7 as the scan key. Cached rates are at least an hour old.
+Rates older than 24 hours are unavailable.
+
+F8 > PRICES
+
+See the selected league’s Divine to Chaos and Chaos to Exalted rates.
+The timestamp is the local time of the last successful poe.ninja check.
+Use App > Refresh prices to check again. Rates are estimates.
 
 F8 > APP
 
@@ -12,7 +25,7 @@ The tray uses the same controls. League and scan key are session settings.
 GRAND EXPEDITION
 
 Exit any previous copy from the tray. Extract the whole ZIP to a new folder.
-Start ExileAssist-F9.exe and check F8 for 0.8.6.
+Start ExileAssist-F9.exe and check F8 for 0.8.8 beta.
 
 1. Open the large map. Hover over any map location and press F10 to mark it.
 2. New pins are blue (Exalted). Press F10 on an existing pin to change
@@ -34,7 +47,7 @@ the map outlines match. Searching means recognition is uncertain.
 If recognition fails, return to a known part of the map. Hold F11 for one second to reset.
 
 While pins are active, this build samples the entire visible
-game client locally (up to 25 frames per second) to match outline segments
+game client locally (up to 50 frames per second while moving, 25 at rest) to match outline segments
 and icons. It keeps sparse reference points in memory. It does not save or
 upload images. Hold F11 for one second to stop. Tracking can affect frame rate.
 Zoom changes, obscured terrain, similar icons, very fast movement or too
@@ -96,12 +109,12 @@ PRICE CHECK
    Open your inventory, hover a named item until the tooltip is visible,
    press F9 once and leave the view still for a moment.
 5. Look immediately to the right of the item name. Labels also appear on
-   recognised inventory slots and beside named rewards. Press Esc to clear.
+   recognised inventory slots and beside named rewards. Press F9 again or Esc to clear.
 
 HOW TO READ A LABEL
 
 F6 cycles Exalted → Chaos → Divine → Auto and redraws visible prices without
-a new scan. F8 opens the main menu. F9 scans the current game view.
+a new scan. F8 opens the main menu. F9 toggles the scan and its exchange-rate row.
 
 Runeshape rewards always show totals. For example, 3× → 8.29 means 8.29
 for all three together. A generic Rare Unique Item has no specific quote.

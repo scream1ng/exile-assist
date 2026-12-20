@@ -105,6 +105,7 @@ internal sealed partial class Controller
                 using var bitmap=new Bitmap(width,height,width*4,PixelFormat.Format32bppRgb,memory.AddrOfPinnedObject());
                 using var g=Graphics.FromImage(bitmap);
                 var group=new MapMemory(width,height);
+                var moves=new List<Native.Move>();
                 var last=new List<((int X,int Y,bool Visible) Location,CurrencyMode Tier,BitmapSource Picture)>();
                 int epoch=Volatile.Read(ref focusEpoch);
                 async Task Pause(){
@@ -144,6 +145,7 @@ internal sealed partial class Controller
                         }
                         if(note!=null){pinState=note;pinUntil=Environment.TickCount64+1600;}
                         pinCount=!group.Located?"Searching":group.Visible==group.Count?group.Count==1?"1 pin":$"{group.Count} pins":$"{group.Visible}/{group.Count} in view";
+                        moves.Clear();
                         for(int i=0;i<group.Count;i++){
                             var cur=group.At(i);
                             int number=group.Number(i);
@@ -157,13 +159,22 @@ internal sealed partial class Controller
                                 using var badge=renderer.TowerBadge(height,number,tier);
                                 pic=Frames.Copy(badge);
                             }
+                            bool moveOnly=i<last.Count && last[i].Location.Visible && cur.Visible &&
+                                last[i].Tier==tier && rings[i].IsVisible;
                             if(i==last.Count)last.Add((cur,tier,pic));
                             else last[i]=(cur,tier,pic);
                             if(!cur.Visible){rings[i].ClearFrame();continue;}
+                            if(moveOnly){
+                                moves.Add(new(rings[i].Handle,t.Left+cur.X-pic.PixelWidth/2,t.Top+cur.Y-pic.PixelHeight/2));
+                                continue;
+                            }
                             rings[i].Paint(new(t.Window,t.Left+cur.X-pic.PixelWidth/2,t.Top+cur.Y-pic.PixelHeight/2,pic.PixelWidth,pic.PixelHeight),pic);
                         }
+                        Native.MoveTogether(moves);
                     },DispatcherPriority.Input,cancel);
-                    await Task.Delay(Math.Max(1,(width*height>5000000?66:40)-(int)(Environment.TickCount64-start)),cancel);
+                    int interval=width*height>5000000?66:40;
+                    if(group.Moving)interval/=2;
+                    await Task.Delay(Math.Max(1,interval-(int)(Environment.TickCount64-start)),cancel);
                 }
             }finally{memory.Free();Array.Clear(buffer);}
         }catch(OperationCanceledException){}

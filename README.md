@@ -4,8 +4,10 @@
 
 A Windows x64 overlay for Path of Exile 2 with price checks, a campaign guide and map pins.
 
-## Exile Assist v0.8.6 for Windows x64
+## Exile Assist v0.8.8 for Windows x64
 
+- **F9** shows a second row with Divine to Chaos and Chaos to Exalted estimates. Press F9 again or Esc to close it. F6 changes the display currency without taking a new screenshot. F8 → Prices shows when the league rates were checked.
+- Map pins move together, using faster tracking while walking and a single frame of prediction when the map is obscured.
 - **F5 → Permanent Bonuses** shows 34 campaign rewards and unlocks across Acts 1–6. Choose an act, filter to unconfirmed entries and click a row for reward values and options. Use the square to confirm or undo.
 - **Recommended** includes every checklist entry. The coach warns near each act exit if rewards are still unconfirmed. F5 opens that act’s bonuses during the warning.
 - Existing character progress carries over. The Blind Beast kill and the Sulphite Potion have separate steps. Check the potion if you already used it.
@@ -29,7 +31,7 @@ Use **F8 → Check for updates**, or extract the full ZIP and run **ExileAssist-
 | F10 | Pin or change a marker colour |
 | Tap F11 | Remove the pin under the cursor |
 | Hold F11 for one second | Clear all pins |
-| F9 | Scan the current view |
+| F9 | Toggle scan prices and exchange rates |
 | F6 | Cycle Auto → Exalted → Chaos → Divine |
 | F8 | Open or close overlay settings |
 | Esc | Close menus or dismiss prices |
