@@ -125,7 +125,7 @@ public sealed partial class Renderer
         Text(c,update.Note,40,387,11.5f,dim,strong:false,limit:291);
         Button(7,update.Button,!update.Busy);
         int left=22;
-        foreach(var shortcut in new[]{("F5","Acts",66),("F6","Currency",98),(scanKey,"Scan",73),("F10","Pin",65),("F11","Clear pins",109),("Esc","Close",78)}){
+        foreach(var shortcut in new[]{("F5","Acts",66),("F6","Currency",98),(scanKey,"Scan",73),("F10","Pin",65),("F11","Remove",109),("Esc","Close",78)}){
             Text(c,shortcut.Item1,left,435,11.5f,gold);
             Text(c,shortcut.Item2,left+(shortcut.Item1.Length==3?28:22),435,11.5f,dim,strong:false);
             left+=shortcut.Item3;

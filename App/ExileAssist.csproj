@@ -15,7 +15,7 @@
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <DebugType>none</DebugType>
     <AssemblyName>ExileAssist-F9</AssemblyName>
-    <Version>0.8.4</Version>
+    <Version>0.8.6</Version>
     <DefineConstants Condition="'$(PreviewBuild)'=='true'">$(DefineConstants);PREVIEW_BUILD</DefineConstants>
     <Description>Exile Assist F9 · Local item recognition and poe.ninja pricing</Description>
     <Product>Exile Assist F9</Product>

@@ -108,6 +108,7 @@ internal sealed partial class Controller:IDisposable
 
         layer=new LayerWindow(WindowMessage);
 
+        holdTimer.Tick+=(_,_)=>PollPress();
         clearKey=new(k=>Native.Bind(layer.Handle,ClearId,k),()=>Native.UnregisterHotKey(layer.Handle,ClearId));
         pinKey=new(k=>Native.Bind(layer.Handle,PinId,k),()=>Native.UnregisterHotKey(layer.Handle,PinId));
         bar=new LayerWindow(WindowMessage);coachLayer=new LayerWindow(WindowMessage);
@@ -317,7 +318,7 @@ internal sealed partial class Controller:IDisposable
         if(session.Foreground is not Target target || before!=target.Window)return 0;
         int key=(int)((lp.ToInt64()>>16)&0xffff);
         if(wp==PinId && key==0x79 && pinKey.Active==key){AddPin(target);return 0;}
-        if(wp==ClearId && key==0x7A && clearKey.Active==key){ClearPin("Cleared");return 0;}
+        if(wp==ClearId && key==0x7A && clearKey.Active==key){BeginPress(target);return 0;}
         if(wp==DismissID && key==Session.Escape){Dismiss();return 0;}
         if(wp==CurrencyID && key==0x75 && currency.Active==key){ChangeCurrency(target);return 0;}
         bool checklist=wp==ActId && key==0x74 && act.Active==key;

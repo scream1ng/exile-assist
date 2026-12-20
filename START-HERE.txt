@@ -1,4 +1,4 @@
-EXILE ASSIST    0.8.4    Windows x64
+EXILE ASSIST    0.8.6    Windows x64
 20 December 2026
 
 F8 > APP
@@ -12,14 +12,16 @@ The tray uses the same controls. League and scan key are session settings.
 GRAND EXPEDITION
 
 Exit any previous copy from the tray. Extract the whole ZIP to a new folder.
-Start ExileAssist-F9.exe and check F8 for 0.8.4.
+Start ExileAssist-F9.exe and check F8 for 0.8.6.
 
 1. Open the large map. Hover over any map location and press F10 to mark it.
 2. New pins are blue (Exalted). Press F10 on an existing pin to change
    it to gold (Chaos), then orange (Divine), then blue again.
 3. Place more than six pins as needed. Numbers stay in placement order.
    Many visible pins can affect performance. F6 only changes price units.
-4. F11 clears all pins. Do this before closing the map or starting a new set.
+4. Hover a ring or number and tap F11 to remove just that pin.
+   Other numbers and colours stay unchanged.
+   Hold F11 for one second to clear all pins. Do this before closing the map or starting a new set.
    Alt+Tab pauses pins. Return to the same game window to resume.
    Resizing or moving the game window clears marks.
    A detected zone change can also clear them.
@@ -29,12 +31,12 @@ Start ExileAssist-F9.exe and check F8 for 0.8.4.
 Leave the expanded map open at the same zoom. Walk until all markers
 are outside the view. Walk back. The original numbers should reappear when
 the map outlines match. Searching means recognition is uncertain.
-If recognition fails, return to a known part of the map. Use F11 to reset.
+If recognition fails, return to a known part of the map. Hold F11 for one second to reset.
 
 While pins are active, this build samples the entire visible
 game client locally (up to 25 frames per second) to match outline segments
 and icons. It keeps sparse reference points in memory. It does not save or
-upload images. Press F11 to stop. Tracking can affect frame rate.
+upload images. Hold F11 for one second to stop. Tracking can affect frame rate.
 Zoom changes, obscured terrain, similar icons, very fast movement or too
 few recognisable features may cause missing or incorrect matches.
 

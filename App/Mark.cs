@@ -14,17 +14,22 @@ internal sealed partial class Controller
 {
     const int PinId=216,ClearId=217;
     readonly Binding pinKey,clearKey;
+    readonly PinPress press=new();
+    readonly DispatcherTimer holdTimer=new(DispatcherPriority.Input){Interval=TimeSpan.FromMilliseconds(15)};
+    readonly record struct PinRequest(int X,int Y,int RemoveNumber=0);
+    readonly List<MapMemory.Marker> visiblePins=[];
     readonly List<LayerWindow> rings=[];
     CancellationTokenSource? pinTask;
-    ConcurrentQueue<Point> requests=new();
+    ConcurrentQueue<PinRequest> requests=new();
     Target? pinArea;
     string pinState="",scanStatus="",pinCount="";
     long pinUntil;
     bool pinWarning,pinHidden;
     int focusEpoch;
     void HidePins(){
+        CancelPress();
         if(pinHidden)return;
-        pinHidden=true;
+        pinHidden=true;visiblePins.Clear();
         Interlocked.Increment(ref focusEpoch);
         foreach(var w in rings)w.ClearFrame();
     }
@@ -32,7 +37,7 @@ internal sealed partial class Controller
     {
         pinTask?.Cancel();pinTask=null;pinArea=null;pinHidden=false;
         foreach(var w in rings)w.Close();
-        rings.Clear();
+        rings.Clear();visiblePins.Clear();CancelPress();
         pinCount="";pinState=status;pinUntil=Environment.TickCount64+1900;
     }
     void PinFocus(Target? active,long now)
@@ -48,6 +53,33 @@ internal sealed partial class Controller
             pinWarning=true;Tip("Tower keys busy","Close other apps using F10 or F11.",true);
         }
     }
+    void CancelPress()
+    {
+        press.Cancel();holdTimer.Stop();
+        if(pinState=="Hold to clear")pinState="";
+    }
+    void BeginPress(Target t)
+    {
+        if(pinTask==null||pinArea!=t||pinHidden)return;
+        var cursor=System.Windows.Forms.Cursor.Position;
+        int number=MapMemory.Pick(visiblePins,cursor.X-t.Left,cursor.Y-t.Top,t.Height);
+        long now=Environment.TickCount64;
+        press.Begin(number,now);
+        pinState="Hold to clear";pinUntil=now+PinPress.HoldMs+200;
+        holdTimer.Start();
+        PollPress();
+    }
+    void PollPress()
+    {
+        bool focused=!stopped&&!dialog&&!pinHidden&&pinArea is Target area&&Capture.Current(area);
+        var result=press.Poll(Environment.TickCount64,focused&&Native.F11Down(),focused);
+        if(press.Active)return;
+        CancelPress();
+        if(result==PinPress.Result.ClearAll){ClearPin("Cleared");return;}
+        if(result!=PinPress.Result.Single)return;
+        if(press.Number==0){pinState="No pin here";pinUntil=Environment.TickCount64+1200;return;}
+        requests.Enqueue(new(0,0,press.Number));
+    }
     void AddPin(Target t)
     {
         Dismiss();
@@ -61,7 +93,7 @@ internal sealed partial class Controller
         queue.Enqueue(new(x,y));
         _=Task.Run(()=>FollowMap(t,source,queue));
     }
-    async Task FollowMap(Target t,CancellationTokenSource source,ConcurrentQueue<Point> queue)
+    async Task FollowMap(Target t,CancellationTokenSource source,ConcurrentQueue<PinRequest> queue)
     {
         var cancel=source.Token;
         string end="Pin lost";
@@ -95,24 +127,34 @@ internal sealed partial class Controller
                     group.Update(buffer);
                     string? note=null;
                     while(queue.TryDequeue(out var pt)){
-                        note=group.Add(pt.X,pt.Y,buffer);
+                        if(pt.RemoveNumber==0)note=group.Add(pt.X,pt.Y,buffer);
+                        else if(group.Remove(pt.RemoveNumber)){
+                            note=$"Removed #{pt.RemoveNumber}";
+                            last.Clear();
+                        }
                     }
                     if(group.Count==0){end=note??"Aim at icon";break;}
                     await app.Dispatcher.InvokeAsync(()=>{
                         if(stopped||source!=pinTask||epoch!=focusEpoch)return;
                         if(!Capture.Current(t)){HidePins();return;}
                         pinHidden=false;
+                        visiblePins.Clear();
+                        while(rings.Count>group.Count){
+                            rings[^1].Close();rings.RemoveAt(rings.Count-1);
+                        }
                         if(note!=null){pinState=note;pinUntil=Environment.TickCount64+1600;}
                         pinCount=!group.Located?"Searching":group.Visible==group.Count?group.Count==1?"1 pin":$"{group.Count} pins":$"{group.Visible}/{group.Count} in view";
                         for(int i=0;i<group.Count;i++){
                             var cur=group.At(i);
+                            int number=group.Number(i);
+                            if(cur.Visible)visiblePins.Add(new(number,cur.X,cur.Y));
                             var tier=group.Tier(i);
                             if(i<last.Count && last[i].Location==cur && last[i].Tier==tier)continue;
                             if(i==rings.Count)rings.Add(new LayerWindow(WindowMessage));
                             BitmapSource pic;
                             if(i<last.Count && last[i].Tier==tier)pic=last[i].Picture;
                             else{
-                                using var badge=renderer.TowerBadge(height,i+1,tier);
+                                using var badge=renderer.TowerBadge(height,number,tier);
                                 pic=Frames.Copy(badge);
                             }
                             if(i==last.Count)last.Add((cur,tier,pic));

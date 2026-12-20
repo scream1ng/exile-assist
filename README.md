@@ -4,12 +4,12 @@
 
 A Windows x64 overlay for Path of Exile 2 with price checks, a campaign guide and map pins.
 
-## Exile Assist v0.8.4 for Windows x64
+## Exile Assist v0.8.6 for Windows x64
 
 - **F5 → Permanent Bonuses** shows 34 campaign rewards and unlocks across Acts 1–6. Choose an act, filter to unconfirmed entries and click a row for reward values and options. Use the square to confirm or undo.
 - **Recommended** includes every checklist entry. The coach warns near each act exit if rewards are still unconfirmed. F5 opens that act’s bonuses during the warning.
 - Existing character progress carries over. The Blind Beast kill and the Sulphite Potion have separate steps. Check the potion if you already used it.
-- **F10** adds a blue Exalted pin. Press F10 on the same pin to cycle through gold Chaos, orange Divine and back to blue. Numbers stay in placement order. The six-pin cap is gone. **F11** clears all pins.
+- **F10** adds a blue Exalted pin. Press F10 on the same pin to cycle through gold Chaos, orange Divine and back to blue. Numbers stay in placement order. The six-pin cap is gone. Tap **F11** over a pin to remove it. Hold **F11** for one second to clear all.
 
 The game log identifies areas. You confirm rewards manually. Map tracking is experimental and depends on visible outlines. Keep the same zoom. Many visible markers can affect performance.
 
@@ -26,7 +26,9 @@ Use **F8 → Check for updates**, or extract the full ZIP and run **ExileAssist-
 | Shortcut | In game |
 | --- | --- |
 | F5 | Open the campaign checklist |
-| F10 / F11 | Pin or change a marker colour / clear all pins |
+| F10 | Pin or change a marker colour |
+| Tap F11 | Remove the pin under the cursor |
+| Hold F11 for one second | Clear all pins |
 | F9 | Scan the current view |
 | F6 | Cycle Auto → Exalted → Chaos → Divine |
 | F8 | Open or close overlay settings |
@@ -54,4 +56,4 @@ Exile Assist's original code is available under the [MIT licence](LICENSE). Thir
 
 [Security checks](https://github.com/scream1ng/exile-assist/actions/workflows/security.yml) · [Security and signing policy](SECURITY.md) · [Privacy](PRIVACY.md)
 
-Map tracking is experimental. Keep the expanded map at a constant zoom. F11 stops map capture. See [privacy details](PRIVACY.md).
+Map tracking is experimental. Keep the expanded map at a constant zoom. Holding F11 for one second stops map capture. See [privacy details](PRIVACY.md).

@@ -493,7 +493,7 @@ Group("Campaign, profiles, log changes and HUD",()=>{
     Write("bottom",render.Strip(1.5f,d,false,"Running","F9"));
     for(int i=0;i<=4;i++){
         v.Tab=i;
-        Write("page"+i,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.4 beta",UpdatePhase.Idle),-1));
+        Write("page"+i,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.6 beta",UpdatePhase.Idle),-1));
     }
     Check(v.Hit(40,141)==60&&v.Hit(72,141)==70,"checklist controls");
     v.Click(55);Check(v.Act==6,"act six");v.Click(56);Check(v.List().All(x=>x.Bonus!=""),"bonus filter");
@@ -506,7 +506,7 @@ Group("Campaign, profiles, log changes and HUD",()=>{
     var settings=v.App;
     settings.State="24/24 categories · 1470 entries";settings.Auto=true;
     settings.Choices=[Feeds.DefaultLeague,"Standard","Hardcore","four","five","six"];
-    void AppPreview(string name)=>Write(name,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.4 beta",UpdatePhase.Current,"10:12"),-1));
+    void AppPreview(string name)=>Write(name,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.6 beta",UpdatePhase.Current,"10:12"),-1));
     AppPreview("app");
     Check(v.Hit(260,176)==111 && v.Hit(350,176)==112 && v.Hit(440,176)==113,"scan keys and help");
     Check(v.Hit(400,222)==114 && v.Hit(495,268)==125 && v.Hit(415,373)==7,"refresh and updates");
@@ -518,6 +518,27 @@ Group("Campaign, profiles, log changes and HUD",()=>{
     settings.Navigate(v.Hit(410,314));Check(v.Hit(410,314)==-1 && v.Hit(400,271)==118,"exit needs second click");
     v.Click(v.Hit(100,77));Check(v.Tab==0&&settings.Page==AppPage.Main,"cancel exit on navigation");
     Console.WriteLine($"{Coach.All.Length} objectives, {Coach.All.Select(x=>x.Zone).Distinct().Count()} zones");
+});
+Group("F11 tap, hold and cancellation",()=>{
+    var key=new PinPress();
+    key.Begin(7,100);
+    key.Begin(8,220);
+    Check(key.Poll(1099,true,true)==PinPress.Result.None && key.Active,"no early clear");
+    Check(key.Poll(1099,false,true)==PinPress.Result.Single && key.Number==7,"tap locks original number");
+    key.Begin(0,1200);
+    Check(key.Poll(1201,false,true)==PinPress.Result.Single&&key.Number==0,"empty tap has no target");
+    foreach(int n in new[]{0,11}){
+        key.Begin(n,2000);
+        Check(key.Poll(3000,true,true)==PinPress.Result.ClearAll,"one second clears anywhere");
+        Check(key.Poll(3100,false,true)==PinPress.Result.None,"release after hold ignored");
+        key.Begin(n,4000);
+        Check(key.Poll(5100,true,false)==PinPress.Result.None&&!key.Active,"cancel on focus loss");
+        Check(key.Poll(5300,false,true)==PinPress.Result.None,"no stale removal");
+    }
+    key.Begin(13,6000);
+    Check(key.Poll(7200,false,true)==PinPress.Result.Single,"late timer cannot clear all after release");
+    key.Begin(9,7500);key.Cancel();
+    Check(key.Poll(9000,true,true)==PinPress.Result.None,"zone change cancels hold");
 });
 Group("Permanent bonuses, migration and act exits",()=>{
     int[] totals=[6,5,7,10,4,2];
@@ -550,7 +571,7 @@ Group("Permanent bonuses, migration and act exits",()=>{
     using var ui=new Renderer();
     var v=new GuideView(d){Tab=4};v.Review(4);
     v.Click(v.Hit(44,141));Check(d.Missing(4)==9,"confirm first");
-    void Show(string name){using var snap=ui.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.4",UpdatePhase.Idle),-1);using var enc=snap.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(Path.Combine(output,name+".png"),enc.ToArray());}
+    void Show(string name){using var snap=ui.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.6",UpdatePhase.Idle),-1);using var enc=snap.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(Path.Combine(output,name+".png"),enc.ToArray());}
     Show("permanent");
     v.Click(84);v.Click(71);Check(v.Detail>=0&&Coach.All[v.Detail].Details.Contains("Rakiata"),"defence options");Show("details");
     v.Click(87);Check(v.Detail<0&&d.Missing(4)==8,"claim in details");
@@ -638,6 +659,18 @@ if(Environment.GetEnvironmentVariable("PIN_IMAGE") is string filePath)Group("F10
     pins.Add(140,300,src.Pixels);pins.Suspend();pins.Update(src.Pixels);
     Check(pins.Visible==24&&pins.Tier(0)==CurrencyMode.Chaos&&pins.Tier(10)==CurrencyMode.Divine,"retain colours");
     Check(pins.Add(690,300,src.Pixels)=="Exalted"&&pins.Count==24,"cycle without duplicate");
+    var target=pins.At(6);
+    var shown=Enumerable.Range(0,pins.Count).Select(i=>new MapMemory.Marker(pins.Number(i),pins.At(i).X,pins.At(i).Y)).ToArray();
+    Check(MapMemory.Pick(shown,target.X,target.Y,src.H)==7,"centre points to #7");
+    Check(MapMemory.Pick(shown,target.X+7,target.Y-8,src.H)==7,"badge points to #7");
+    Check(MapMemory.Pick(shown,0,0,src.H)==0&&!pins.Remove(0)&&pins.Count==24,"miss leaves markers alone");
+    pins.Add(690,300,src.Pixels);pins.Add(690,300,src.Pixels);
+    Check(pins.Remove(7)&&!pins.Remove(7)&&pins.Count==23,"delete middle only");
+    pins.Suspend();pins.Update(src.Pixels);
+    Check(pins.Number(6)==8&&pins.Number(9)==11&&pins.Tier(9)==CurrencyMode.Divine&&pins.Tier(0)==CurrencyMode.Chaos,"keep IDs and colours after resume");
+    Check(pins.Add(470,300,src.Pixels)==""&&pins.Number(23)==25,"new pin has unique number");
+    foreach(var pin in shown)pins.Remove(pin.Number);
+    Check(pins.Count==1&&pins.Remove(25)&&pins.Visible==0&&pins.Count==0,"delete last");
     var all=new Towers();
     (int X,int Y)[] loc=[(1009,234),(1025,276),(1050,202),(883,271),(1301,148),(834,470)];
     foreach(var (x,y) in loc){

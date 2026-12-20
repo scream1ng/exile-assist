@@ -25,6 +25,8 @@ internal static class Native
     [DllImport("user32.dll",EntryPoint="SetWindowLongPtrW",SetLastError=true)] static extern nint SetStyle(nint hwnd,int index,nint value);
     [DllImport("user32.dll",SetLastError=true)] static extern bool SetWindowPos(nint hwnd,nint order,int x,int y,int w,int h,uint flags);
 
+    [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
+    internal static bool F11Down()=>GetAsyncKeyState(0x7A)<0;
     internal static bool Bind(nint hwnd,int id,int key)=>RegisterHotKey(hwnd,id,NoRepeat,(uint)key);
     internal static bool IsGame(nint hwnd)
     {

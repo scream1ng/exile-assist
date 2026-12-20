@@ -82,4 +82,9 @@ Windows replacement, file locking and recovery on a disposable install.
 - Upgrade a profile that completed The Blind Beast. Verify the potion is unconfirmed and later steps keep their progress.
 - Open F5 > Permanent Bonuses. Review 6, 5, 7, 10, 4 and 2 entries respectively. Check and undo a choice on the second page. Filter to unconfirmed entries.
 - Verify a final area warns before leaving when an act has unconfirmed entries. Confirm the last entry and check that the warning clears.
-- Place at least 12 pins. Cycle #7 twice and #10 once. Verify #7 stays orange and #10 stays gold across a map pan and Alt+Tab. Clear with F11.
+- Place at least 12 pins. Cycle #7 twice and #10 once. Verify #7 stays orange and #10 stays gold across a map pan and Alt+Tab. Hold F11 for one second to clear.
+
+0.8.6 F11 controls
+- Tap F11 over marker #7. Verify #8 keeps its number and colour. Tap empty ground and check all other pins remain.
+- Hold F11 on or off a marker for one second. Verify all pins disappear and tracking stops.
+- Switch away before the threshold and release F11. Verify no deletion after returning.

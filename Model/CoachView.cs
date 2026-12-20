@@ -89,7 +89,7 @@ public sealed partial class Renderer
     public SKBitmap Strip(float k,Coach d,bool top,string status,string key,bool compact=false,string pinCount="")
     {
         bool pins=pinCount!="";
-        int w=top?(compact?95:pins?457:397):610,h=top?19:55;
+        int w=top?(compact?95:pins?469:397):610,h=top?19:55;
         var image=Surface(k,w,h);
         using var c=new SKCanvas(image);c.Clear(SKColors.Transparent);c.Scale(k);
         string bg=new[]{"#950A0E11","#D3090D11","#F9090D11"}[d.Opacity];
@@ -100,7 +100,7 @@ public sealed partial class Renderer
             if(!compact){
                 Box(c,new(92,4,1,11),0,"#485258");
                 int x=102;
-                foreach(var pair in new[]{("F5","Acts",52),("F6","Currency",77),("F8","Menu",58),(key,"Scan",54),("F10","Pin",53),("F11","Clear",61)}){
+                foreach(var pair in new[]{("F5","Acts",52),("F6","Currency",77),("F8","Menu",58),(key,"Scan",54),("F10","Pin",53),("F11","Remove",70)}){
                     if(!pins && pair.Item1=="F11")break;
                     Text(c,pair.Item1,x,9.5f,10,Gold);
                     Text(c,pair.Item2,x+(pair.Item1.Length==3?22:17),9.5f,10.5f,White,strong:false);x+=pair.Item3;
@@ -236,7 +236,7 @@ public sealed partial class Renderer
                         Dot(c,enabled?504:484,y,7,Dark);
                     }
                 }
-                string note=d.SaveError?"Could not save campaign progress":!guide?"F10 on a pin cycles Exalted (blue), Chaos (gold) and Divine (orange).":v.Path==""?d.Log=="Connected"?"Area tracking is active. Open F5 to review your progress.":"Choose Client.txt from your game’s logs folder to track areas.":v.Path.Length>70?"…"+v.Path[^69..]:v.Path;
+                string note=d.SaveError?"Could not save campaign progress":!guide?"F10 changes colour. Tap F11 on a pin to remove it. Hold F11 for 1s to clear all.":v.Path==""?d.Log=="Connected"?"Area tracking is active. Open F5 to review your progress.":"Choose Client.txt from your game’s logs folder to track areas.":v.Path.Length>70?"…"+v.Path[^69..]:v.Path;
                 Text(c,note,22,335,10.5f,Muted,strong:false,limit:495);
             }
         }

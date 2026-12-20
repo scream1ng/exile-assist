@@ -6,7 +6,7 @@ public sealed class MapMemory
 {
     readonly record struct Feature(int X,int Y);
     sealed record View(int X,int Y,Feature[] Points);
-    sealed record Slot(int X,int Y,int AnchorX,int AnchorY,CurrencyMode Tier=CurrencyMode.Exalted);
+    sealed record Slot(int Number,int X,int Y,int AnchorX,int AnchorY,CurrencyMode Tier=CurrencyMode.Exalted);
     readonly List<Slot> slots=[];
     readonly List<View> views=[];
     readonly int w,h,cols,step,cell;
@@ -16,6 +16,29 @@ public sealed class MapMemory
     readonly List<Feature> samples=new(6000);
     int x,y,retry,misses;
     bool aligned;
+    int nextNumber=1;
+    public int Number(int i)=>slots[i].Number;
+    public bool Remove(int number){
+        int i=slots.FindIndex(s=>s.Number==number);
+        if(i<0)return false;
+        slots.RemoveAt(i);
+        return true;
+    }
+    // Select from the rendered frame, even if the next capture has moved.
+    public readonly record struct Marker(int Number,int X,int Y);
+    public static int Pick(IEnumerable<Marker> visible,int x,int y,int height){
+        float scale=Math.Clamp(height/1080f,.9f,2f),best=float.MaxValue;
+        int selected=0;
+        foreach(var m in visible){
+            float dx=(x-m.X)/scale,dy=(y-m.Y)/scale;
+            float centre=dx*dx+dy*dy;
+            float badge=(dx-7)*(dx-7)+(dy+8)*(dy+8);
+            if(centre>144 && badge>81)continue;
+            float distance=Math.Min(centre,badge);
+            if(distance<best){best=distance;selected=m.Number;}
+        }
+        return selected;
+    }
     public int Count=>slots.Count;
     public CurrencyMode Tier(int i)=>slots[i].Tier;
     public bool Located=>aligned;
@@ -146,6 +169,6 @@ public sealed class MapMemory
             return tier.ToString();
         }
         if(views.Count==0 && latest.Length<10)return "Open map";
-        slots.Add(new(px-x,py-y,x,y));Remember(latest,true);return "";
+        slots.Add(new(nextNumber++,px-x,py-y,x,y));Remember(latest,true);return "";
     }
 }
