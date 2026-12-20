@@ -6,19 +6,29 @@ public sealed class GuideView(Coach data)
     public Coach Data=data;
     public readonly AppSettings App=new();
     public int Tab,Act,Page;
-    public bool Bonuses;
+    public bool Bonuses,MissingOnly;
+    public int Detail=-1;
+    public void Review(int act){
+        Act=act;Bonuses=true;MissingOnly=false;Page=0;Detail=-1;
+    }
     public string Path="";
-    public Objective[] List()=>Data.Route().Where(o=>o.Act==Act && (!Bonuses||o.Bonus!="")).ToArray();
+    public Objective[] List()=>Bonuses?Coach.Rewards(Act).Where(o=>!MissingOnly||!Data.P.Done.Contains(o.Id)).ToArray():Data.Route().Where(o=>o.Act==Act).ToArray();
     public void Follow()
     {
-        Act=Data.Current.Act;Bonuses=false;Page=Math.Max(0,Array.IndexOf(List(),Data.Current)/6);
+        Detail=-1;Act=Data.Current.Act;Bonuses=false;Page=Math.Max(0,Array.IndexOf(List(),Data.Current)/6);
     }
     public int Hit(float x,float y)
     {
         if(Renderer.Controls[6].Has(x,y))return 6;
         if(Tab==4){
-            if(y>=60 && y<94 && x>=22 && x<394)return 50+(int)(x-22)/62;
-            if(y>=60 && y<94 && x>=404 && x<518)return 56;
+            if(Bonuses&&Detail>=0){
+                if(y>=371&&y<=407&&x>=22&&x<518)return x<240?86:87;
+                return -1;
+            }
+            if(y>=58 && y<102 && x>=22 && x<358)return 50+(int)(x-22)/56;
+            if(y>=58 && y<102 && x>=362 && x<518)return 56;
+            if(Bonuses&&y>=103&&y<128&&x>=382&&x<518)return 85;
+            if(Bonuses&&y>=372&&y<406&&x>=22&&x<518)return x<132?80:x>=408?84:82;
             if(y>=128 && y<368 && x>=22 && x<518)return (x<69?60:70)+(int)(y-128)/40;
             if(y>=372 && y<406 && x>=22 && x<518)return 80+(int)(x-22)/100;
             return -1;
@@ -55,10 +65,13 @@ public sealed class GuideView(Coach data)
             case 43:d.Enabled=!d.Enabled;break;
             case 44:d.Size=d.Opacity=1;d.Bar=0;break;
             case >=50 and <=55:Act=id-49;Page=0;break;
-            case 56:Bonuses=!Bonuses;Page=0;break;
+            case 56:Bonuses=!Bonuses;MissingOnly=false;Page=0;Detail=-1;break;
+            case 85:MissingOnly=!MissingOnly;Page=0;break;
+            case 86:Detail=-1;break;
+            case 87:if(Detail>=0){d.Toggle(Detail);Detail=-1;}break;
             case >=60 and <=75:
                 int i=Page*6+id%10;
-                if(i<List().Length){int key=List()[i].Id;if(id<70)d.Toggle(key);else{d.Jump(key);Follow();}}
+                if(i<List().Length){int key=List()[i].Id;if(id<70)d.Toggle(key);else if(Bonuses)Detail=key;else{d.Jump(key);Follow();}}
                 break;
             case 80:Page=Math.Max(0,Page-1);break;
             case 81:d.Move(-1);Follow();break;
@@ -87,7 +100,7 @@ public sealed partial class Renderer
             if(!compact){
                 Box(c,new(92,4,1,11),0,"#485258");
                 int x=102;
-                foreach(var pair in new[]{("F5","Acts",52),("F6","Currency",77),("F8","Menu",58),(key,"Scan",54),("F10",pinCount.Contains('/')&&pinCount!=status?pinCount.Split(' ')[0]:"Pin",53),("F11","Clear",61)}){
+                foreach(var pair in new[]{("F5","Acts",52),("F6","Currency",77),("F8","Menu",58),(key,"Scan",54),("F10","Pin",53),("F11","Clear",61)}){
                     if(!pins && pair.Item1=="F11")break;
                     Text(c,pair.Item1,x,9.5f,10,Gold);
                     Text(c,pair.Item2,x+(pair.Item1.Length==3?22:17),9.5f,10.5f,White,strong:false);x+=pair.Item3;
@@ -102,8 +115,14 @@ public sealed partial class Renderer
             Text(c,$"ACT {o.Act}   {Array.IndexOf(tasks,o)+1}/{tasks.Length}",15,16,13,Gold);
             Text(c,title,103,16,15,White,limit:o.Bonus!=""&&!travel?360:486);
             if(!travel)Text(c,o.Bonus,595,16,13,Mint,SKTextAlign.Right,limit:117);
+            int warn=d.WarningAct();
+            if(warn>0){
+                Text(c,"ACT "+warn,15,40,11,Gold);
+                Text(c,$"Before leaving    ·    {d.Missing(warn)} unconfirmed    ·    F5  Review bonuses",103,40,13,Gold,limit:486);
+            }else{
             Text(c,d.Hint!=""?"CHECK":travel?"THEN":"NEXT",15,40,11,d.Hint!=""?Gold:Muted);
             Text(c,d.Hint!=""?d.Hint:travel?o.Action:d.Next(),103,40,13,d.Hint!=""?Gold:Muted,strong:false,limit:486);
+            }
         }
         c.Flush();return image;
     }
@@ -117,29 +136,62 @@ public sealed partial class Renderer
         }
         if(v.Tab==4){
             Box(c,new(6,6,478,51),0,Dark);
-            Text(c,"Campaign",22,30,21,White);
-            Text(c,d.Profile+(d.P.Level>0?"   Lv "+d.P.Level:"")+"   /   "+Coach.Modes[d.Mode],465,31,13,Mint,SKTextAlign.Right,limit:291);
+            Text(c,v.Bonuses?"Permanent Bonuses":"Campaign",22,30,v.Bonuses?18:21,White);
+            Text(c,d.Profile+(d.P.Level>0?"   Lv "+d.P.Level:"")+"   /   "+Coach.Modes[d.Mode],465,31,13,Mint,SKTextAlign.Right,limit:v.Bonuses?215:291);
             Box(c,new(8,55,524,397),0,Dark);
-            for(int i=1;i<=6;i++)Button(22+62*(i-1),61,57,"Act "+i,i==v.Act,49+i);
-            Button(404,61,114,v.Bonuses?"Bonuses only":"All steps",v.Bonuses,56);
+            if(v.Bonuses && v.Detail>=0){
+                var reward=Coach.All[v.Detail];bool claimed=d.P.Done.Contains(v.Detail);
+                Text(c,$"ACT {reward.Act}    /    {reward.Zone}",24,96,14,Gold,limit:490);
+                Text(c,reward.Bonus,24,140,21,Mint,limit:490);
+                Text(c,reward.Action,24,182,14,White,limit:492);
+                int lineY=226;
+                foreach(var line in reward.Details.Split('~')){
+                    Text(c,line,24,lineY,13,Muted,strong:false,limit:490);lineY+=26;
+                }
+                Button(22,373,211,"Back to bonuses",false,86);
+                Button(245,373,273,claimed?"Undo confirmation":"Mark as claimed",true,87);
+                Text(c,"Confirm after claiming the reward in game.",270,431,12,Muted,SKTextAlign.Center,false);
+                c.Flush();return im;
+            }
+            for(int i=1;i<=6;i++){
+                int left=22+56*(i-1);
+                var total=Coach.Rewards(i).Length;int missing=d.Missing(i);
+                Box(c,new(left,58,52,43),5,i==v.Act?"#263C36":hover==49+i?"#26343B":"#1B2329",i==v.Act?Mint:"#35434B");
+                Text(c,"Act "+i,left+26,70,12,White,SKTextAlign.Center);
+                Text(c,$"{total-missing}/{total}",left+26,89,11,missing==0?Mint:Muted,SKTextAlign.Center);
+            }
+            Button(362,64,156,v.Bonuses?"Campaign steps":"Permanent Bonuses",true,56);
             var list=v.List();int pages=Math.Max(1,(list.Length+5)/6);v.Page=Math.Clamp(v.Page,0,pages-1);
-            Text(c,$"{list.Count(a=>d.P.Done.Contains(a.Id))}/{list.Length} confirmed    ·    {v.Page+1}/{pages} pages",22,112,12,Muted);
-            Text(c,d.SaveError?"Save failed":d.Zone==""?d.Log:d.Zone,518,112,12,Gold,SKTextAlign.Right,limit:220);
+            if(v.Bonuses){
+                int missing=d.Missing(v.Act),total=Coach.Rewards(v.Act).Length;
+                Text(c,$"{total-missing} confirmed   ·   {missing} unconfirmed    /    Page {v.Page+1} of {pages}",22,115,11,d.SaveError?Gold:Muted,limit:340);
+                Text(c,v.MissingOnly?"Show all":"Unconfirmed only",516,115,12,hover==85?White:Mint,SKTextAlign.Right);
+            }else{
+                Text(c,$"{list.Count(a=>d.P.Done.Contains(a.Id))}/{list.Length} steps   ·   {v.Page+1}/{pages} pages",22,115,11,Muted);
+                Text(c,d.SaveError?"Save failed":d.Zone==""?d.Log:d.Zone,518,115,11,Gold,SKTextAlign.Right,limit:220);
+            }
             int j=0;
             foreach(var o in list.Skip(v.Page*6).Take(6)){
-                int y=128+j*40;bool now=d.Current==o,done=d.P.Done.Contains(o.Id);
+                int y=128+j*40;bool now=!v.Bonuses&&d.Current==o,done=d.P.Done.Contains(o.Id);
                 Box(c,new(22,y,496,39),3,now?"#26372F":hover==70+j?"#202B32":"#171D21");
                 Box(c,new(35,y+10,19,19),4,done?Mint:Dark,hover==60+j?Gold:Muted);
                 if(done){Box(c,new(40,y+15,9,9),2,Dark);}
-                Text(c,(now?"NOW    ":"")+o.Zone,70,y+10,11,now?Mint:Gold,limit:279);
-                Text(c,o.Bonus,507,y+10,11,Mint,SKTextAlign.Right,limit:143);
+                Text(c,(now?"NOW    ":"")+o.Zone,70,y+10,11,now?Mint:Gold,limit:240);
+                Text(c,o.Bonus,507,y+10,11,Mint,SKTextAlign.Right,limit:189);
                 Text(c,o.Action,70,y+27,13,done?Muted:White,strong:now,limit:436);j++;
             }
-            if(list.Length==0)Text(c,"No bonuses in this mode",270,213,14,Muted,SKTextAlign.Center);
+            if(list.Length==0)Text(c,"All bonuses confirmed for this act",270,213,14,Muted,SKTextAlign.Center);
+            if(v.Bonuses){
+                Button(22,373,105,"< Page",false,80);
+                Button(136,373,268,"Current campaign step",false,82);
+                Button(413,373,105,"Page >",false,84);
+                Text(c,d.SaveError?"Save failed. Changes are in memory only.":"Square   Confirm / undo       Row   Reward details       F5   Close",270,431,12,d.SaveError?Gold:Muted,SKTextAlign.Center,false);
+            }else{
             int idx=0;foreach(string title in new[]{"< Page","Back","Current","Skip","Page >"}){
                 Button(22+idx*100,373,96,title,idx==2,80+idx);idx++;
             }
             Text(c,"Square   Confirm / undo      Row   Set current step      F5   Close",270,431,12,Muted,SKTextAlign.Center,false);
+            }
         }else{
             Box(c,new(12,53,516,48),0,Dark);
             Box(c,new(22,58,496,38),9,"#080C10");
@@ -184,7 +236,7 @@ public sealed partial class Renderer
                         Dot(c,enabled?504:484,y,7,Dark);
                     }
                 }
-                string note=d.SaveError?"Could not save campaign progress":!guide?"F10 pins a map location. Press it again on a pin to make it #1.":v.Path==""?d.Log=="Connected"?"Area tracking is active. Open F5 to review your progress.":"Choose Client.txt from your game’s logs folder to track areas.":v.Path.Length>70?"…"+v.Path[^69..]:v.Path;
+                string note=d.SaveError?"Could not save campaign progress":!guide?"F10 on a pin cycles Exalted (blue), Chaos (gold) and Divine (orange).":v.Path==""?d.Log=="Connected"?"Area tracking is active. Open F5 to review your progress.":"Choose Client.txt from your game’s logs folder to track areas.":v.Path.Length>70?"…"+v.Path[^69..]:v.Path;
                 Text(c,note,22,335,10.5f,Muted,strong:false,limit:495);
             }
         }

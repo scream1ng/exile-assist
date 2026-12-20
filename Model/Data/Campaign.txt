@@ -1,6 +1,6 @@
 1|The Riverbank|Equip your first skill and follow the shore;Defeat the Bloated Miller
 1|Clearfell Encampment|Talk to Renly and take your reward;Visit Una before leaving town
-1|Clearfell|+Go north and defeat Beira;+Use the Head of the Winter Wolf#10% cold res
+1|Clearfell|+Go north and defeat Beira;+Use the Head of the Winter Wolf#+10% cold res
 1|Mud Burrow|*Defeat the Devourer;*Return to Renly for your reward
 1|The Grelwood|Find the Tree of Souls and summon Una;*Defeat the Brambleghast
 1|The Red Vale|Search all three obelisks for runes;Defeat the Rust King and take the last rune
@@ -12,12 +12,12 @@
 1|Tomb of the Consort|Defeat Asinia and collect her key piece
 1|Cemetery of the Eternals|Open the memorial gate and defeat Lachlann;Collect the Count's ring
 1|Clearfell Encampment|Bring the ring to Una and speak to the Hooded One;Take the cemetery waypoint and go beyond the gate
-1|Hunting Grounds|+Follow the bells and defeat the Crowbell;+Use the Book of Specialisation#2 passive pts
-1|Freythorn|+Complete each ritual on the way up;+Defeat the King in the Mists;+Use the Gembloom Skull#30 Spirit
-1|Ogham Farmlands|+Search the huts for Una's lute;+Return the lute to Una and use the book#2 passive pts
-1|Ogham Village|*Return Renly's tools from the smithy;Defeat the Executioner and free Leitis
+1|Hunting Grounds|+Follow the bells and defeat the Crowbell;+Use the Book of Specialisation#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.
+1|Freythorn|+Complete each ritual on the way up;+Defeat the King in the Mists;+Use the Gembloom Skull#+30 Spirit
+1|Ogham Farmlands|+Search the huts for Una's lute;+Return the lute to Una and use the book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.
+1|Ogham Village|+Return Renly's smithing tools#Salvage bench;Defeat the Executioner and free Leitis
 1|The Manor Ramparts|Follow the walls to the manor entrance
-1|Ogham Manor|+Find Candlemass on the first floor;+Use Candlemass' Essence#Maximum life;Descend to the arena and defeat Count Geonor
+1|Ogham Manor|+Find Candlemass on the first floor;+Use Candlemass' Essence#+20 maximum Life;Descend to the arena and defeat Count Geonor
 1|Clearfell Encampment|Speak to the Hooded One and travel east
 2|Vastiri Outskirts|Defeat Rathbreaker and speak to Asala
 2|The Ardura Caravan|Use the desert map to travel to Mawdun
@@ -27,56 +27,56 @@
 2|Traitor's Passage|+Defeat Balbala and take her Barya;Find the path to the gates
 2|The Halani Gates|Open the gates with Asala and confront Jamanra
 2|The Ardura Caravan|Speak to the caravan leaders about the storm
-2|Trial of the Sekhemas|+Use Balbala's Barya at the altar;+Complete the trial and choose an Ascendancy#Ascendancy
-2|Keth|+Defeat Kabala and use her book#2 passive pts;+Collect the Kabala Clan Relic from enemies
+2|Trial of the Sekhemas|+Use Balbala's Barya at the altar;+Complete the trial and choose an Ascendancy#+2 Ascendancy pts
+2|Keth|+Defeat Kabala and use her book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.;+Collect the Kabala Clan Relic from enemies
 2|The Lost City|Look for the stairs into the shrines
 2|Buried Shrines|Defeat Azarian and retrieve the Water Goddess's Essence
 2|Mastodon Badlands|Follow the bones to the pits
 2|The Bone Pits|+Find the Sun Clan Relic from enemies;Defeat Ekbab and Iktab and collect the tusk
-2|Valley of the Titans|+Set both clan relics at the altar near the waypoint#Charm bonus;Activate the ancient seals to open the grotto
+2|Valley of the Titans|+Set both clan relics at the altar near the waypoint#+1 Charm slot#Kabala adds 30% increased Charm charges gained.~Sun adds 30% increased Charm effect duration.~Choose one at the altar. Both grant the extra slot.;Activate the ancient seals to open the grotto
 2|The Titan Grotto|Defeat Zalmarath and take the Flame Ruby
 2|The Ardura Caravan|Bring all three parts to Zarka;Use the horn at the front of the caravan
-2|Deshar|+Find the Final Letter on the fallen soldier;+Take it to Shambrin and use the book#2 passive pts
+2|Deshar|+Find the Final Letter on the fallen soldier;+Take it to Shambrin and use the book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.
 2|Path of Mourning|Follow the elevated walkways to the spires
-2|The Spires of Deshar|+Interact with the Sisters of Garukhan#10% lightning res;Defeat Tor Gul and return to Asala
+2|The Spires of Deshar|+Interact with the Sisters of Garukhan#+10% lightning res;Defeat Tor Gul and return to Asala
 2|The Dreadnought|Cross the carts and activate the checkpoint
 2|Dreadnought Vanguard|Defeat Jamanra and speak to Asala
 2|The Ardura Caravan|Speak to the Hooded One to travel south
 3|Sandswept Marsh|*Defeat Rootdredge;Find the path to the Ziggurat
 3|Ziggurat Encampment|Talk to Alva and head into the jungle
-3|Jungle Ruins|+Defeat Mighty Silverfist and use his book#2 passive pts;Activate the waypoint near the ruins
-3|Venom Crypts|+Collect Corpse-Snake Venom;+Give it to Servi and choose a draught#Venom bonus
+3|Jungle Ruins|+Defeat Mighty Silverfist and use his book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.;Activate the waypoint near the ruins
+3|Venom Crypts|+Collect Corpse-Snake Venom;+Give it to Servi and choose a draught#Choose 1 draught#Stone gives 25% increased stun threshold.~Veil gives 30% increased elemental ailment threshold.~Clarity gives 25% increased mana regeneration rate.
 3|Infested Barrens|Find the waypoint near the sealed canal
 3|Chimeral Wetlands|Defeat Xyclucian and collect the trial token
-3|Trial of Chaos|+Offer the Chimeral Inscribed Ultimatum;+Finish the trial and claim your points#Ascendancy
-3|Jiquani's Machinarium|Power the doors using Soul Cores;+Defeat Blackjaw and use the Flame Core#10% fire res
+3|Trial of Chaos|+Offer the Chimeral Inscribed Ultimatum;+Finish the trial and claim your points#+2 Ascendancy pts
+3|Jiquani's Machinarium|Power the doors using Soul Cores;+Defeat Blackjaw and use the Flame Core#+10% fire res
 3|Jiquani's Sanctum|Power both generators and defeat Zicoatl;Take the Large Soul Core to the canal
 3|Infested Barrens|Insert the core at the canal entrance
 3|The Matlan Waterways|Operate the levers and drain the water
-3|The Azak Bog|+Defeat Ignagduk and use the Gemrot Skull#30 Spirit
+3|The Azak Bog|+Defeat Ignagduk and use the Gemrot Skull#+30 Spirit
 3|Ziggurat Encampment|Take the stairs down to the drained city
 3|The Drowned City|Find the entrance to the Apex of Filth
-3|The Molten Vault|*Defeat Mektul and return the hammer to Oswald
+3|The Molten Vault|+Defeat Mektul and return the hammer to Oswald#Reforging bench
 3|Apex of Filth|Defeat the Queen of Filth and take the temple key
 3|Temple of Kopec|Climb the temple and defeat Ketzuli;Speak to Alva about the gateway
 3|Ziggurat Encampment|Enter the gateway to the past
 3|Utzaal|+Look for a Sacrificial Heart in Utzaal or Aggorat;Defeat Viper Napuatzi
-3|Aggorat|+Offer the heart using the dagger at the altar#2 passive pts
+3|Aggorat|+Offer the heart using the dagger at the altar#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.
 3|The Black Chambers|Defeat Doryani and speak with him
 4|Kingsmarch|Speak to Doryani and get a boat charter;Use the sea map to choose an island
-4|Kedge Bay|+Follow the coast to the settlement;*Search for a Torn Map Piece
-4|Journey's End|+Defeat Captain Hartlin and pursue Omniphobia;+Finish Dark Mists and use the book#2 passive pts
-4|Isle of Kin|+Find the entrance to the warrens;*Hunt the Blind Beast
+4|Kedge Bay|+Follow the coast to the settlement;+Search for a Torn Map Piece
+4|Journey's End|+Free Freya Hartlin and defeat Omniphobia;+Return to Tujen and use the Mist-shrouded Tome#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.
+4|Isle of Kin|+Find the entrance to the warrens;+Hunt the Blind Beast;+Claim and drink the Sulphite Potion#+10% lightning res;+Search the Flayed Sailor by the wreck for a map piece
 4|Volcanic Warrens|+Defeat Krutog and free Matiki
-4|Eye of Hinekora|+Search for Navali's Rest#Mana bonus;+Find the entrance to the halls
-4|Halls of the Dead|+Complete Tawhoa's test and select a tattoo#Tattoo 1;+Complete Tasalio's test and select a tattoo#Tattoo 2;+Complete Ngamahu's test and select a tattoo#Tattoo 3;+Defeat Yama the White
-4|Trial of the Ancestors|+Complete the trial and use Hinekora's tattoo#2 passive pts
-4|Whakapanu Island|+Take the Great White One's fin to Kaimana#Defence choice;*Check the petrified pirate for a map piece;Find the cave entrance
+4|Eye of Hinekora|+Pay respects at Navali's Rest#+5% max Mana;+Find the entrance to the halls
+4|Halls of the Dead|+Complete Tawhoa's test and select a tattoo#+5 Dex or +5% lightning res;+Complete Tasalio's test and select a tattoo#+5 Int or +5% cold res;+Complete Ngamahu's test and select a tattoo#+5 Str or +5% fire res;+Defeat Yama the White
+4|Trial of the Ancestors|+Take Yama's Silver Coin to Navali and use Hinekora's tattoo#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.
+4|Whakapanu Island|+Take the Great White One's fin to Kaimana#Choose 1 lesson#Kaom gives 30% increased Armour, Evasion and Energy Shield.~Rakiata applies 15% of Armour to elemental damage, grants~Deflection equal to 12% of Evasion and makes Energy Shield~recharge start 12% faster.;+Check the petrified pirate for a map piece;Find the cave entrance
 4|Singing Caverns|*Retrieve the Humming Pearl for Rog;Defeat Diamora and return to the boat
-4|Shrike Island|*Search the corpse nest for a map piece;Follow the ridge and defeat the Scourge of the Skies
-4|Abandoned Prison|+Use the Chapel Key at the Goddess of Justice#Flask recovery;Find the entrance to solitary confinement
+4|Shrike Island|+Search the corpse nest for a map piece;Follow the ridge and defeat the Scourge of the Skies
+4|Abandoned Prison|+Use the Chapel Key at the Goddess of Justice#Choose 1 flask bonus#30% increased Life recovery from flasks~or 30% increased Mana recovery from flasks.;Find the entrance to solitary confinement
 4|Solitary Confinement|Follow the sea wall and defeat the Prisoner
-4|Plunder's Point|*Bring the four map pieces to unlock Runeforging
+4|Plunder's Point|+Give Makoru all four map pieces and finish The Runeseeker#Runeforging
 4|Kingsmarch|Check the sea map and sail to Arastas
 4|Arastas|Defeat Torvian and leave through the far side
 4|The Excavation|Cross both courtyards and defeat Benedictus
@@ -85,15 +85,15 @@
 5|Oriath Harbour|Talk to the Hooded One and free Cedrus;Defeat Odyg at the city walls
 5|The Hideaway|Speak to Cedrus and the Hooded One
 5|Slums of Theopolis|Defeat Ursea and locate the cistern entrance
-5|The Cisterns|Defeat the Vermin Lord;+Restart the waterwheel and return to Elwynian;+Use the Mysterious Vial#5% max life
+5|The Cisterns|Defeat the Vermin Lord;+Restart the waterwheel and return to Elwynian;+Use the Mysterious Vial#+5% max Life
 5|Plaza of Patrons|Defeat the Profane Colossus;+Summon Cedrus for Dear Veronica
-5|The Grand Arena|+Kill Thrax and retrieve Veronica;+Finish Dear Veronica and use the book#2 passive pts
+5|The Grand Arena|+Kill Thrax and retrieve Veronica;+Finish Dear Veronica and use the book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.
 5|Eternal Pantheon|Defeat Phanos and search for the Temple of Innocence
 5|The Hallowed Tombs|Defeat Caelus and find the exit to the gardens
-5|Blighted Crypt|+Destroy the Heart of the Blight and defeat the Revulsion;+Use the Gemcrust Skull#40 Spirit
+5|Blighted Crypt|+Destroy the Heart of the Blight and defeat the Revulsion;+Use the Gemcrust Skull#+40 Spirit
 5|Gardens of Cecilia|Cross the gardens to the estates
 5|Fallen Estates|Call Cedrus and Elwynian at the gate
-5|Den of Pleasure|+Defeat Armando and use the book#2 passive pts
+5|Den of Pleasure|+Defeat Armando and use the book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.
 5|Estate of the High Templar|Solve the four busts and defeat Siro
 5|The Undercroft|*Talk to the Deranged Man about the Rat Eater;Follow the passages to the Cradle
 5|Cradle of the Nine|Approach the sarcophagus and talk to Essie;Defeat Paulius
@@ -106,6 +106,6 @@
 6|Doryani's Dream|*Find the Discarded Prototype;Defeat Doryani and return to the Expanse
 6|Tavakai's Dream|Defeat Tavakai and return to the Expanse
 6|Corrupted Expanse|Talk to the Hooded One after freeing all three
-6|Oriana's Dream|Defeat Oriana the Fractured;+Use the Book of Specialisation#2 passive pts
+6|Oriana's Dream|Defeat Oriana the Fractured;+Use the Book of Specialisation#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.
 6|Domain of the Beast|Follow the path to the Nexus
-6|Nexus of Nightmare|Defeat the Beast;+Check your inventory and use the book#2 passive pts;Speak to the Hooded One about the endgame
+6|Nexus of Nightmare|Defeat the Beast;+Use the book after the Beast. Check with Doryani if missing#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.;Speak to the Hooded One about the endgame

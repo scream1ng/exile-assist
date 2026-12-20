@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
@@ -13,7 +14,7 @@ internal sealed partial class Controller
 {
     const int PinId=216,ClearId=217;
     readonly Binding pinKey,clearKey;
-    readonly LayerWindow[] rings=new LayerWindow[Towers.Limit];
+    readonly List<LayerWindow> rings=[];
     CancellationTokenSource? pinTask;
     ConcurrentQueue<Point> requests=new();
     Target? pinArea;
@@ -30,7 +31,8 @@ internal sealed partial class Controller
     void ClearPin(string status="")
     {
         pinTask?.Cancel();pinTask=null;pinArea=null;pinHidden=false;
-        foreach(var w in rings)w.ClearFrame();
+        foreach(var w in rings)w.Close();
+        rings.Clear();
         pinCount="";pinState=status;pinUntil=Environment.TickCount64+1900;
     }
     void PinFocus(Target? active,long now)
@@ -54,17 +56,12 @@ internal sealed partial class Controller
         if(x<r||y<r||x>=t.Width-r||y>=t.Height-r){pinState="Aim at icon";pinUntil=Environment.TickCount64+1600;return;}
         if(pinTask!=null){requests.Enqueue(new(x,y));return;}
         pinArea=t;
-        var pictures=new BitmapSource[Towers.Limit];
-        for(int i=0;i<pictures.Length;i++){
-            using var ring=renderer.TowerBadge(t.Height,i+1);
-            pictures[i]=Frames.Copy(ring);
-        }
         var source=pinTask=new CancellationTokenSource();
         var queue=requests=new();
         queue.Enqueue(new(x,y));
-        _=Task.Run(()=>FollowMap(t,pictures,source,queue));
+        _=Task.Run(()=>FollowMap(t,source,queue));
     }
-    async Task FollowMap(Target t,BitmapSource[] pictures,CancellationTokenSource source,ConcurrentQueue<Point> queue)
+    async Task FollowMap(Target t,CancellationTokenSource source,ConcurrentQueue<Point> queue)
     {
         var cancel=source.Token;
         string end="Pin lost";
@@ -76,7 +73,7 @@ internal sealed partial class Controller
                 using var bitmap=new Bitmap(width,height,width*4,PixelFormat.Format32bppRgb,memory.AddrOfPinnedObject());
                 using var g=Graphics.FromImage(bitmap);
                 var group=new MapMemory(width,height);
-                var last=new (int X,int Y,bool Visible)[Towers.Limit];
+                var last=new List<((int X,int Y,bool Visible) Location,CurrencyMode Tier,BitmapSource Picture)>();
                 int epoch=Volatile.Read(ref focusEpoch);
                 async Task Pause(){
                     await app.Dispatcher.InvokeAsync(()=>{if(source==pinTask)HidePins();},DispatcherPriority.Input,cancel);
@@ -88,7 +85,7 @@ internal sealed partial class Controller
                     if(!Capture.Current(t)){await Pause();continue;}
                     int now=Volatile.Read(ref focusEpoch);
                     if(now!=epoch){
-                        group.Suspend();Array.Clear(last);epoch=now;
+                        group.Suspend();last.Clear();epoch=now;
                     }
                     try{
                         g.CopyFromScreen(t.Left,t.Top,0,0,bitmap.Size,CopyPixelOperation.SourceCopy);
@@ -106,13 +103,21 @@ internal sealed partial class Controller
                         if(!Capture.Current(t)){HidePins();return;}
                         pinHidden=false;
                         if(note!=null){pinState=note;pinUntil=Environment.TickCount64+1600;}
-                        pinCount=!group.Located?"Searching":group.Visible==group.Count?$"{group.Count}/6 pins":$"{group.Visible}/{group.Count} in view";
+                        pinCount=!group.Located?"Searching":group.Visible==group.Count?group.Count==1?"1 pin":$"{group.Count} pins":$"{group.Visible}/{group.Count} in view";
                         for(int i=0;i<group.Count;i++){
                             var cur=group.At(i);
-                            if(cur==last[i])continue;
-                            last[i]=cur;
+                            var tier=group.Tier(i);
+                            if(i<last.Count && last[i].Location==cur && last[i].Tier==tier)continue;
+                            if(i==rings.Count)rings.Add(new LayerWindow(WindowMessage));
+                            BitmapSource pic;
+                            if(i<last.Count && last[i].Tier==tier)pic=last[i].Picture;
+                            else{
+                                using var badge=renderer.TowerBadge(height,i+1,tier);
+                                pic=Frames.Copy(badge);
+                            }
+                            if(i==last.Count)last.Add((cur,tier,pic));
+                            else last[i]=(cur,tier,pic);
                             if(!cur.Visible){rings[i].ClearFrame();continue;}
-                            var pic=pictures[i];
                             rings[i].Paint(new(t.Window,t.Left+cur.X-pic.PixelWidth/2,t.Top+cur.Y-pic.PixelHeight/2,pic.PixelWidth,pic.PixelHeight),pic);
                         }
                     },DispatcherPriority.Input,cancel);

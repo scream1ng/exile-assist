@@ -4,12 +4,16 @@
 
 A Windows x64 overlay for Path of Exile 2 with price checks, a campaign guide and map pins.
 
-## Exile Assist v0.8.3 for Windows x64
+## Exile Assist v0.8.4 for Windows x64
 
-- **F5 · Campaign** follows area changes from the game log. Review steps and permanent rewards, choose a route and save progress by character. Confirm boss kills and rewards manually.
-- **F10 · Map pins** marks up to six locations on the expanded map. Press F10 on a pin to make it the gold #1. **F11** clears all pins. Tracking pauses during Alt+Tab and tries to restore the pins on your return.
-- **F8 → App** brings league selection, scan keys, price refresh, updates and exit into the overlay. Appearance controls adjust the compact top bar and campaign guide.
-- **F9** scans prices and **F6** changes currency. Choose F7 in App if another tool uses F9.
+- **F5 → Permanent Bonuses** shows 34 campaign rewards and unlocks across Acts 1–6. Choose an act, filter to unconfirmed entries and click a row for reward values and options. Use the square to confirm or undo.
+- **Recommended** includes every checklist entry. The coach warns near each act exit if rewards are still unconfirmed. F5 opens that act’s bonuses during the warning.
+- Existing character progress carries over. The Blind Beast kill and the Sulphite Potion have separate steps. Check the potion if you already used it.
+- **F10** adds a blue Exalted pin. Press F10 on the same pin to cycle through gold Chaos, orange Divine and back to blue. Numbers stay in placement order. The six-pin cap is gone. **F11** clears all pins.
+
+The game log identifies areas. You confirm rewards manually. Map tracking is experimental and depends on visible outlines. Keep the same zoom. Many visible markers can affect performance.
+
+Use **F8 → Check for updates**, or extract the full ZIP and run **ExileAssist-F9.exe**. This portable build is unsigned.
 
 [Download the latest Windows release](https://github.com/scream1ng/exile-assist/releases/latest) · [Report an issue](https://github.com/scream1ng/exile-assist/issues)
 
@@ -22,7 +26,7 @@ A Windows x64 overlay for Path of Exile 2 with price checks, a campaign guide an
 | Shortcut | In game |
 | --- | --- |
 | F5 | Open the campaign checklist |
-| F10 / F11 | Pin or promote a location / clear all pins |
+| F10 / F11 | Pin or change a marker colour / clear all pins |
 | F9 | Scan the current view |
 | F6 | Cycle Auto → Exalted → Chaos → Divine |
 | F8 | Open or close overlay settings |

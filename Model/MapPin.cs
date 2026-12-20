@@ -104,7 +104,6 @@ public sealed class MapPin
 
 public sealed class Towers
 {
-    public const int Limit=6;
     readonly List<MapPin> pins=[];
     public int Count=>pins.Count;
     public int Visible=>pins.Count(p=>p.Misses==0);
@@ -115,7 +114,6 @@ public sealed class Towers
         if(i>=0){
             var p=pins[i];pins.RemoveAt(i);pins.Insert(0,p);return "Top tower";
         }
-        if(Count>=Limit)return "Full · F11 clear";
         var fresh=capture();
         if(!fresh.Valid)return "Aim at icon";
         pins.Add(fresh);return "";
@@ -147,20 +145,21 @@ public sealed class Towers
 }
 public sealed partial class Renderer
 {
-    public SKBitmap TowerBadge(int h,int rank)
+    public SKBitmap TowerBadge(int h,int rank,CurrencyMode tier=CurrencyMode.Exalted)
     {
         float k=Math.Clamp(h/1080f,.90f,2f);int a=(int)Math.Ceiling(17*k);
         var img=new SKBitmap(2*a,2*a,SKColorType.Bgra8888,SKAlphaType.Premul);
         using var c=new SKCanvas(img);c.Clear(SKColors.Transparent);c.Translate(a,a);c.Scale(k);
-        string ink=rank==1?"#FFCE54":"#65FFD3";
+        string ink=Ink(tier.ToString().ToLowerInvariant());
         using var paint=new SKPaint{IsAntialias=true,Style=SKPaintStyle.Stroke};
         foreach(var style in new[]{(3.1f,"#F008161A"),(1.35f,ink)}){
             paint.Color=SKColor.Parse(style.Item2);paint.StrokeWidth=style.Item1;
             c.DrawCircle(0,0,8.1f,paint);
-            if(rank==1)c.DrawCircle(0,0,10.4f,paint);
+            if(tier==CurrencyMode.Divine)c.DrawCircle(0,0,10.4f,paint);
         }
-        Dot(c,7,-8,7.4f,"#09141D");Dot(c,7,-8,6.25f,ink);
-        Text(c,rank.ToString(),7,-8,9.8f,"#09141D",SKTextAlign.Center);
+        float r=rank<10?6.25f:8;
+        Dot(c,7,-8,r+1.1f,"#09141D");Dot(c,7,-8,r,ink);
+        Text(c,rank.ToString(),7,-8,9.8f,"#09141D",SKTextAlign.Center,limit:r*1.8f);
         return img;
     }
 }

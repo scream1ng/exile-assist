@@ -1,4 +1,4 @@
-EXILE ASSIST    0.8.3    Windows x64
+EXILE ASSIST    0.8.4    Windows x64
 20 December 2026
 
 F8 > APP
@@ -12,20 +12,21 @@ The tray uses the same controls. League and scan key are session settings.
 GRAND EXPEDITION
 
 Exit any previous copy from the tray. Extract the whole ZIP to a new folder.
-Start ExileAssist-F9.exe and check F8 for 0.8.3.
+Start ExileAssist-F9.exe and check F8 for 0.8.4.
 
 1. Open the large map. Hover over any map location and press F10 to mark it.
-2. Repeat for up to six distinct locations. Gold #1 is your priority.
-3. Found a better one? Hover any marked location and press F10 to move it to
-   first place. Other markers shift down in order. Ranking is manual.
-4. F11 clears all six. Do this before closing the map or starting a new set.
+2. New pins are blue (Exalted). Press F10 on an existing pin to change
+   it to gold (Chaos), then orange (Divine), then blue again.
+3. Place more than six pins as needed. Numbers stay in placement order.
+   Many visible pins can affect performance. F6 only changes price units.
+4. F11 clears all pins. Do this before closing the map or starting a new set.
    Alt+Tab pauses pins. Return to the same game window to resume.
    Resizing or moving the game window clears marks.
    A detected zone change can also clear them.
 5. F9 scans prices without resetting the group. The top strip shows scan
    feedback and pin count. F7 is the alternative price key.
 
-Leave the expanded map open at the same zoom. Walk until all six markers
+Leave the expanded map open at the same zoom. Walk until all markers
 are outside the view. Walk back. The original numbers should reappear when
 the map outlines match. Searching means recognition is uncertain.
 If recognition fails, return to a known part of the map. Use F11 to reset.
@@ -58,7 +59,11 @@ Keep the previous folder to switch back. This ZIP is unsigned.
    behaviour in F8 > Appearance. Non-campaign areas pause the coach.
 4. Use F5 to open the route. Click a row to set your current objective.
    Click its square to confirm or undo. Skip advances without confirming.
-   Current returns to the selected step. All steps toggles a bonus filter.
+   Current returns to the selected step. Choose Permanent Bonuses to see
+   all six act totals, regardless of route. Click Unconfirmed only to
+   check outstanding rewards. Click a reward row for exact choices.
+   Confirm only after claiming it. Near the act exit the bottom strip
+   warns about unconfirmed rewards. F5 opens the list for that act.
    Entering another zone does not confirm earlier rewards. Confirm boss
    kills and rewards yourself. A return to town may need a manual correction.
 5. In F8 > Campaign select a route from Recommended, Completionist

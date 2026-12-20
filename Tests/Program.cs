@@ -480,7 +480,7 @@ Group("Campaign, profiles, log changes and HUD",()=>{
     d.Enter("Clearfell");d.Hints=true;
     d.Observe(["Beira of the Rotten Pack"]);Check(d.Hint=="","name alone ignored");
     d.Observe(["Beira defeated"]);Check(d.Hint!=""&&d.P.Done.Count==0,"only suggest");
-    d.Toggle(beira);Check(d.Current.Bonus=="10% cold res","reward separate");
+    d.Toggle(beira);Check(d.Current.Bonus=="+10% cold res","reward separate");
     d.Enter("The Grelwood");Check(!d.P.Done.Contains(beira+1),"bonus not inferred");
     d.Enter("Shoreline Hideout");Check(d.Paused,"hide out of campaign");
     d.Select("Guest");Check(d.P.Done.Count==0 && d.P.Level==0,"guest isolated");
@@ -493,7 +493,7 @@ Group("Campaign, profiles, log changes and HUD",()=>{
     Write("bottom",render.Strip(1.5f,d,false,"Running","F9"));
     for(int i=0;i<=4;i++){
         v.Tab=i;
-        Write("page"+i,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.3 beta",UpdatePhase.Idle),-1));
+        Write("page"+i,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.4 beta",UpdatePhase.Idle),-1));
     }
     Check(v.Hit(40,141)==60&&v.Hit(72,141)==70,"checklist controls");
     v.Click(55);Check(v.Act==6,"act six");v.Click(56);Check(v.List().All(x=>x.Bonus!=""),"bonus filter");
@@ -506,7 +506,7 @@ Group("Campaign, profiles, log changes and HUD",()=>{
     var settings=v.App;
     settings.State="24/24 categories · 1470 entries";settings.Auto=true;
     settings.Choices=[Feeds.DefaultLeague,"Standard","Hardcore","four","five","six"];
-    void AppPreview(string name)=>Write(name,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.3 beta",UpdatePhase.Current,"10:12"),-1));
+    void AppPreview(string name)=>Write(name,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.4 beta",UpdatePhase.Current,"10:12"),-1));
     AppPreview("app");
     Check(v.Hit(260,176)==111 && v.Hit(350,176)==112 && v.Hit(440,176)==113,"scan keys and help");
     Check(v.Hit(400,222)==114 && v.Hit(495,268)==125 && v.Hit(415,373)==7,"refresh and updates");
@@ -518,6 +518,42 @@ Group("Campaign, profiles, log changes and HUD",()=>{
     settings.Navigate(v.Hit(410,314));Check(v.Hit(410,314)==-1 && v.Hit(400,271)==118,"exit needs second click");
     v.Click(v.Hit(100,77));Check(v.Tab==0&&settings.Page==AppPage.Main,"cancel exit on navigation");
     Console.WriteLine($"{Coach.All.Length} objectives, {Coach.All.Select(x=>x.Zone).Distinct().Count()} zones");
+});
+Group("Permanent bonuses, migration and act exits",()=>{
+    int[] totals=[6,5,7,10,4,2];
+    var d=new Coach();
+    Check(Coach.All.Length==171&&Coach.All[105].Action.Contains("Blind Beast")&&Coach.All[106].Action.Contains("Sulphite"),"legacy boundary");
+    var old=Path.Combine(output,"legacy.json");
+    File.WriteAllText(old,"""{"Profile":"Guest","Saves":{"Guest":{"Cursor":106,"Done":[5,105,106,168],"Visited":[12,23]},"Second":{"Cursor":167,"Done":[0,167]}}}""");
+    var migrated=Coach.Load(old);
+    Check(migrated.P.Cursor==108&&migrated.P.Done.SetEquals([5,105,108,170])&&migrated.P.Visited.SetEquals([12,23]),"old save retained");
+    migrated.Save(old);migrated=Coach.Load(old);migrated.Select("Second");
+    Check(migrated.P.Cursor==169&&migrated.P.Done.SetEquals([0,169]),"second save migrates once");
+    var rewards=Coach.All.Where(o=>o.Bonus!="").ToArray();
+    Check(rewards.Count(o=>o.Bonus=="+2 passive pts")==12,"24 points");
+    Check(rewards.Count(o=>o.Bonus=="+30 Spirit")==2&&rewards.Count(o=>o.Bonus=="+40 Spirit")==1,"100 spirit");
+    Check(rewards.All(o=>d.Route().Contains(o)),"recommended includes every reward");
+    foreach(int act in Enumerable.Range(1,6)){
+        var acts=Coach.Rewards(act);
+        Check(acts.Length==totals[act-1],"act "+act+" total "+acts.Length);
+        var walk=new Coach();
+        var final=Coach.All.Last(o=>o.Act==act);
+        walk.Jump(final.Id);Check(walk.WarningAct()==act,"warn before exit");
+        walk.Enter(final.Zone);Check(walk.WarningAct()==act,"log warning "+act);
+        foreach(var r in acts)walk.Toggle(r.Id);
+        Check(walk.WarningAct()==0&&walk.Missing(act)==0,"clear after claiming");
+        var view=new GuideView(walk){Tab=4};view.Review(act);
+        walk.Mode=0;Check(view.List().Length==acts.Length,"all modes");
+        view.Click(85);Check(view.List().Length==0,"filter");
+        walk.Toggle(acts[0].Id);Check(view.List().Length==1,"undo");
+    }
+    using var ui=new Renderer();
+    var v=new GuideView(d){Tab=4};v.Review(4);
+    v.Click(v.Hit(44,141));Check(d.Missing(4)==9,"confirm first");
+    void Show(string name){using var snap=ui.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.4",UpdatePhase.Idle),-1);using var enc=snap.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(Path.Combine(output,name+".png"),enc.ToArray());}
+    Show("permanent");
+    v.Click(84);v.Click(71);Check(v.Detail>=0&&Coach.All[v.Detail].Details.Contains("Rakiata"),"defence options");Show("details");
+    v.Click(87);Check(v.Detail<0&&d.Missing(4)==8,"claim in details");
 });
 if(Environment.GetEnvironmentVariable("HIDEOUT") is string hideout)Group("Map points without icons",()=>{
     var pic=Frame.Load(hideout);
@@ -596,6 +632,12 @@ if(Environment.GetEnvironmentVariable("PIN_IMAGE") is string filePath)Group("F10
         for(int j=0;j<6;j++)Pan(410,j+1);
         for(int i=0;i<6;i++)Check(map.At(i).Visible && Math.Abs(map.At(i).X-targets[i].X+410)<=2,"return after loss "+i);
     }
+    var pins=new MapMemory(src.W,src.H);pins.Update(src.Pixels);
+    for(int n=0;n<24;n++)Check(pins.Add(140+n*55,300,src.Pixels)==""&&pins.Tier(n)==CurrencyMode.Exalted,"add blue "+n);
+    Check(pins.Add(690,300,src.Pixels)=="Chaos"&&pins.Add(690,300,src.Pixels)=="Divine","orange pin");
+    pins.Add(140,300,src.Pixels);pins.Suspend();pins.Update(src.Pixels);
+    Check(pins.Visible==24&&pins.Tier(0)==CurrencyMode.Chaos&&pins.Tier(10)==CurrencyMode.Divine,"retain colours");
+    Check(pins.Add(690,300,src.Pixels)=="Exalted"&&pins.Count==24,"cycle without duplicate");
     var all=new Towers();
     (int X,int Y)[] loc=[(1009,234),(1025,276),(1050,202),(883,271),(1301,148),(834,470)];
     foreach(var (x,y) in loc){
@@ -603,7 +645,7 @@ if(Environment.GetEnvironmentVariable("PIN_IMAGE") is string filePath)Group("F10
         Check(all.Add(x,y,()=>new MapPin(x,y,src.H,Crop(ox,oy),side,ox,oy))=="","add tower");
     }
     Check(all.Count==6 && all.Visible==6,"six towers");
-    Check(all.Add(1340,300,()=>throw new Exception()).StartsWith("Full"),"no overwrite");
+
     Check(all.Add(1301,148,()=>throw new Exception())=="Top tower" && all.At(0).X==1301 && all.Count==6,"promote existing");
     var ordered=Enumerable.Range(0,6).Select(i=>all.At(i)).ToArray();
     for(int f=1;f<=72;f++){
@@ -625,7 +667,7 @@ if(Environment.GetEnvironmentVariable("PIN_IMAGE") is string filePath)Group("F10
     var none=new Result(1280,720,"Test",[],"No clear match. Hover an item and scan again.");
     Check(ui.ScanStatus(none,DateTimeOffset.Now)=="No match","single status");
     using(var empty=ui.Live(none,null,DateTimeOffset.Now))Check(empty.Pixels.All(p=>p.Alpha==0),"no toast");
-    using(var strip=ui.Strip(1.25f,new Coach(),true,"No match","F9",false,"6/6 towers"))
+    using(var strip=ui.Strip(1.25f,new Coach(),true,"No match","F9",false,"16 pins"))
     using(var png=strip.Encode(SKEncodedImageFormat.Png,100)) File.WriteAllBytes(Path.Combine(output,"top6.png"),png.ToArray());
     for(int rank=1;rank<=6;rank++){
         using var sprite=ui.TowerBadge(1080,rank);

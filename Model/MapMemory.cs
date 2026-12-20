@@ -6,7 +6,7 @@ public sealed class MapMemory
 {
     readonly record struct Feature(int X,int Y);
     sealed record View(int X,int Y,Feature[] Points);
-    sealed record Slot(int X,int Y,int AnchorX,int AnchorY);
+    sealed record Slot(int X,int Y,int AnchorX,int AnchorY,CurrencyMode Tier=CurrencyMode.Exalted);
     readonly List<Slot> slots=[];
     readonly List<View> views=[];
     readonly int w,h,cols,step,cell;
@@ -17,6 +17,7 @@ public sealed class MapMemory
     int x,y,retry,misses;
     bool aligned;
     public int Count=>slots.Count;
+    public CurrencyMode Tier(int i)=>slots[i].Tier;
     public bool Located=>aligned;
     public int Visible=>Enumerable.Range(0,Count).Count(i=>At(i).Visible);
     public (int X,int Y,bool Visible) At(int i){
@@ -106,8 +107,8 @@ public sealed class MapMemory
         if(points.Length<10 || views.Any(a=>Distance(a)<(force?h/14:h/4)))return;
         if(views.Count>=22){
             int i=views.FindIndex(a=>!slots.Any(t=>Math.Abs(a.X-t.AnchorX)<h/12 && Math.Abs(a.Y-t.AnchorY)<h/12));
-            if(i<0)return;
-            views.RemoveAt(i);
+            if(i>=0)views.RemoveAt(i);
+            else if(!force)return;
         }
         views.Add(new(x,y,points));
     }
@@ -139,8 +140,11 @@ public sealed class MapMemory
     public string Add(int px,int py,byte[] pixels){
         if(!aligned||misses!=0)return "Find map first";
         int i=slots.FindIndex(s=>Math.Abs(s.X+x-px)<=MapPin.Radius(h)&&Math.Abs(s.Y+y-py)<=MapPin.Radius(h));
-        if(i>=0){var item=slots[i];slots.RemoveAt(i);slots.Insert(0,item);return "Top tower";}
-        if(Count==Towers.Limit)return "Full · F11";
+        if(i>=0){
+            var tier=(CurrencyMode)(((int)slots[i].Tier+1)%3);
+            slots[i]=slots[i] with {Tier=tier};
+            return tier.ToString();
+        }
         if(views.Count==0 && latest.Length<10)return "Open map";
         slots.Add(new(px-x,py-y,x,y));Remember(latest,true);return "";
     }

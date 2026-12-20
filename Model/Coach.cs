@@ -2,7 +2,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 namespace ExileAssist;
-public sealed record Objective(int Id,int Act,int Stop,string Zone,string Action,string Bonus,int Mode);
+public sealed record Objective(int Id,int Act,int Stop,string Zone,string Action,string Bonus,int Mode,string Details="");
 public sealed class Progress
 {
     public int Cursor{get;set;}
@@ -22,7 +22,7 @@ public sealed class Coach
             var r=line.Split('|');if(r.Length!=3)throw new InvalidDataException(line);
             foreach(var part in r[2].Split(';')){
                 var p=part.TrimStart('+','*').Split('#');
-                all.Add(new(all.Count,int.Parse(r[0]),visit,r[1],p[0],p.Length>1?p[1]:"",part[0]=='*'?2:part[0]=='+'?1:0));
+                all.Add(new(all.Count,int.Parse(r[0]),visit,r[1],p[0],p.Length>1?p[1]:"",part[0]=='*'?2:part[0]=='+'?1:0,p.Length>2?p[2]:""));
             }
             visit++;
         }
@@ -30,6 +30,22 @@ public sealed class Coach
     }
     public static readonly Objective[] All=Read();
     public static readonly string[] Modes=["Speedrun","Recommended","Completionist"];
+    public int RewardSchema{get;set;}=1;
+    public static Objective[] Rewards(int act)=>All.Where(o=>o.Act==act&&o.Bonus!="").ToArray();
+    public int Missing(int act)=>Rewards(act).Count(o=>!P.Done.Contains(o.Id));
+    // Include the final encounter and the departure hub. The log tells us
+    // the area only, so warn before travel without assuming anything was claimed.
+    public int WarningAct(){
+        if(!Enabled||Paused)return 0;
+        for(int a=1;a<=6;a++){
+            int last=All.Last(o=>o.Act==a).Stop;
+            int start=last-(a<=2?1:0);
+            bool approaching=Current.Stop>=start&&Current.Stop<=last;
+            bool inFinalZone=Zone!=""&&All.Any(o=>o.Stop>=start&&o.Stop<=last&&Norm(o.Zone)==Norm(Zone))&&P.Furthest>=start;
+            if((approaching||inFinalZone)&&Missing(a)>0)return a;
+        }
+        return 0;
+    }
     public string Profile{get;set;}="Guest";
     public Dictionary<string,Progress> Saves{get;set;}=new(){{"Guest",new()}};
     public string ManualPath{get;set;}="";
@@ -49,7 +65,18 @@ public sealed class Coach
     {
         if(!File.Exists(path))return new();
         try{
-            var x=JsonSerializer.Deserialize<Coach>(File.ReadAllText(path))!;
+            var json=File.ReadAllText(path);
+            var x=JsonSerializer.Deserialize<Coach>(json)!;
+            using var doc=JsonDocument.Parse(json);
+            if(!doc.RootElement.TryGetProperty(nameof(RewardSchema),out _)){
+                // v0.8.3 stored positional IDs. Two new tasks follow Blind Beast
+                // in the same stop. Preserve all profiles, including skipped acts.
+                static int Upgrade(int id)=>id>=106?id+2:id;
+                foreach(var p in x.Saves.Values){
+                    p.Cursor=Upgrade(p.Cursor);
+                    p.Done=p.Done.Select(Upgrade).ToHashSet();
+                }
+            }
             if(x.Mode is <0 or >2 || x.Size is <0 or >2 || x.Opacity is <0 or >2 || x.Bar is <0 or >2 ||
                 x.ManualPath==null || !x.Saves.ContainsKey(x.Profile)||x.Saves.Values.Any(p=>p.Cursor<0||p.Cursor>=All.Length||p.Done==null||p.Visited==null))
                 throw new InvalidDataException();
