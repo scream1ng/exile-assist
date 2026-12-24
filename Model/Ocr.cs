@@ -53,6 +53,11 @@ public sealed class Ocr:IDisposable
                 NativeLibrary.Load(Path.Combine(dir,"leptonica-1.87.0.dll"));
                 return NativeLibrary.Load(Path.Combine(dir,"tesseract55.dll"));
             }
+            if(OperatingSystem.IsMacOS())
+            {
+                var mac=Path.Combine(AppContext.BaseDirectory,"libtesseract.5.dylib");
+                return NativeLibrary.Load(File.Exists(mac)?mac:"/opt/homebrew/lib/libtesseract.5.dylib");
+            }
             var local=Path.Combine(AppContext.BaseDirectory,"libtesseract.so.5");
             return NativeLibrary.Load(File.Exists(local)?local:"libtesseract.so.5");
         });

@@ -54,6 +54,7 @@ public sealed partial class Renderer : IDisposable
     void Text(SKCanvas c,string text,float x,float y,float size,string color,
               SKTextAlign align=SKTextAlign.Left,bool strong=true,float limit=10000)
     {
+        text=MacKeys.Local(text);
         using var font=new SKFont(strong?bold:regular,size){Edging=SKFontEdging.Antialias,Subpixel=true};
         using var paint=new SKPaint{Color=C(color),IsAntialias=true};
         float width=font.MeasureText(text);

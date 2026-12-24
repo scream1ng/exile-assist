@@ -53,6 +53,73 @@ public static class Cards
             float rank=boxes.Count+(-dx[a]-dx[b]+dx[end])*.31f;
             if(boxes.Count>=5 && boxes.Count(t=>t.X==a)>=3 && rank>best){best=rank;result=boxes;}
         }
+        return result.Count>0?result:Sparse(f,dx);
+    }
+    // Pages with mostly one item per row have no long second seam. Take the width from
+    // the first column, then confirm every box by its own borders and text.
+    static List<Area> Sparse(Frame f,float[] dx)
+    {
+        int w=f.W,h=f.H;
+        float Down(int x,int y,int height)
+        {
+            float sum=0;int n=0;
+            for(int k=4;k<height-4;k+=2,n++)sum+=Math.Clamp(f.Light(x,y+k)-f.Light(x-1,y+k),-80,80);
+            return sum/Math.Max(1,n);
+        }
+        float Across(int x,int y,int span)
+        {
+            float sum=0;
+            for(int k=4;k<span-4;k+=3)sum+=Math.Clamp(f.Light(x+k,y)-f.Light(x+k,y-1),-80,80);
+            return sum*3/span;
+        }
+        bool Gold(int x,int y,int span,int height)
+        {
+            int gold=0;
+            for(int r=y+2;r<y+height-2;r+=2)for(int t=x+height;t<x+span-3;t+=2)
+            {
+                int i=(r*w+t)*4;
+                if(f.Pixels[i+2]>145 && f.Pixels[i+1]>125 && f.Pixels[i+2]-f.Pixels[i]>22)gold++;
+            }
+            return gold>height*.45f;
+        }
+        List<Area> result=[];float best=0;
+        foreach(int a in Enumerable.Range(2,w-4).Where(x=>dx[x]<-4 && dx[x]<=dx[x-1] && dx[x]<=dx[x+1]).OrderBy(x=>dx[x]).Take(48))
+        {
+            int low=(int)(h*.158f*.963f),high=Math.Min((int)(h*.26f*.963f),w-2-a);
+            if(high<=low)continue;
+            foreach(int span in Enumerable.Range(low,high-low+1).Where(n=>dx[a+n]>1.5f).OrderByDescending(n=>dx[a+n]).Take(12))
+            {
+                float pitch=span/.963f;
+                int height=(int)Math.Round(pitch*.176f);
+                if(a<pitch*.28f)continue;
+                List<(int Top,int Bottom)> rows=[];
+                for(int y=height;y<h-height-4;y++)
+                {
+                    if(Across(a,y,span)>-17 || Down(a,y,height)>-12 || Down(a+span,y,height)<5)continue;
+                    int bottom=Enumerable.Range(y+height-3,7).MaxBy(k=>Across(a,k,span));
+                    if(Across(a,bottom,span)<10 || Math.Abs(bottom-y-height)>2)continue;
+                    if(!Gold(a,y,span,bottom-y))continue;
+                    rows.Add((y,bottom));y=bottom;
+                }
+                if(rows.Count<3)continue;
+                List<Area> boxes=[];float strength=0;
+                for(int j=0;j<3;j++)
+                {
+                    int x=a+(int)Math.Round(j*pitch);
+                    // Every row shares a column edge, so settle rounding across all of them.
+                    if(j>0 && x+span+4<w)x=Enumerable.Range(x-3,7).MinBy(k=>rows.Sum(r=>Down(k,r.Top,height)-Down(k+span,r.Top,height)));
+                    if(x+span>=w)continue;
+                    foreach(var (y,bottom) in rows)
+                    {
+                        if(j>0 && (Enumerable.Range(y-1,3).Min(k=>Across(x,k,span))>-17 || Down(x,y,height)>-12 || !Gold(x,y,span,bottom-y)))continue;
+                        boxes.Add(new(x,y,span,bottom-y));
+                        if(j==0)strength+=Down(x+span,y,height);
+                    }
+                }
+                float rank=boxes.Count+strength/rows.Count*.02f;
+                if(rank>best){best=rank;result=boxes;}
+            }
+        }
         return result;
     }
     static bool Close(string a,string b)
