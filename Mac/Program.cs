@@ -204,7 +204,7 @@ internal static partial class Program
         if(!shown||!session.Visible||session.Foreground!=t){Dismiss();return;}
         if(noticeUntil>Environment.TickCount64)result=result with{Message="F6    ·    "+renderer.Mode};
         scanStatus=renderer.ScanStatus(result,DateTimeOffset.UtcNow);
-        if(result.Hits.Count==0){Native.ea_hide(Prices);return;}
+        if(result.Hits.Count==0 && result.Runes.Count==0){Native.ea_hide(Prices);return;}
         using var pixels=renderer.Live(result,icons.IsCompletedSuccessfully?icons.Result:null,DateTimeOffset.UtcNow);
         Layer(Prices,pixels,0,0);
     }

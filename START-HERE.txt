@@ -1,4 +1,4 @@
-EXILE ASSIST    0.8.8 beta    Windows x64
+EXILE ASSIST    0.8.9 beta    Windows x64
 20 December 2026
 
 TOP BAR
@@ -25,7 +25,7 @@ The tray uses the same controls. League and scan key are session settings.
 GRAND EXPEDITION
 
 Exit any previous copy from the tray. Extract the whole ZIP to a new folder.
-Start ExileAssist-F9.exe and check F8 for 0.8.8 beta.
+Start ExileAssist-F9.exe and check F8 for 0.8.9 beta.
 
 1. Open the large map. Hover over any map location and press F10 to mark it.
 2. New pins are blue (Exalted). Press F10 on an existing pin to change
@@ -118,6 +118,12 @@ a new scan. F8 opens the main menu. F9 toggles the scan and its exchange-rate ro
 
 Runeshape rewards always show totals. For example, 3× → 8.29 means 8.29
 for all three together. A generic Rare Unique Item has no specific quote.
+
+On an Expedition Remnant, runes in a gold slot carry over to later Remnants.
+Each one shows a tier: SS, S, A, SIT (situational) or LOW. Other runes are
+dimmed. Violet marks the best rune to carry and green marks the best price.
+There is no violet when all recipes tie. No tiers are shown when the gold
+slots cannot be read clearly. Tiers are community opinion, not game data.
 
 Auto is the default on first launch and on upgrade from 0.5. The number and its
 icon identify the unit. Exalted is blue, Chaos is gold and Divine is orange.

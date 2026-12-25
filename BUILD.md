@@ -1,4 +1,4 @@
-# Exile Assist F9 0.8.8
+# Exile Assist F9 0.8.9
 
 This is the source for the portable, unsigned Windows x64 release. The app uses .NET 10, WPF, a WinForms notification icon, SkiaSharp, Tesseract and Leptonica. There is no installer, browser, trade client or cloud OCR service. The included runtime is for running the app. A developer rebuilding from source needs a .NET 10 SDK and access to NuGet.
 
@@ -24,6 +24,8 @@ Replay uses the saved catalogue. The developer checks use QA_EXPECTED=1 for name
 ## Price display
  
 F6 cycles display units and reprices the current results without another capture. Rewards.cs finds pale parchment rows and reads names and quantities separately for each reward. Runeshape labels always use stack totals. REWARD_QA=1 enables reward checks for the three original test fixtures.
+
+Runeshapes.cs marks the runes that carry over. It fits the rune frames in each row, finds the gold-bordered slots and takes the rune names from Data/Runeshapes.tsv (reward label, then runes in slot order). The symbols themselves are not recognised. The table comes from the PoE2DB combinations index and follows the order of cases 1–324 in Replay/Rewards.tsv. Update both together.
 
 F8 opens a non-activating settings window drawn by Model/Menu.cs. F9 closes it before capturing the game. The display currency and inventory preference are stored in %LOCALAPPDATA%/ExileAssist/F9/display.txt. Cards.cs finds repeating selector borders and reads a cell at a time. Recognised cards reuse the original item icon and quantity, then draw the complete name and a per-item price inside the card. The price layer uses the unrounded stack value for unit selection. Each quote carries its own Divine and Exalted exchange rates. Replay uses the recorded catalogue timestamp for reproducible pricing. QA_BOARD=1 exports a compact sample of the matched cells from a replay.
 
@@ -58,4 +60,4 @@ Omit --full for the faster release check of row detection, OCR, matching and bad
 
 Replay/Rewards.tsv uses symbol count, stack size, expected exchange ID (dash for no exact quote), and test label. Cases 1–324 are derived from the [PoE2DB combinations index](https://poe2db.tw/Runeshape_Combinations) checked on 19 December 2026. Cases 325–366 exercise all uncut gem entries in the bundled poe.ninja snapshot. Reconcile both sources when the league or catalog changes. Some generic or level-dependent rewards have no unique ID in this snapshot. A skip means that no price was attached, and does not prove that the text was read. Labels approximate the English UI, and the symbol shapes, typeface and parchment are synthetic. The TSV is only used by Replay. The app requires an exact unique market match and contains no recipe or price whitelist.
 
-For the preview, add `-p:PreviewBuild=true` to dotnet publish. This enables the beta label and allows the stable 0.8.8 release to replace it.
+For the preview, add `-p:PreviewBuild=true` to dotnet publish. This enables the beta label and allows the stable 0.8.9 release to replace it.

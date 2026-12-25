@@ -94,6 +94,30 @@ public sealed partial class Renderer
         }
         return list;
     }
+    // Tier of each carried rune. Violet marks the best one unless every recipe ties.
+    void Carried(SKCanvas c,List<RuneRow> rows)
+    {
+        const string violet="#C79BFF";
+        if(rows.Count==0)return;
+        int best=rows.Max(Runeshapes.Rank);
+        bool contest=Highlight && best>0 && rows.Any(r=>Runeshapes.Rank(r)<best);
+        foreach(var row in rows)for(int i=0;i<row.Tiles.Length;i++)if(!row.Gold[i])
+            Box(c,row.Tiles[i],1,"#B02B2620");
+        foreach(var row in rows)for(int i=0;i<row.Tiles.Length;i++)if(row.Gold[i])
+        {
+            var t=row.Tiles[i];float k=t.W/46;
+            var (rank,label)=Runeshapes.Tier(row.Runes[i]);
+            string ink=rank switch{4=>"#FF6B61",3=>"#FF9F55",2=>"#E8C65A",1=>"#8FB4E8",_=>"#A7ADB3"};
+            bool top=contest && rank==best;
+            Area Grow(float m)=>new(t.X-m*k,t.Y-m*k,t.W+2*m*k,t.H+2*m*k);
+            if(top)for(int g=3;g>0;g--)Box(c,Grow(3+g*1.4f),5*k,"#00000000","#40"+violet[1..],2*k);
+            Box(c,Grow(2.5f),3*k,"#00000000",top?violet:ink,3*k);
+            float w=(8+label.Length*9)*k,h=17*k;
+            Area chip=new(t.Right+5*k-w,t.Y-7*k,w,h);
+            Box(c,chip,4*k,ink,"#15110E",1.3f*k);
+            Text(c,label,chip.X+w/2,chip.MidY,12.5f*k,"#15110E",SKTextAlign.Center);
+        }
+    }
     static void Winner(SKCanvas c,Badge badge)
     {
         const string mint="#70F5B3";
@@ -236,6 +260,7 @@ public sealed partial class Renderer
             }
             BadgePrice(c,badge);
         }
+        Carried(c,scan.Runes);
         c.Flush();return bmp;
     }
     public string ScanStatus(Result scan,DateTimeOffset now)

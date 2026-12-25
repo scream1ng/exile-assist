@@ -21,6 +21,8 @@ static class RewardAudit
         bool full=args.Contains("--full");
         float scale=height/1080f;
         string[] results=new string[rows.Length];
+        int runeRows=0;
+        var runeErrors=new System.Collections.Concurrent.ConcurrentBag<string>();
         var icons=new IconIndex();
         Parallel.ForEach(rows.Chunk(8),new ParallelOptions{MaxDegreeOfParallelism=5},()=>{
             return new Ocr();
@@ -44,6 +46,10 @@ static class RewardAudit
                 c.DrawRect(42,y,656,h,paint);
                 for(int j=0;j<row.Symbols;j++){
                     int x=48+54*j;
+                    if(j==row.Number%row.Symbols){
+                        paint.Color=SKColor.Parse("#DDB24A");
+                        c.DrawRect(x-3,y,52,52,paint);
+                    }
                     paint.Color=SKColor.Parse("#594233");
                     c.DrawRect(x,y+3,46,46,paint);
                     paint.Color=SKColor.Parse("#F2DFBF");
@@ -59,8 +65,9 @@ static class RewardAudit
             }
             c.Flush();
             var frame=new Frame(bitmap.Width,height,bitmap.Bytes);
+            List<RuneRow> runes=[];
             var scan=full?Recognition.Scan(frame,book,engine,icons):
-                new Result(frame.W,height,book.League,Rewards.Find(frame,book,engine,default));
+                new Result(frame.W,height,book.League,Rewards.Find(frame,book,engine,default,runes:runes));
             using var renderer=new Renderer();
             var badges=renderer.Arrange(scan,time).ToArray();
             var hits=scan.Hits.Where(x=>!x.Selected && x.Quote!=null).ToArray();
@@ -72,6 +79,12 @@ static class RewardAudit
                 results[r.Number-1]=string.Join("\t",r.Number,r.Text,r.Id,r.Count,
                     string.Join(",",found.Select(x=>x.Quote!.Id)),string.Join(",",found.Select(x=>x.Quantity)),status);
             }
+            if(!full)foreach(var (r,mid) in expected.Where(e=>e.row.Number<=324)){
+                var found=runes.Where(x=>Math.Abs(x.Strip-mid)<26*scale).ToArray();
+                Interlocked.Increment(ref runeRows);
+                if(found.Length!=1 || found[0].Tiles[0].MidY>mid+8*scale || found[0].Tiles[0].MidY<mid-(48+r.Symbols*54+font.MeasureText(r.Text)>688?54:8)*scale || found[0].Runes.Length!=r.Symbols || found[0].Gold.Count(g=>g)!=1 || !found[0].Gold[r.Number%r.Symbols])
+                    runeErrors.Add(r.Number+" "+r.Text+" "+(found.Length==1?string.Join("",found[0].Gold.Select(g=>g?1:0)):found.Length+" rows"));
+            }
             if(hits.Any(x=>!expected.Any(e=>Math.Abs(x.Box.MidY-e.mid)<26*scale)))
                 throw new Exception("Extra detection on page "+page[0].Number);
             return engine;
@@ -79,6 +92,8 @@ static class RewardAudit
         File.WriteAllLines(Path.Combine(path,"audit.tsv"),new[]{"Case\tLabel\tExpected\tQuantity\tDetected\tRead count\tStatus"}.Concat(results));
         var counts=results.GroupBy(s=>s.Split('\t').Last()).ToDictionary(g=>g.Key,g=>g.Count());
         Console.WriteLine(string.Join(", ",counts.Select(x=>$"{x.Key} {x.Value}")));
-        return counts.GetValueOrDefault("pass")==265 && counts.GetValueOrDefault("skip")==101?0:1;
+        if(!full)Console.WriteLine($"gold slots {runeRows-runeErrors.Count} of {runeRows}");
+        foreach(var error in runeErrors.Order().Take(20))Console.WriteLine("  "+error);
+        return runeErrors.IsEmpty && counts.GetValueOrDefault("pass")==265 && counts.GetValueOrDefault("skip")==101?0:1;
     }
 }

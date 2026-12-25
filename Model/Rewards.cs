@@ -70,22 +70,39 @@ public static class Rewards
             }
         }
     }
-    public static (Quote? item,int quantity) ParseReward(string text,Book book)
+    public static (string name,int quantity)? Split(string text)
     {
         // The small serif 1 can be read as i, I or l. Only accept these
         // as a standalone single quantity before x and an exact item name.
         var m=Regex.Match(text,@"(?<![a-zA-Z0-9|])([1-9][0-9]?|[Iil])\s*[xX×]\s*(.+)$");
-        if(!m.Success)return default;
+        if(!m.Success)return null;
         string count=m.Groups[1].Value;
         int qty=count is "I" or "i" or "l"?1:int.Parse(count,System.Globalization.CultureInfo.InvariantCulture);
-        var key=Book.Clean(m.Groups[2].Value);
+        return (m.Groups[2].Value,qty);
+    }
+    public static (Quote? item,int quantity) ParseReward(string text,Book book)
+    {
+        if(Split(text) is not var (name,qty))return default;
+        var key=Book.Clean(name);
         // Recover merged words without editing letters, numeric levels or tiers.
         if(!book.Names.TryGetValue(key,out var items) &&
             !book.CompactNames.TryGetValue(key.Replace(" ",""),out items))return default;
         if(items.Length!=1||items[0].Stash)return default;
         return (items[0],qty);
     }
-    public static List<Hit> Find(Frame f,Book book,Ocr engine,CancellationToken token,Contrast profile=Contrast.Auto,ScanTrace? trace=null)
+    // Locate the parchment margin independently from the name.
+    static int Margin(Frame f,int left,int right,int mid,int h)
+    {
+        int start=left,gap=0;
+        for(int x=left;x>=Math.Max(0,right-16*h);x--){
+            int paper=0;
+            for(int y=mid-h/3;y<=mid+h/3;y+=3)if(Paper(f,x,y))paper++;
+            if(paper>=h*.065f){start=x;gap=0;}
+            else if(++gap>h*.22f)break;
+        }
+        return start;
+    }
+    public static List<Hit> Find(Frame f,Book book,Ocr engine,CancellationToken token,Contrast profile=Contrast.Auto,ScanTrace? trace=null,List<RuneRow>? runes=null)
     {
         var list=new List<Hit>();
         int shift=profile switch{Contrast.Dim=>-18,Contrast.Bright=>18,_=>0};
@@ -122,6 +139,7 @@ public static class Rewards
             }
             if(right-left<h*1.5)continue;
             string sample="";
+            string[][]? recipes=null;
             foreach(int threshold in new[]{0,110,86,-1})
             {
                 token.ThrowIfCancellationRequested();
@@ -139,6 +157,7 @@ public static class Rewards
                     if(zoom==2)pixels[p+1]=pixels[p+w]=pixels[p+w+1]=v;
                 }
                 var text=string.Join(" ",engine.Read(pixels,w,height,7).Select(r=>r.Text));
+                recipes??=Runeshapes.Find(text);
                 var (item,qty)=ParseReward(text,book);
                 if(item==null){
                     if(text.Length>sample.Length)sample=text;
@@ -146,19 +165,14 @@ public static class Rewards
                 }
                 trace?.Record(mid,h,text,item,qty);
                 sample="";
-                // Locate the parchment margin independently from the name.
-                int start=left,gap=0;
-                for(int x=left;x>=Math.Max(0,right-16*h);x--){
-                    int paper=0;
-                    for(int y=mid-h/3;y<=mid+h/3;y+=3)if(Paper(f,x,y))paper++;
-                    if(paper>=h*.065f){start=x;gap=0;}
-                    else if(++gap>h*.22f)break;
-                }
+                int start=Margin(f,left,right,mid,h);
                 var band=new Area(start,mid-h*.46f,right-start,h*.92f);
                 list.Add(new Hit(new(left,top,right-left,bottom-top),SourceKind.Reward,item.Name,item,qty){RewardBand=band});
                 break;
             }
             if(sample.Length>0)trace?.Record(mid,h,sample,null,0);
+            if(runes!=null && recipes!=null && !runes.Any(r=>Math.Abs(r.Strip-mid)<h*.5f) &&
+               Runeshapes.Read(f,new(Margin(f,left,right,mid,h),mid-h/2f,0,h),recipes) is {} row)runes.Add(row);
         }
         return list;
     }

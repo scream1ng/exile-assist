@@ -44,3 +44,6 @@ Campaign rewards reviewed for 0.8.4 (20 December 2026)
 https://poe2db.tw/us/Quest
 https://timesaver.gg/guides/poe-2/campaign-bonuses
 https://www.poe2wiki.net/wiki/Torn_Map_Piece
+
+Runeshape rune order checked 25 December 2026
+https://poe2db.tw/us/Runeshape_Combinations

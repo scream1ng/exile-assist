@@ -268,6 +268,28 @@ Group("Auto unit thresholds, saved rates and unrounded stack values",()=>{
     ui.StackTotals=false;
     Check(ui.Arrange(result,at).Single().Unit=="exalted","each");
 });
+Group("Runeshape runes that carry over",()=>{
+    Check(Runeshapes.Find("1x Greater Exalted Orb")?.Single(r=>r.Length==4).SequenceEqual(["Oath","Arcane","Bond","Prismatic"])==true,"recipe order");
+    Check(Runeshapes.Find("lx Aldur’s Saga")!=null && Runeshapes.Find("1x Mirror of Nothing")==null,"recipe without a price and unknown recipe");
+    Check(Runeshapes.Tier("Opulent").rank>Runeshapes.Tier("Power").rank && Runeshapes.Tier("Oath").rank>Runeshapes.Tier("Moon").rank,"tier order");
+    RuneRow Row(int y,string rune,int slot=1)=>new([new(100,y,46,46),new(154,y,46,46)],[slot==0,slot==1],slot==1?["Fire",rune]:[rune,"Fire"],y+23);
+    Check(Runeshapes.Agree([Row(100,"Bond"),Row(200,"Moon")]).Count==2 && Runeshapes.Agree([Row(100,"Bond"),Row(200,"Moon",0)]).Count==0,"rows must agree on the slot");
+    var longer=new RuneRow([new(100,300,46,46),new(154,300,46,46),new(208,300,46,46)],[false,true,false],["Fire","Time","Cold"],323);
+    Check(Runeshapes.Agree([longer,Row(100,"Bond")]).Count==2 && Runeshapes.Agree([longer,Row(100,"Bond",0)]).Count==0,"recipes of different lengths");
+    var open=Row(400,"Power") with{Gold=[false,false]};
+    var filled=Runeshapes.Agree([Row(100,"Bond"),longer,open]);
+    Check(filled.Count==3 && filled.Single(r=>r.Runes[1]=="Power").Gold[1] && Runeshapes.Agree([Row(100,"Bond"),open]).Count==0,"clear rows complete an unclear one");
+    using var ui=new Renderer();
+    bool Violet(params RuneRow[] rows){
+        using var map=ui.Live(new Result(960,640,book.League,[]){Runes=[..rows]},null,at);
+        return map.Pixels.Any(p=>p.Alpha>240 && p.Red==0xC7 && p.Green==0x9B && p.Blue==0xFF);
+    }
+    Check(Violet(Row(100,"Bond"),Row(200,"Moon")),"best rune is violet");
+    Check(!Violet(Row(100,"Bond"),Row(200,"Time")),"no violet on a tie");
+    Check(!Violet(Row(100,"Moon"),Row(200,"Fire")),"no violet when nothing is worth carrying");
+    ui.Choose(13);
+    Check(!Violet(Row(100,"Bond"),Row(200,"Moon")),"highlight switch");
+});
 Group("Runeshape ranking, prices, filters and calibration",()=>{
     using var ui=new Renderer();
     var q=known with{Chaos=.3m,ExaltedRate=.2m,DivineRate=30m};
@@ -543,7 +565,7 @@ Group("Campaign, profiles, log changes and HUD",()=>{
     Write("bottom",render.Strip(1.5f,d,false,"Running","F9"));
     for(int i=0;i<=4;i++){
         v.Tab=i;
-        Write("page"+i,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.8 beta",UpdatePhase.Idle),-1));
+        Write("page"+i,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.9 beta",UpdatePhase.Idle),-1));
     }
     Check(v.Hit(40,141)==60&&v.Hit(72,141)==70,"checklist controls");
     v.Click(55);Check(v.Act==6,"act six");v.Click(56);Check(v.List().All(x=>x.Bonus!=""),"bonus filter");
@@ -556,7 +578,7 @@ Group("Campaign, profiles, log changes and HUD",()=>{
     var settings=v.App;
     settings.State="24/24 categories · 1470 entries";settings.Auto=true;
     settings.Choices=[Feeds.DefaultLeague,"Standard","Hardcore","four","five","six"];
-    void AppPreview(string name)=>Write(name,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.8 beta",UpdatePhase.Current,"10:12"),-1));
+    void AppPreview(string name)=>Write(name,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.9 beta",UpdatePhase.Current,"10:12"),-1));
     AppPreview("app");
     Check(v.Hit(260,176)==111 && v.Hit(350,176)==112 && v.Hit(440,176)==113,"scan keys and help");
     Check(v.Hit(400,222)==114 && v.Hit(495,268)==125 && v.Hit(415,373)==7,"refresh and updates");
@@ -621,7 +643,7 @@ Group("Permanent bonuses, migration and act exits",()=>{
     using var ui=new Renderer();
     var v=new GuideView(d){Tab=4};v.Review(4);
     v.Click(v.Hit(44,141));Check(d.Missing(4)==9,"confirm first");
-    void Show(string name){using var snap=ui.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.8",UpdatePhase.Idle),-1);using var enc=snap.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(Path.Combine(output,name+".png"),enc.ToArray());}
+    void Show(string name){using var snap=ui.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.9",UpdatePhase.Idle),-1);using var enc=snap.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(Path.Combine(output,name+".png"),enc.ToArray());}
     Show("permanent");
     v.Click(84);v.Click(71);Check(v.Detail>=0&&Coach.All[v.Detail].Details.Contains("Rakiata"),"defence options");Show("details");
     v.Click(87);Check(v.Detail<0&&d.Missing(4)==8,"claim in details");

@@ -1,3 +1,8 @@
+0.8.9 Runes that carry over
+Open a Remnant's Runeshape list with gold slots and press F9. Every gold rune shows a tier.
+Try a list that mixes recipe lengths, one with two gold slots and one with two-line recipes.
+Check that violet and green can sit on different recipes and that prices are unchanged.
+
 0.8.8 Scan toolbar
 Confirm all six shortcuts stay fixed when F9 opens and closes the rates row.
 Try F6 with and without a scan. Check Esc, F7 rebinding and Alt+Tab.
