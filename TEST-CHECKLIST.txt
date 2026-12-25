@@ -1,3 +1,6 @@
+0.8.10 Last tall recipe
+Open a Runeshape list that ends with a two-line recipe and press F9. Its gold rune shows a tier too.
+
 0.8.9 Runes that carry over
 Open a Remnant's Runeshape list with gold slots and press F9. Every gold rune shows a tier.
 Try a list that mixes recipe lengths, one with two gold slots and one with two-line recipes.

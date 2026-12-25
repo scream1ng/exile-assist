@@ -31,15 +31,17 @@ public static class Runeshapes
     // either beside the reward name or on the line above it. The longest recipe that fits wins,
     // because a short comb also fits the start of a longer row. Look at the line above only when
     // the row itself has no symbols, or a one-line list would read the previous recipe.
+    // Last, the strip can be a guess at a whole two-line card that blends into the parchment.
     public static RuneRow? Read(Frame f,Area strip,string[][] recipes)
     {
         int x0=(int)strip.X-4;
-        foreach(var lifts in new float[][]{[0,-.04f,.04f],[.86f,.9f,.94f,.98f]})
+        foreach(var (h,lifts) in new (float,float[])[]{(strip.H,[0,-.04f,.04f]),(strip.H,[.86f,.9f,.94f,.98f]),
+            (strip.H*.47f,[.36f,.4f,.44f,.48f,.52f,.56f,.6f,.64f,.68f])})
         foreach(var recipe in recipes.OrderByDescending(r=>r.Length))
         {
             float best=0,bx=0,by=0,bp=0;
             foreach(float lift in lifts)
-            for(float p=strip.H*.92f;p<=strip.H*1.32f;p+=.25f)
+            for(float p=h*.92f;p<=h*1.32f;p+=.25f)
             {
                 float mid=strip.MidY-lift*p,size=p*.833f;
                 if(mid-size/2<4 || mid+size/2>f.H-4)continue;

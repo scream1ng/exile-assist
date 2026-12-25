@@ -279,6 +279,19 @@ Group("Runeshape runes that carry over",()=>{
     var open=Row(400,"Power") with{Gold=[false,false]};
     var filled=Runeshapes.Agree([Row(100,"Bond"),longer,open]);
     Check(filled.Count==3 && filled.Single(r=>r.Runes[1]=="Power").Gold[1] && Runeshapes.Agree([Row(100,"Bond"),open]).Count==0,"clear rows complete an unclear one");
+    var card=new Frame(800,600,new byte[800*600*4]);
+    void Fill(int x,int y,int w,int h,byte r,byte g,byte b){
+        for(int j=y;j<y+h;j++)for(int i=x;i<x+w;i++){int k=(j*800+i)*4;card.Pixels[k]=b;card.Pixels[k+1]=g;card.Pixels[k+2]=r;card.Pixels[k+3]=255;}
+    }
+    Fill(100,300,650,140,190,173,145);
+    for(int i=0;i<6;i++){
+        int x=112+i*76;
+        if(i==4)Fill(x-4,304,71,71,200,160,40);
+        Fill(x,308,63,63,60,45,30);Fill(x+3,311,57,57,215,200,170);
+    }
+    // The last two-line card can arrive as one tall strip that sits a little low.
+    foreach(int y in new[]{305,315,320})
+        Check(Runeshapes.Read(card,new(110,y,0,138),Runeshapes.Find("3x Greater Chaos Orb")!) is {} tall && tall.Gold[4] && tall.Gold.Count(g=>g)==1 && tall.Runes[4]=="Opulent","last tall card "+y);
     using var ui=new Renderer();
     bool Violet(params RuneRow[] rows){
         using var map=ui.Live(new Result(960,640,book.League,[]){Runes=[..rows]},null,at);
@@ -565,7 +578,7 @@ Group("Campaign, profiles, log changes and HUD",()=>{
     Write("bottom",render.Strip(1.5f,d,false,"Running","F9"));
     for(int i=0;i<=4;i++){
         v.Tab=i;
-        Write("page"+i,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.9 beta",UpdatePhase.Idle),-1));
+        Write("page"+i,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.10 beta",UpdatePhase.Idle),-1));
     }
     Check(v.Hit(40,141)==60&&v.Hit(72,141)==70,"checklist controls");
     v.Click(55);Check(v.Act==6,"act six");v.Click(56);Check(v.List().All(x=>x.Bonus!=""),"bonus filter");
@@ -578,7 +591,7 @@ Group("Campaign, profiles, log changes and HUD",()=>{
     var settings=v.App;
     settings.State="24/24 categories · 1470 entries";settings.Auto=true;
     settings.Choices=[Feeds.DefaultLeague,"Standard","Hardcore","four","five","six"];
-    void AppPreview(string name)=>Write(name,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.9 beta",UpdatePhase.Current,"10:12"),-1));
+    void AppPreview(string name)=>Write(name,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.10 beta",UpdatePhase.Current,"10:12"),-1));
     AppPreview("app");
     Check(v.Hit(260,176)==111 && v.Hit(350,176)==112 && v.Hit(440,176)==113,"scan keys and help");
     Check(v.Hit(400,222)==114 && v.Hit(495,268)==125 && v.Hit(415,373)==7,"refresh and updates");
@@ -643,7 +656,7 @@ Group("Permanent bonuses, migration and act exits",()=>{
     using var ui=new Renderer();
     var v=new GuideView(d){Tab=4};v.Review(4);
     v.Click(v.Hit(44,141));Check(d.Missing(4)==9,"confirm first");
-    void Show(string name){using var snap=ui.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.9",UpdatePhase.Idle),-1);using var enc=snap.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(Path.Combine(output,name+".png"),enc.ToArray());}
+    void Show(string name){using var snap=ui.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.10",UpdatePhase.Idle),-1);using var enc=snap.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(Path.Combine(output,name+".png"),enc.ToArray());}
     Show("permanent");
     v.Click(84);v.Click(71);Check(v.Detail>=0&&Coach.All[v.Detail].Details.Contains("Rakiata"),"defence options");Show("details");
     v.Click(87);Check(v.Detail<0&&d.Missing(4)==8,"claim in details");

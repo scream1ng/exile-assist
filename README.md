@@ -4,7 +4,7 @@
 
 A Windows x64 overlay for Path of Exile 2 with price checks, a campaign guide and map pins.
 
-## Exile Assist v0.8.9 for Windows x64
+## Exile Assist v0.8.10 for Windows x64
 
 - On an Expedition Remnant, **F9** also shows which runes carry over to later Remnants. Each rune in a gold slot gets a tier: SS, S, A, SIT (situational) or LOW. Violet marks the best rune to carry, green the best price. Tiers are community opinion.
 - **F9** shows a second row with Divine to Chaos and Chaos to Exalted estimates. Press F9 again or Esc to close it. F6 changes the display currency without taking a new screenshot. F8 → Prices shows when the league rates were checked.

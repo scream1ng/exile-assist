@@ -1,4 +1,4 @@
-EXILE ASSIST    0.8.9 beta    Windows x64
+EXILE ASSIST    0.8.10 beta    Windows x64
 20 December 2026
 
 TOP BAR
@@ -25,7 +25,7 @@ The tray uses the same controls. League and scan key are session settings.
 GRAND EXPEDITION
 
 Exit any previous copy from the tray. Extract the whole ZIP to a new folder.
-Start ExileAssist-F9.exe and check F8 for 0.8.9 beta.
+Start ExileAssist-F9.exe and check F8 for 0.8.10 beta.
 
 1. Open the large map. Hover over any map location and press F10 to mark it.
 2. New pins are blue (Exalted). Press F10 on an existing pin to change
