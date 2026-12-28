@@ -57,6 +57,7 @@ public sealed class Coach
     public bool Hints{get;set;}
     public string Zone="",Log="Waiting for log",Candidate="",Hint="";
     public bool SaveError,Paused;
+    bool unread;
     public int Revision;
     [System.Text.Json.Serialization.JsonIgnore] public Progress P=>Saves[Profile];
     [System.Text.Json.Serialization.JsonIgnore] public Objective Current=>All[P.Cursor];
@@ -81,12 +82,15 @@ public sealed class Coach
                 x.ManualPath==null || !x.Saves.ContainsKey(x.Profile)||x.Saves.Values.Any(p=>p.Cursor<0||p.Cursor>=All.Length||p.Done==null||p.Visited==null))
                 throw new InvalidDataException();
             return x;
-        }catch{return new(){SaveError=true};}
+        }catch{return new(){SaveError=true,unread=true};}
     }
     public void Save(string path)
     {
         try{
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            // Never replace progress that could not be read.
+            if(unread && File.Exists(path))File.Move(path,path+".unreadable",true);
+            unread=false;
             File.WriteAllText(path+".tmp",JsonSerializer.Serialize(this));File.Move(path+".tmp",path,true);
             SaveError=false;
         }catch{SaveError=true;}
@@ -114,26 +118,30 @@ public sealed class Coach
     public void Toggle(int id)
     {
         if(!P.Done.Add(id))P.Done.Remove(id);
-        else if(P.Cursor==id)Move(1);
+        else if(P.Cursor==id){
+            if(Open(id) is {} open)Jump(open.Id);else Move(1);
+        }
         Revision++;
     }
+    Objective? Open(int after)=>Route().FirstOrDefault(x=>x.Id>after && !P.Done.Contains(x.Id));
     public string Next()
     {
-        var n=Route().FirstOrDefault(x=>x.Id>P.Cursor);
+        var n=Open(P.Cursor);
         return n==null?"Review your bonuses in F5":n.Stop==Current.Stop?n.Action:"Travel to "+n.Zone;
     }
-    public static string Norm(string s)=>Regex.Replace(s.Trim().ToLowerInvariant().Replace("’","'"),@"^the |[^a-z0-9]","");
+    static string Plain(string s)=>Regex.Replace(s.Trim().ToLowerInvariant().Replace("’","'"),@"^the |[^a-z0-9]","");
+    // Two areas are part of a stop with another name.
+    public static string Norm(string s)=>Plain(s) switch{"dreadnoughtswake"=>"dreadnoughtvanguard","roothollow"=>"grimtangle",var key=>key};
     public void Enter(string zone)
     {
         string key=Norm(zone);
         if(key.Length==0 || key is "unknown" or "null" or "atlas" or "worldmap")return;
-        if(key=="dreadnoughtswake")key="dreadnoughtvanguard";
-        if(key=="roothollow")key="grimtangle";
-        if(key==Norm(Zone))return;
+        if(Plain(zone)==Plain(Zone))return;
         Zone=zone;Hint="";Revision++;
         var found=Route().Where(o=>Norm(o.Zone)==key).ToArray();
-        Paused=found.Length==0;
-        if(Paused)return;
+        // Keep the guide up in campaign areas that the chosen route skips.
+        Paused=!All.Any(o=>Norm(o.Zone)==key);
+        if(found.Length==0)return;
         var here=Current;
         // Prefer the next occurrence on revisits, but never skip an entire leg on a town portal.
         bool hub=key is "clearfellencampment" or "arduracaravan" or "zigguratencampment" or "kingsmarch" or "hideaway" or "allthatremains" or "corruptedexpanse";
@@ -153,10 +161,14 @@ public sealed class Coach
     public void Observe(IEnumerable<string> lines)
     {
         if(!Hints||Paused||!Enabled||Norm(Zone)!=Norm(Current.Zone))return;
-        var words=Current.Action.Split(' ').Where(w=>w.Length>=4).Select(Norm).ToArray();
+        // Words such as defeat and quest are in every message, so they say nothing about this step.
+        const string common="defeated questcompleted questfinished slain rewardclaimed";
+        var words=Current.Action.Split(' ').Select(Norm).Where(w=>w.Length>=5 && !common.Contains(w)).ToArray();
+        // Short names such as Nero or Tor Gul only count as whole words.
+        var names=Regex.Matches(Current.Action,@"(?<=\s)[A-Z][a-z]{2,3}\b").Select(m=>m.Value).Where(n=>n is not ("The" or "King")).ToArray();
         foreach(var line in lines){
             string s=Norm(line);
-            if(s.Length<6 || !words.Any(w=>w.Length>=5 && s.Contains(w)))continue;
+            if(s.Length<6 || !words.Any(s.Contains) && !names.Any(n=>Regex.IsMatch(line,$@"\b{n}\b",RegexOptions.IgnoreCase)))continue;
             if(!Regex.IsMatch(s,"defeated|questcomplete|questcompleted|questfinished|slain|rewardclaimed"))continue;
             Hint="Possible completion   ·   Confirm in F5";Revision++;return;
         }
@@ -197,9 +209,10 @@ public sealed class LogReader
                 var msg=l[(end+2)..];
                 if(msg.StartsWith("[SCENE]") && Scene.Match(msg) is {Success:true} s){
                     string area=s.Groups[1].Value;
-                    if(area is not ("(null)" or "(unknown)" or "Atlas" or "WorldMap"))zone=area;
+                    if(area is not ("(null)" or "(unknown)" or "Atlas" or "WorldMap") && !Regex.IsMatch(area,@"^Act \d+$"))zone=area;
                 }else if(msg.StartsWith("Generating level") && Gen.Match(msg) is {Success:true} g){
-                    zone=Codes.GetValueOrDefault(g.Groups[1].Value,g.Groups[1].Value);
+                    // Other codes are internal names. The scene line that follows has the real one.
+                    if(Codes.TryGetValue(g.Groups[1].Value,out var name))zone=name;
                 }else if(msg.StartsWith(':')){
                     if(Entry.Match(msg) is {Success:true} e)zone=e.Groups[1].Value;
                     if(Level.Match(msg) is {Success:true} m){

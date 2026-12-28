@@ -22,8 +22,8 @@ public sealed partial class Renderer
         {unit="divine";amount/=q.DivineRate.Value;}
         else if(auto && amount<1 && q.ExaltedRate is >0 and <1)
         {unit="exalted";amount/=q.ExaltedRate.Value;}
-        string text=amount<.01m?"<0.01":amount>=1000000?(amount/1000000).ToString("0.#",System.Globalization.CultureInfo.InvariantCulture)+"m":
-            amount>=1000?(amount/1000).ToString("0.#",System.Globalization.CultureInfo.InvariantCulture)+"k":
+        string text=amount<.01m?"<0.01":amount>=999950?(amount/1000000).ToString("0.#",System.Globalization.CultureInfo.InvariantCulture)+"m":
+            amount>=999.5m?(amount/1000).ToString("0.#",System.Globalization.CultureInfo.InvariantCulture)+"k":
             amount.ToString(amount>=100?"0":amount>=10?"0.#":"0.##",System.Globalization.CultureInfo.InvariantCulture);
         return (unit,text);
     }
@@ -48,7 +48,7 @@ public sealed partial class Renderer
             {
                 if(!StackTotals && hit.Source!=SourceKind.Reward)price=quote.Chaos;
                 (unit,value)=ConvertPrice(price!.Value,quote,Mode);
-                if(hit.Quantity==null && StackTotals)value+=" ea";
+                if(hit.Quantity==null && StackTotals && unit!="unknown")value+=" ea";
                 if(hit.Source==SourceKind.Reward && hit.Quantity>1)value=hit.Quantity+"× → "+value;
             }
             string age=hit.Quote==null?"":Book.Age(hit.Quote,now);
@@ -73,7 +73,7 @@ public sealed partial class Renderer
                 if(tier)
                 {
                     width=Math.Min(width,b.W*.657f);
-                    if(value.EndsWith(" ea"))height=.36f*b.H;
+                    if(value.Contains(" ea"))height=.36f*b.H;
                 }
                 float x=(uncertain||tier) && !ex?b.X+1:b.X+(b.W-width)*.5f;
                 box=new(x,ex?b.Bottom+.035f*b.W:b.Bottom-height-.5f,width,height);

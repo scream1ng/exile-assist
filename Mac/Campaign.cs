@@ -52,6 +52,7 @@ internal static partial class Program
     {
         var d=guide.Data;
         Dismiss();HideHud();HidePins();dialog=true;
+        Volatile.Write(ref current,null); // Pause map capture too. Watch does not run while a dialog is open.
         try{
             if(id==33){
                 if(Native.ChooseLog() is string file){d.ManualPath=file;ResetReader();}

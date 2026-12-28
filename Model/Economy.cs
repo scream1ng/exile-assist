@@ -171,8 +171,9 @@ public sealed class Market : IDisposable
         client.Timeout=TimeSpan.FromSeconds(18);
         client.MaxResponseContentBufferSize=15*1024*1024;
         string? contact=Environment.GetEnvironmentVariable("EXILEASSIST_PUBLIC_CONTACT");
-        string agent="ExileAssist-F9/0.7.0 (+https://github.com/scream1ng/exile-assist/issues)";
-        if(contact!=null && Regex.IsMatch(contact,@"^[a-zA-Z0-9@._+:/\-]{4,115}$"))agent+=" (contact "+contact+")";
+        string version=System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3)??"0";
+        string agent="ExileAssist-F9/"+version+" (+https://github.com/scream1ng/exile-assist/issues)";
+        if(contact!=null && Regex.IsMatch(contact,@"^[a-zA-Z0-9@._+:/\-]{4,115}\z"))agent+=" (contact "+contact+")";
         client.DefaultRequestHeaders.UserAgent.ParseAdd(agent);
         client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
         Snapshot=new(league,[]);
@@ -242,7 +243,8 @@ public sealed class Market : IDisposable
             using var res=await client.SendAsync(request,cancel).ConfigureAwait(false);
             if((int)res.StatusCode==429 || (int)res.StatusCode==503 || (int)res.StatusCode==403)
             {
-                lock(sync)RetryAfter=res.Headers.RetryAfter?.Date??now+(res.Headers.RetryAfter?.Delta??TimeSpan.FromMinutes(15));
+                var until=res.Headers.RetryAfter?.Date??now+(res.Headers.RetryAfter?.Delta??TimeSpan.FromMinutes(15));
+                lock(sync)RetryAfter=until>now.AddHours(24)?now.AddHours(24):until;
                 throw new HttpRequestException("Busy");
             }
             byte[] bytes=res.StatusCode==HttpStatusCode.NotModified && last!=null ? last.Data :
