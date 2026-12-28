@@ -31,6 +31,8 @@ final class MenuView: NSView {
     override func mouseMoved(with e: NSEvent) { let p = point(e); host.emit(.hover, p.0, p.1) }
     override func mouseExited(with e: NSEvent) { host.emit(.hover, -1, -1) }
     override func mouseUp(with e: NSEvent) {
+        // Releasing outside the window cancels the click, as in other Mac apps.
+        guard bounds.contains(convert(e.locationInWindow, from: nil)) else { return }
         let p = point(e)
         // Shift travels in the sign bit so an event stays two numbers.
         host.emit(.click, e.modifierFlags.contains(.shift) ? ~p.0 : p.0, p.1)

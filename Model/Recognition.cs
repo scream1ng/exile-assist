@@ -209,11 +209,12 @@ public static class Recognition
             hits.AddRange(FromRows(book,alternate,unit,rect=>ocr.Stack(frame,rect)));
             if(hits.Count>0)rows=alternate;
         }
+        var agreed=Runeshapes.Agree(runes);
         string? message=ocr==null?"OCR unavailable. Check the OCR folder and Visual C++ x64 runtime.":
             book.Count==0?"Waiting for league prices…":
-            hits.Count==0 && runes.Count==0?"No clear match. Hover an item and scan again.":
+            hits.Count==0 && agreed.Count==0?"No clear match. Hover an item and scan again.":
             hits.Count>0 && hits.All(h=>h.Quote==null)?"Tier unclear. Hover the item and scan again.":null;
-        return new(frame.W,frame.H,book.League,hits,message){Runes=Runeshapes.Agree(runes),QuestLines=rows.Where(r=>r.Box.X>frame.W*.55 && r.Confidence>65 && Regex.IsMatch(r.Text,"defeated|quest complete|slain|reward claimed",RegexOptions.IgnoreCase)).Take(8).Select(r=>r.Text).ToArray(),Info=trace.Summary(hits,rows.Count,exchange)};
+        return new(frame.W,frame.H,book.League,hits,message){Runes=agreed,QuestLines=rows.Where(r=>r.Box.X>frame.W*.55 && r.Confidence>65 && Regex.IsMatch(r.Text,"defeated|quest complete|slain|reward claimed",RegexOptions.IgnoreCase)).Take(8).Select(r=>r.Text).ToArray(),Info=trace.Summary(hits,rows.Count,exchange)};
     }
     public static float Scale(int w,int h)=>Math.Clamp(Math.Min(h/1080f,w/1680f),.58f,3.8f);
 }

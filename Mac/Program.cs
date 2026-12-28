@@ -49,7 +49,7 @@ internal static partial class Program
         switch(kind){
             case 1:Start();break;
             case 2:Watch();break;
-            case 3:Watch();if(session.Foreground is Target t)Press(t,a);break;
+            case 3:Watch();if(!dialog && session.Foreground is Target t)Press(t,a);break;
             case 4:if(a==0x7A)clearDown=false;break;
             case 5:if(shown||settingsTarget.HasValue)Dismiss();break;
             case 6:while(queue.TryDequeue(out var action))Guard(action);break;

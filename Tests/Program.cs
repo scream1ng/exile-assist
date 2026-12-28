@@ -661,6 +661,93 @@ Group("Permanent bonuses, migration and act exits",()=>{
     v.Click(84);v.Click(71);Check(v.Detail>=0&&Coach.All[v.Detail].Details.Contains("Rakiata"),"defence options");Show("details");
     v.Click(87);Check(v.Detail<0&&d.Missing(4)==8,"claim in details");
 });
+Group("Saved progress and step order",()=>{
+    var path=Path.Combine(output,"damaged.json");
+    File.Delete(path+".unreadable");File.WriteAllText(path,"{\"Saves\":{\"Oak\":{\"Do");
+    var d=Coach.Load(path);Check(d.SaveError,"damaged save reported");
+    d.Toggle(3);d.Save(path);
+    Check(!d.SaveError && Coach.Load(path).P.Done.SetEquals([3]),"new progress saved");
+    Check(File.ReadAllText(path+".unreadable").Contains("Oak"),"unreadable progress kept");
+    d.Save(path);Check(File.ReadAllText(path+".unreadable").Contains("Oak"),"second save leaves the copy");
+    var halls=Coach.All.Where(o=>o.Zone=="Halls of the Dead").ToArray();
+    var walk=new Coach();walk.Jump(halls[0].Id);walk.Toggle(halls[1].Id);
+    Check(walk.Next()==halls[2].Action,"next skips a confirmed step");
+    walk.Toggle(halls[0].Id);Check(walk.Current==halls[2],"confirming moves to an open step");
+    walk.Move(-1);Check(walk.Current==halls[1],"Back still visits confirmed steps");
+    walk.Jump(Coach.All.Last().Id);walk.Toggle(Coach.All.Last().Id);Check(walk.Current==Coach.All.Last(),"last step stays");
+});
+Group("Area names from the log",()=>{
+    foreach(var (mode,zone) in new[]{(1,"Mud Burrow"),(0,"Hunting Grounds"),(0,"Keth")}){
+        var d=new Coach{Mode=mode};d.Enter(zone);
+        Check(!d.Paused && d.P.Cursor==0,"guide stays up in "+zone);
+        d.Enter("Shoreline Hideout");Check(d.Paused,"hideout still pauses");
+    }
+    var alias=new Coach{Mode=2};alias.Enter("Root Hollow");
+    Check(alias.Current.Zone=="The Grim Tangle" && Coach.Norm(alias.Zone)==Coach.Norm(alias.Current.Zone),"Root Hollow belongs to its stop");
+    alias.Jump(3);alias.Enter("Root Hollow");Check(alias.P.Cursor==3,"repeated area keeps the chosen step");
+    var file=Path.Combine(output,"areas.txt");
+    const string start="[INFO Client 2] [SCENE] Set Source [Clearfell]\n";
+    foreach(string line in new[]{"[DEBUG Client 2] Generating level 65 area \"HideoutShoreline\" with seed 1\n","[INFO Client 2] [SCENE] Set Source [Act 6]\n"}){
+        File.WriteAllText(file,start+line);
+        Check(new LogReader().Tail(file,"Oak").Zone=="Clearfell","not an area: "+line);
+    }
+});
+Group("Quest hints name the current step",()=>{
+    foreach(var step in Coach.All){
+        var d=new Coach{Hints=true,Mode=2};d.Enter(step.Zone);d.Jump(step.Id);
+        d.Observe(["Someone defeated","Quest complete","Quest finished","Reward claimed","Someone slain"]);
+        Check(d.Hint=="","generic message on step "+step.Id);
+    }
+    var clear=new Coach{Hints=true};clear.Enter("Clearfell");
+    clear.Observe(["Rust King defeated"]);Check(clear.Hint=="","another boss");
+    clear.Observe(["Beira defeated"]);Check(clear.Hint!="","the right boss");
+    foreach(var (zone,boss) in new[]{("The Red Vale","Rust King"),("The Spires of Deshar","Tor Gul"),("Oriath Harbour","Odyg"),("Estate of the High Templar","Siro"),("The Procession Hall","Nero")}){
+        var d=new Coach{Hints=true,Mode=2};var step=Coach.All.Single(o=>o.Zone==zone && o.Action.Contains(boss));
+        d.Enter(zone);d.Jump(step.Id);
+        d.Observe(["Neronian Guard defeated","Draven slain"]);Check(d.Hint=="","not "+boss);
+        d.Observe([boss+" defeated"]);Check(d.Hint!="","short name "+boss);
+    }
+    var mists=new Coach{Hints=true};mists.Enter("Freythorn");mists.Jump(Coach.All.Single(o=>o.Action.Contains("King in the Mists")).Id);
+    mists.Observe(["Rust King defeated"]);Check(mists.Hint=="","another king");
+    mists.Observe(["The King in the Mists defeated"]);Check(mists.Hint!="","King in the Mists");
+});
+Group("Price rounding, missing rates and client version",()=>{
+    var q=known with{DivineRate=null,ExaltedRate=.05m};
+    foreach(var (amount,label) in new[]{(999.4m,"999"),(999.6m,"1k"),(1000m,"1k"),(999949m,"999.9k"),(999960m,"1m"),(1000000m,"1m")})
+        Check(Renderer.FormatPrice(amount,q,false).label==label,"label "+amount);
+    using var ui=new Renderer{Mode=CurrencyMode.Divine};
+    Check(ui.Arrange(new Result(1920,1080,"test",[new Hit(new(300,300,150,16),SourceKind.Title,"x",q,null)]),at).Single().Label=="—","no unit after a missing price");
+    var api=new SimulatedNetwork();
+    using var m=new Market(folder+"-agent","Standard",api);m.Refresh(default).GetAwaiter().GetResult();
+    Check(api.Agent.StartsWith("ExileAssist-F9/"+typeof(SimulatedNetwork).Assembly.GetName().Version!.ToString(3)+" "),"running version sent");
+    const string setting="EXILEASSIST_PUBLIC_CONTACT";
+    var contact=Environment.GetEnvironmentVariable(setting);
+    try{Environment.SetEnvironmentVariable(setting,"abc@example.org\n");using var safe=new Market(folder+"-contact","Standard",new SimulatedNetwork());Check(safe.Snapshot.Count==0,"contact with a line break ignored");}
+    finally{Environment.SetEnvironmentVariable(setting,contact);}
+    using var slow=new Market(folder+"-slow","Standard",new SimulatedNetwork{Busy=true,Wait=TimeSpan.FromDays(4000)});
+    slow.Refresh(default).GetAwaiter().GetResult();
+    Check(slow.RetryAfter>DateTimeOffset.UtcNow.AddHours(23) && slow.RetryAfter<=DateTimeOffset.UtcNow.AddHours(24),"retry wait is at most a day");
+    ui.Mode=CurrencyMode.Auto;
+    float Tall(DateTimeOffset when)=>ui.Arrange(new Result(1920,1080,"test",[new Hit(new(300,300,54,54),SourceKind.Cell,"Greater x",known with{At=when,Feed="Currency"},null)]),at).Single().Bounds.H;
+    Check(Tall(at)==Tall(at.AddHours(-3)),"older unit price keeps its size");
+});
+Group("First pin after a focus change and closest pin",()=>{
+    const int w=1920,h=1080;
+    var pixels=new byte[w*h*4];var random=new Random(4);
+    for(int n=0;n<60;n++){
+        int x=random.Next(w/8,w*7/8),y=random.Next(h/5,h*4/5);bool flat=n%2==0;
+        for(int k=0;k<60;k++)for(int t=0;t<2;t++){
+            int i=((y+(flat?t:k))*w+x+(flat?k:t))*4;
+            pixels[i]=180;pixels[i+1]=130;pixels[i+2]=140;
+        }
+    }
+    var map=new MapMemory(w,h);map.Suspend();map.Update(pixels);
+    Check(map.Add(800,500,pixels)=="","first pin after a pause");
+    int r=MapPin.Radius(h);
+    Check(map.Add(802+r,500,pixels)=="" && map.Add(800+r,500,pixels)=="Chaos","close pins");
+    Check(map.Tier(0)==CurrencyMode.Exalted && map.Tier(1)==CurrencyMode.Chaos,"closest pin changes colour");
+    Check(map.Add(800,501+r,pixels)=="" && map.Count==3,"outside the reach is a new pin");
+});
 if(Environment.GetEnvironmentVariable("HIDEOUT") is string hideout)Group("Map points without icons",()=>{
     var pic=Frame.Load(hideout);
     int w=pic.W,h=pic.H;
@@ -834,9 +921,11 @@ sealed class SimulatedNetwork : HttpMessageHandler
     public int Hits,High,Tags;
     int running;
     public bool Fail,Busy;
+    public string Agent="";
+    public TimeSpan Wait=TimeSpan.FromMinutes(10);
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token)
     {
-        Interlocked.Increment(ref Hits);
+        Interlocked.Increment(ref Hits);Agent=request.Headers.UserAgent.ToString();
         if(request.Headers.Contains("If-None-Match"))Interlocked.Increment(ref Tags);
         int active=Interlocked.Increment(ref running);
         lock(this)High=Math.Max(High,active);
@@ -845,7 +934,7 @@ sealed class SimulatedNetwork : HttpMessageHandler
             await Task.Delay(2,token);
             if(Fail)throw new HttpRequestException("test offline");
             var res=new HttpResponseMessage(Busy?System.Net.HttpStatusCode.TooManyRequests:System.Net.HttpStatusCode.NotModified);
-            if(Busy)res.Headers.RetryAfter=new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromMinutes(10));
+            if(Busy)res.Headers.RetryAfter=new System.Net.Http.Headers.RetryConditionHeaderValue(Wait);
             return res;
         }
         finally{Interlocked.Decrement(ref running);}

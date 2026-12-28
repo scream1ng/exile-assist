@@ -149,7 +149,7 @@ public sealed class MapMemory
     public void Suspend(){aligned=steady=false;misses=4;vx=vy=0;}
     public void Update(byte[] pixels){
         latest=Extract(pixels);
-        if(slots.Count==0){aligned=true;return;}
+        if(slots.Count==0){aligned=true;misses=0;return;}
         bool locked=false;
         if(latest.Length>=9&&views.Count>0){
             var ordered=views.OrderBy(Distance).ToArray();
@@ -181,7 +181,9 @@ public sealed class MapMemory
     }
     public string Add(int px,int py,byte[] pixels){
         if(!aligned||misses!=0)return "Find map first";
-        int i=slots.FindIndex(s=>Math.Abs(s.X+x-px)<=MapPin.Radius(h)&&Math.Abs(s.Y+y-py)<=MapPin.Radius(h));
+        int Reach(Slot s)=>Math.Max(Math.Abs(s.X+x-px),Math.Abs(s.Y+y-py));
+        int i=slots.Count==0?-1:Enumerable.Range(0,slots.Count).MinBy(n=>Reach(slots[n]));
+        if(i>=0 && Reach(slots[i])>MapPin.Radius(h))i=-1;
         if(i>=0){
             var tier=(CurrencyMode)(((int)slots[i].Tier+1)%3);
             slots[i]=slots[i] with {Tier=tier};
