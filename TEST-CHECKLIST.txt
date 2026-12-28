@@ -1,3 +1,9 @@
+0.8.11 Progress, areas, prices and pins
+Confirm a later campaign step first, then the current one. The guide moves to the next open step.
+Enter Mud Burrow on the Recommended route. The guide stays up. It hides in a hideout.
+Alt+Tab away and back, open the large map and press F10. The first pin appears.
+Place two close pins and press F10 nearer the second one. Only that pin changes colour.
+
 0.8.10 Last tall recipe
 Open a Runeshape list that ends with a two-line recipe and press F9. Its gold rune shows a tier too.
 
