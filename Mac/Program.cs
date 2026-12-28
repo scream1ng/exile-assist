@@ -239,7 +239,7 @@ internal static partial class Program
                 if(token.IsCancellationRequested||pending!=job||market!=source)return;
                 pending=null;
                 if(!shown||session.Foreground!=t)return;
-                if(result==null){scanStatus=failure!;return;}
+                if(result==null){Fail(t,failure!);return;}
                 renderer.LastScan=result.Info;
                 guide.Data.Observe(result.QuestLines);
                 displayed=result.Reprice(source.Snapshot);
@@ -249,8 +249,23 @@ internal static partial class Program
         catch(OperationCanceledException){}
         catch(Exception e){
             Console.Error.WriteLine(e);
-            Dispatch(()=>{if(pending==job){pending=null;scanStatus="Scan failed";}});
+            Dispatch(()=>{if(pending==job){pending=null;Fail(t,"Scan failed");}});
         }
+    }
+    // The scan ends but its layer stays up with the reason until Esc, a click or the usual timeout.
+    static void Fail(Target t,string status)
+    {
+        if(!shown||session.Foreground!=t)return;
+        long now=Environment.TickCount64;
+        session.Dismiss();session.ShowNotice(now);
+        noticeUntil=0;scanStatus=status;
+        var (title,detail)=status switch{
+            "Allow recording"=>("Scan needs Screen Recording","Allow Exile Assist in System Settings → Privacy & Security, then reopen it."),
+            "Capture failed"=>("Couldn't see the game window","Press "+session.KeyName+" to try again."),
+            _=>("Scan failed","Press "+session.KeyName+" to try again.")};
+        float k=Math.Clamp(Math.Min(t.Width/1920f,t.Height/1080f),.67f,2.6f);
+        using var image=renderer.Notice(k,title,detail);
+        Layer(Prices,image,(t.Width-image.Width)/2,(int)(80*k));
     }
 
     // Settings window. The control numbers belong to GuideView and Renderer.
