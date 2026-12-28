@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds "Mac/dist/Exile Assist.app". Needs the .NET SDK in global.json, Apple's command line tools
-# and Homebrew's tesseract. macOS asks for Screen Recording again after each build.
+# and Homebrew's tesseract. Run Mac/signing.sh once first, or macOS asks for Screen Recording again after each build.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 app="$here/dist/Exile Assist.app"
@@ -48,6 +48,8 @@ cp "$icons/icon_32x32.png" "$icons/icon_16x16@2x.png"
 iconutil -c icns "$icons" -o "$app/Contents/Resources/App.icns"
 rm -r "$(dirname "$icons")"
 codesign --force -s - "$bin"/*.dylib 2>/dev/null
-codesign --force -s - "$app"
+identity=$(security find-identity -p codesigning | awk '/"Exile Assist Local Signing"/&&!id{id=$2} END{print id}')
+[ -n "$identity" ] || echo "No signing certificate, so macOS will ask for Screen Recording again. Run Mac/signing.sh to stop that."
+codesign --force --timestamp=none -s "${identity:--}" "$app"
 codesign --verify --strict --deep "$app"
 echo "Built $app"

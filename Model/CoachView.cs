@@ -99,6 +99,16 @@ public sealed partial class Renderer
         Text(c,right,start+50+leftWidth,47,13,Ink(to.ToLowerInvariant()),limit:108);
         Sprite(c,to.ToLowerInvariant(),null,new(start+56+leftWidth+rightWidth,37,20,20));
     }
+    public SKBitmap Notice(float k,string title,string detail)
+    {
+        const int w=586,h=66;
+        var image=Surface(k,w,h);
+        using var c=new SKCanvas(image);c.Clear(SKColors.Transparent);c.Scale(k);
+        Box(c,new(0,0,w,h),7,"#F9090D11",Gold,1.5f);
+        Text(c,title,w/2f,22,16,Gold,SKTextAlign.Center,limit:w-32);
+        Text(c,detail,w/2f,46,13.5f,White,SKTextAlign.Center,false,w-32);
+        return image;
+    }
     public SKBitmap Strip(float k,Coach d,bool top,string status,string key,bool compact=false,
         bool scanning=false,ExchangeRates? rates=null,bool cached=false)
     {
