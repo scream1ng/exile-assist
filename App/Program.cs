@@ -113,6 +113,7 @@ internal sealed partial class Controller:IDisposable
         pinKey=new(k=>Native.Bind(layer.Handle,PinId,k),()=>Native.UnregisterHotKey(layer.Handle,PinId));
         bar=new LayerWindow(WindowMessage);coachLayer=new LayerWindow(WindowMessage);
         act=new(k=>Native.Bind(layer.Handle,ActId,k),()=>Native.UnregisterHotKey(layer.Handle,ActId));
+        done=new(k=>Native.Bind(layer.Handle,DoneId,k),()=>Native.UnregisterHotKey(layer.Handle,DoneId));
         currency=new(k=>Native.Bind(layer.Handle,CurrencyID,k),()=>Native.UnregisterHotKey(layer.Handle,CurrencyID));
         settings=new(k=>Native.Bind(layer.Handle,SettingsID,k),()=>Native.UnregisterHotKey(layer.Handle,SettingsID));
         scan=new(k=>Native.Bind(layer.Handle,ScanID,k),()=>Native.UnregisterHotKey(layer.Handle,ScanID));
@@ -325,6 +326,7 @@ internal sealed partial class Controller:IDisposable
         if(wp==ClearId && key==0x7A && clearKey.Active==key){BeginPress(target);return 0;}
         if(wp==DismissID && key==Session.Escape){Dismiss();return 0;}
         if(wp==CurrencyID && key==0x75 && currency.Active==key){ChangeCurrency(target);return 0;}
+        if(wp==DoneId && key==0x73 && done.Active==key){if(guide.Data.Finish(Environment.TickCount64))guide.Data.Save(CampaignFile);return 0;}
         bool checklist=wp==ActId && key==0x74 && act.Active==key;
         if(checklist || wp==SettingsID && key==0x77 && settings.Active==key)
         {

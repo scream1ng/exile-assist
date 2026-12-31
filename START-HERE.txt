@@ -72,7 +72,9 @@ Keep the previous folder to switch back. This ZIP is unsigned.
    The app reads the latest area from the log and follows new zone names.
    The top strip is click-through. Change size, background and collapse
    behaviour in F8 > Appearance. Non-campaign areas pause the coach.
-4. Use F5 to open the route. Click a row to set your current objective.
+4. Press F4 when you finish the step on screen. Press it again within five
+   seconds to undo. F4 is only reserved while the guide is showing.
+   Use F5 to open the route. Click a row to set your current objective.
    Click its square to confirm or undo. Skip advances without confirming.
    Current returns to the selected step. Choose Permanent Bonuses to see
    all six act totals, regardless of route. Click Unconfirmed only to
@@ -86,7 +88,7 @@ Keep the previous folder to switch back. This ZIP is unsigned.
    side objectives, not every possible encounter. Some acts allow other orders.
 6. Quest hints are experimental and off by default. Enabling them reads the
    upper-right quest region roughly every six seconds while the coach shows
-   and checks F9 scans. A possible match prompts you to confirm in F5.
+   and checks F9 scans. A possible match prompts you to confirm with F4.
    It cannot prove a boss died or a reward was collected.
 7. Test a town portal, a different act and a restart. If tracking is wrong,
    report only your zone, expected step and the step shown. Do not share
@@ -98,7 +100,7 @@ OCR are processed locally. The log reader reads the recent tail and new
 lines. The campaign needs no game account, Chrome or cloud AI.
 
 PRICE CHECK
-1. Exit any earlier version from its teal tray icon. Close other F5, F6, F8 or F9 tools. In particular,
+1. Exit any earlier version from its teal tray icon. Close other F4, F5, F6, F8 or F9 tools. In particular,
    Exiled Exchange 2 can bind F9 to /exit, which can log you out of the game.
 2. Extract the entire ZIP to a new local folder. Keep the OCR folder next
    to ExileAssist-F9.exe. Run that executable as a normal Windows user.
@@ -138,7 +140,7 @@ when the stack count could not be read in total mode.
 
 F8 or Esc closes the menu. F9 closes it and captures one new view. Only menus and the
 checklist accept clicks. Price labels pass clicks through. Close other tools
-using F5, F6, F8 or F9 before testing. These keys are reserved while the game has
+using F4, F5, F6, F8 or F9 before testing. These keys are reserved while the game has
 focus. The tray menu still controls league selection, scan key and exit.
 
   ?       Uncertain identity or tier. Hover the item and press F9 again.

@@ -28,6 +28,7 @@ Use **F8 → Check for updates**, or extract the full ZIP and run **ExileAssist-
 
 | Shortcut | In game |
 | --- | --- |
+| F4 | Tick off the step on screen. Press again within five seconds to undo |
 | F5 | Open the campaign checklist |
 | F10 | Pin or change a marker colour |
 | Tap F11 | Remove the pin under the cursor |

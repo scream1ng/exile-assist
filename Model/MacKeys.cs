@@ -6,7 +6,7 @@ namespace ExileAssist;
 public static class MacKeys
 {
     static readonly bool mac=OperatingSystem.IsMacOS();
-    static readonly Regex key=new(@"\bF(5|6|7|8|9|10|11)\b",RegexOptions.Compiled);
+    static readonly Regex key=new(@"\bF(4|5|6|7|8|9|10|11)\b",RegexOptions.Compiled);
     static readonly Dictionary<string,string> phrases=new(){
         ["Run ExileAssist-F9.exe to start the overlay again."]="Open Exile Assist to start the overlay again.",
         ["Exiled Exchange 2 can run /exit when you press F9."]="Another app may already use ⌘9.",
