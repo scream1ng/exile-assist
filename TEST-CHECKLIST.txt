@@ -1,3 +1,10 @@
+0.8.12 Guide, keys and top bar
+Press F4 on a campaign step. The guide moves to the next step.
+Press F6 in game. Nothing from Exile Assist should happen.
+Press F8, change the currency in Prices, then scan with F9.
+Check that the guide panel sits just above the experience bar.
+Travel to town and back twice in one area. The guide keeps its place.
+
 0.8.11 Progress, areas, prices and pins
 Confirm a later campaign step first, then the current one. The guide moves to the next open step.
 Enter Mud Burrow on the Recommended route. The guide stays up. It hides in a hideout.
