@@ -716,6 +716,13 @@ Group("Area names from the log",()=>{
         Check(!d.Paused && d.P.Cursor==0,"guide stays up in "+zone);
         d.Enter("Shoreline Hideout");Check(d.Paused,"hideout still pauses");
     }
+    // A town trip halfway through an area must not use up the visit that follows it.
+    var trip=new Coach();
+    foreach(string zone in new[]{"The Riverbank","Clearfell Encampment","Clearfell","The Grelwood","Clearfell Encampment","The Grelwood","The Red Vale","Clearfell Encampment"})trip.Enter(zone);
+    Check(trip.Current.Action.Contains("runed spikes"),"first return to town");
+    trip.Enter("The Red Vale");Check(trip.Current.Zone=="The Red Vale","back to finish the area");
+    trip.Enter("Clearfell Encampment");Check(trip.Current.Action.Contains("runed spikes"),"second return to town");
+    trip.Enter("The Grelwood");Check(trip.Current.Action.Contains("place the spikes"),"on to the tree");
     var alias=new Coach{Mode=2};alias.Enter("Root Hollow");
     Check(alias.Current.Zone=="The Grim Tangle" && Coach.Norm(alias.Zone)==Coach.Norm(alias.Current.Zone),"Root Hollow belongs to its stop");
     alias.Jump(3);alias.Enter("Root Hollow");Check(alias.P.Cursor==3,"repeated area keeps the chosen step");
