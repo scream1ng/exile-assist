@@ -271,7 +271,6 @@ public sealed partial class Renderer
             _ when m.StartsWith("Waiting")=>"Loading prices",
             _ when m.StartsWith("Tier")=>"Check tier",
             _ when m.StartsWith("Checking")=>"Scanning",
-            _ when m.StartsWith("F6")=>Mode.ToString(),
             _=>"Scan failed"};
         if(Minimum>0 && scan.Hits.Any(x=>!x.Selected) && !scan.Hits.Any(x=>!x.Selected && Passes(x,now)))return "Below "+FloorLabel;
         return "";

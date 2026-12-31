@@ -46,9 +46,6 @@ public sealed class Coach
     public bool SaveError,Paused;
     bool unread;
     public int Revision;
-    // The step just ticked with the one-press key, while it can still be undone.
-    public int Ticked=-1;
-    long undoUntil;
     [System.Text.Json.Serialization.JsonIgnore] public Progress P=>Saves[Profile];
     [System.Text.Json.Serialization.JsonIgnore] public Objective Current=>All[P.Cursor];
     public IEnumerable<Objective> Route()=>All.Where(o=>o.Mode<=Mode);
@@ -89,17 +86,17 @@ public sealed class Coach
     {
         name=name.Trim();if(name.Length is 0 or >40)return;
         Profile=Saves.Keys.FirstOrDefault(k=>k.Equals(name,StringComparison.OrdinalIgnoreCase))??name;
-        Saves.TryAdd(Profile,new());Zone=Hint="";Ticked=-1;Paused=false;Adjust();Revision++;
+        Saves.TryAdd(Profile,new());Zone=Hint="";Paused=false;Adjust();Revision++;
     }
     public void Adjust()
     {
         if(Current.Mode>Mode)P.Cursor=(Route().FirstOrDefault(x=>x.Id>P.Cursor)??Route().Last()).Id;
-        Hint="";Ticked=-1;Revision++;
+        Hint="";Revision++;
     }
     public void Jump(int id)
     {
         if(id<0||id>=All.Length||All[id].Mode>Mode)return;
-        P.Manual=true;P.Cursor=id;Hint="";Ticked=-1;Paused=false;Revision++;
+        P.Manual=true;P.Cursor=id;Hint="";Paused=false;Revision++;
     }
     public void Move(int dir)
     {
@@ -107,7 +104,6 @@ public sealed class Coach
     }
     public void Toggle(int id)
     {
-        Ticked=-1;
         if(!P.Done.Add(id))P.Done.Remove(id);
         else if(P.Cursor==id){
             if(Upcoming() is {} open)Jump(open.Id);else Move(1);
@@ -115,15 +111,11 @@ public sealed class Coach
         Revision++;
     }
     [System.Text.Json.Serialization.JsonIgnore] public bool Away=>Zone!="" && Norm(Zone)!=Norm(Current.Zone);
-    // One press ticks the step on screen. Undo takes the last one back for five seconds.
-    public bool Finish(long now)
+    // One press ticks the step on screen.
+    public bool Finish()
     {
-        Expire(now);
-        if(!Enabled||Paused)return false;
-        if(Away||P.Done.Contains(Current.Id))return false;
-        int step=Current.Id;Toggle(step);
-        Ticked=step;undoUntil=now+5000;
-        return true;
+        if(!Enabled||Paused||Away||P.Done.Contains(Current.Id))return false;
+        Toggle(Current.Id);return true;
     }
     // The game log says when passive points arrive, so nobody has to tick those rewards.
     public void Claim(string zone)
@@ -136,15 +128,8 @@ public sealed class Coach
         bool move=Current.Stop==got.Stop && Current.Id<=got.Id;
         foreach(var o in Route().Where(o=>o.Stop==got.Stop && o.Id<=got.Id && o.Mode==got.Mode))P.Done.Add(o.Id);
         if(move){P.Cursor=got.Id;if(Upcoming() is {} next)Jump(next.Id);}
-        Ticked=-1;Hint="";Revision++;
+        Hint="";Revision++;
     }
-    public bool Undo(long now)
-    {
-        Expire(now);
-        if(!Enabled||Paused||Ticked<0)return false;
-        int id=Ticked;P.Done.Remove(id);Jump(id);return true;
-    }
-    public void Expire(long now){if(Ticked>=0 && now>=undoUntil){Ticked=-1;Revision++;}}
     Objective? Open(int after)=>Route().FirstOrDefault(x=>x.Id>after && !P.Done.Contains(x.Id));
     // Areas that can be done in any order.
     static readonly (string[] Zones,string Outside,string Name)[] Groups=[
@@ -181,7 +166,7 @@ public sealed class Coach
         string key=Norm(zone);
         if(key.Length==0 || key is "unknown" or "null" or "atlas" or "worldmap")return;
         if(Plain(zone)==Plain(Zone))return;
-        Zone=zone;Hint="";Ticked=-1;Revision++;
+        Zone=zone;Hint="";Revision++;
         var found=Route().Where(o=>Norm(o.Zone)==key).ToArray();
         // Keep the guide up in campaign areas that the chosen route skips.
         Paused=!All.Any(o=>Norm(o.Zone)==key);
@@ -240,7 +225,7 @@ public sealed class LogReader
     public Batch Tail(string path,string profile)
     {
         try{
-            if(string.IsNullOrEmpty(path))return new(null,"",0,"F3 · Select Client.txt");
+            if(string.IsNullOrEmpty(path))return new(null,"",0,"F8 · Select Client.txt");
             using var f=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete);
             var stamp=File.GetCreationTimeUtc(path);
             bool reset=file!=path || OperatingSystem.IsWindows() && stamp!=created || f.Length<pos || f.Length-pos>2097152;

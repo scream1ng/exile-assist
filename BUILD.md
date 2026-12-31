@@ -23,11 +23,11 @@ Replay uses the saved catalogue. The developer checks use QA_EXPECTED=1 for name
 
 ## Price display
  
-F6 cycles display units and reprices the current results without another capture. Rewards.cs finds pale parchment rows and reads names and quantities separately for each reward. Runeshape labels always use stack totals. REWARD_QA=1 enables reward checks for the three original test fixtures.
+Rewards.cs finds pale parchment rows and reads names and quantities separately for each reward. Runeshape labels always use stack totals. REWARD_QA=1 enables reward checks for the three original test fixtures.
 
 Runeshapes.cs marks the runes that carry over. It fits the rune frames in each row, finds the gold-bordered slots and takes the rune names from Data/Runeshapes.tsv (reward label, then runes in slot order). The symbols themselves are not recognised. The table comes from the PoE2DB combinations index and follows the order of cases 1–324 in Replay/Rewards.tsv. Update both together.
 
-F3 opens a non-activating settings window drawn by Model/Menu.cs. F9 closes it before capturing the game. The display currency and inventory preference are stored in %LOCALAPPDATA%/ExileAssist/F9/display.txt. Cards.cs finds repeating selector borders and reads a cell at a time. Recognised cards reuse the original item icon and quantity, then draw the complete name and a per-item price inside the card. The price layer uses the unrounded stack value for unit selection. Each quote carries its own Divine and Exalted exchange rates. Replay uses the recorded catalogue timestamp for reproducible pricing. QA_BOARD=1 exports a compact sample of the matched cells from a replay.
+F8 opens a non-activating settings window drawn by Model/Menu.cs. F9 closes it before capturing the game. The display currency and inventory preference are stored in %LOCALAPPDATA%/ExileAssist/F9/display.txt. Cards.cs finds repeating selector borders and reads a cell at a time. Recognised cards reuse the original item icon and quantity, then draw the complete name and a per-item price inside the card. The price layer uses the unrounded stack value for unit selection. Each quote carries its own Divine and Exalted exchange rates. Replay uses the recorded catalogue timestamp for reproducible pricing. QA_BOARD=1 exports a compact sample of the matched cells from a replay.
 
 ## Runtime design
 

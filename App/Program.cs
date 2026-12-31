@@ -64,7 +64,7 @@ internal static class Program
 
 internal sealed partial class Controller:IDisposable
 {
-    const int ScanID=211, DismissID=212,SettingsID=213,CurrencyID=214;
+    const int ScanID=211, DismissID=212,SettingsID=213;
     readonly Application app;
     readonly Renderer renderer=new();
     readonly QuickMenu quick;
@@ -74,9 +74,7 @@ internal sealed partial class Controller:IDisposable
     readonly Forms.ContextMenuStrip menu=new();
     readonly Forms.ToolStripMenuItem status=new(){Enabled=false},keys=new("Scan key"),leagues=new("League");
     readonly DispatcherTimer pulse,refreshClock;
-    readonly Binding scan,escape,settings,currency;
-    bool warnedCurrency;
-    long noticeUntil;
+    readonly Binding scan,escape,settings;
     Target? settingsTarget;
     bool warnedMenu;
     readonly Icon icon;
@@ -114,8 +112,6 @@ internal sealed partial class Controller:IDisposable
         bar=new LayerWindow(WindowMessage);coachLayer=new LayerWindow(WindowMessage);
         act=new(k=>Native.Bind(layer.Handle,ActId,k),()=>Native.UnregisterHotKey(layer.Handle,ActId));
         done=new(k=>Native.Bind(layer.Handle,DoneId,k),()=>Native.UnregisterHotKey(layer.Handle,DoneId));
-        undo=new(k=>Native.Bind(layer.Handle,UndoId,k),()=>Native.UnregisterHotKey(layer.Handle,UndoId));
-        currency=new(k=>Native.Bind(layer.Handle,CurrencyID,k),()=>Native.UnregisterHotKey(layer.Handle,CurrencyID));
         settings=new(k=>Native.Bind(layer.Handle,SettingsID,k),()=>Native.UnregisterHotKey(layer.Handle,SettingsID));
         scan=new(k=>Native.Bind(layer.Handle,ScanID,k),()=>Native.UnregisterHotKey(layer.Handle,ScanID));
         escape=new(k=>Native.Bind(layer.Handle,DismissID,k),()=>Native.UnregisterHotKey(layer.Handle,DismissID));
@@ -133,7 +129,7 @@ internal sealed partial class Controller:IDisposable
         tray=new Forms.NotifyIcon {Icon=icon,ContextMenuStrip=menu,Text="Exile Assist "+Program.Running+" · F9"};
         menu.Renderer=new TrayStyle();
         menu.ShowImageMargin=false;menu.ShowCheckMargin=true;
-        menu.Items.Add(new Forms.ToolStripMenuItem("Exile Assist   v"+Program.DisplayVersion+"      F3 in game"){Enabled=false});
+        menu.Items.Add(new Forms.ToolStripMenuItem("Exile Assist   v"+Program.DisplayVersion+"      F8 in game"){Enabled=false});
         menu.Items.Add(status);
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add(leagues);
@@ -242,9 +238,9 @@ internal sealed partial class Controller:IDisposable
     {
         tray.Visible=true;SaveDisplay();Watch();pulse.Start();Refresh();refreshClock.Start();updateTimer.Start();
         if(!File.Exists(OptOut))CheckRelease(false);
-        if(updated && !conflictReported)Tip("Updated to v"+Program.Running,"Exile Assist restarted. The menu key is now F3 instead of F8, so the game can use F8 for screenshots.");
+        if(updated && !conflictReported)Tip("Updated to v"+Program.Running,"Exile Assist restarted. Press F8 in game to see the installed version.");
         else if(!conflictReported)Tip("Exile Assist "+Program.Running+" · "+market.League,
-            "Close Exiled Exchange 2 if F9 runs /exit. Hover an item in PoE 2 and press F9 once. F3 opens settings. F6 changes currency.");
+            "Close Exiled Exchange 2 if F9 runs /exit. Hover an item in PoE 2 and press F9 once. F8 opens settings and currency.");
     }
     void Tip(string title,string message,bool warn=false)=>tray.ShowBalloonTip(6500,title,message,warn?Forms.ToolTipIcon.Warning:Forms.ToolTipIcon.Info);
     static void Warning()=>MessageBox.Show(
@@ -261,21 +257,6 @@ internal sealed partial class Controller:IDisposable
                 File.WriteAllLines(Path.Combine(folder,"pricing.txt"),renderer.Preferences());}
             catch(Exception e)when(e is IOException or UnauthorizedAccessException){Tip("Settings","Saved for this session only.",true);}
     }
-    void ChangeCurrency(Target target)
-    {
-        renderer.Cycle();
-        SaveDisplay();
-        if(settingsTarget.HasValue){quick.Invalidate();return;}
-        if(!shown)
-        {
-            shown=true;
-            escape.Want(Session.Escape);
-            mouse=Native.MouseDismissal(layer.Handle);
-        }
-        session.ShowNotice(Environment.TickCount64);
-        noticeUntil=Environment.TickCount64+1350;
-        Paint(target,displayed??new Result(target.Width,target.Height,market.League,[]));
-    }
     void Watch()
     {
         if(stopped||dialog)return;
@@ -289,17 +270,8 @@ internal sealed partial class Controller:IDisposable
         var active=win!=0 && knownGame?Native.Bounds(win):null;
         session.Focus(active,now);
         if(shown && !session.Visible || settingsTarget.HasValue && settingsTarget!=active)Dismiss();
-        currency.Want(active.HasValue?0x75:0);
-        if(currency.Failed && !warnedCurrency){warnedCurrency=true;Tip("F6 unavailable","Another app has reserved F6. Use F3 to change currency.",true);}
-        if(shown && noticeUntil>0 && now>=noticeUntil && active is Target current)
-        {
-            noticeUntil=0;
-            if(displayed!=null)Paint(current,displayed);
-            else if(pending==null)Dismiss();
-            else Paint(current,new Result(current.Width,current.Height,market.League,[],"Checking visible items…"));
-        }
-        settings.Want(active.HasValue?0x72:0);
-        if(settings.Failed && !warnedMenu){warnedMenu=true;Tip("F3 unavailable","Another app has reserved F3. F9 remains separate.",true);}
+        settings.Want(active.HasValue?0x77:0);
+        if(settings.Failed && !warnedMenu){warnedMenu=true;Tip("F8 unavailable","Another app has reserved F8. F9 remains separate.",true);}
         scan.Want(session.Foreground.HasValue?session.Key:0);
         if(scan.Failed && !conflictReported)
         {
@@ -326,11 +298,9 @@ internal sealed partial class Controller:IDisposable
         if(wp==PinId && key==0x79 && pinKey.Active==key){AddPin(target);return 0;}
         if(wp==ClearId && key==0x7A && clearKey.Active==key){BeginPress(target);return 0;}
         if(wp==DismissID && key==Session.Escape){Dismiss();return 0;}
-        if(wp==CurrencyID && key==0x75 && currency.Active==key){ChangeCurrency(target);return 0;}
-        if(wp==DoneId && key==0x73 && done.Active==key){if(guide.Data.Finish(Environment.TickCount64))guide.Data.Save(CampaignFile);return 0;}
-        if(wp==UndoId && key==0x71 && undo.Active==key){if(guide.Data.Undo(Environment.TickCount64))guide.Data.Save(CampaignFile);return 0;}
+        if(wp==DoneId && key==0x73 && done.Active==key){if(guide.Data.Finish())guide.Data.Save(CampaignFile);return 0;}
         bool checklist=wp==ActId && key==0x74 && act.Active==key;
-        if(checklist || wp==SettingsID && key==0x72 && settings.Active==key)
+        if(checklist || wp==SettingsID && key==0x77 && settings.Active==key)
         {
             bool closing=settingsTarget.HasValue && (guide.Tab==4)==checklist;
             guide.Tab=checklist?4:0;if(checklist)guide.Follow();
@@ -356,7 +326,6 @@ internal sealed partial class Controller:IDisposable
     void Paint(Target t,Result result)
     {
         if(!shown||!session.Visible||session.Foreground!=t||!Capture.Current(t)){Dismiss();return;}
-        if(noticeUntil>Environment.TickCount64)result=result with{Message="F6    ·    "+renderer.Mode};
         scanStatus=renderer.ScanStatus(result,DateTimeOffset.UtcNow);
         using var pixels=renderer.Live(result,icons.IsCompletedSuccessfully?icons.Result:null,DateTimeOffset.UtcNow);
         var frame=Frames.Copy(pixels);
@@ -419,7 +388,7 @@ internal sealed partial class Controller:IDisposable
     }
     void Dismiss()
     {
-        scanStatus="";noticeUntil=0;settingsTarget=null;quick.Hide();pending?.Cancel();pending=null;displayed=null;session.Dismiss();
+        scanStatus="";settingsTarget=null;quick.Hide();pending?.Cancel();pending=null;displayed=null;session.Dismiss();
         if(shown){shown=false;layer.ClearFrame();}
         pulse.Interval=TimeSpan.FromMilliseconds(100);escape.Want(0);
         if(mouse){Native.MouseDismissal(0);mouse=false;}
@@ -427,7 +396,7 @@ internal sealed partial class Controller:IDisposable
     public void Stop()
     {
         if(stopped)return;
-        stopped=true;clearKey.Want(0);pinKey.Want(0);ClearPin();act.Want(0);HideHud();FinishUpdate();refreshClock.Stop();prices.Cancel();pulse.Stop();currency.Want(0);settings.Want(0);scan.Want(0);
+        stopped=true;clearKey.Want(0);pinKey.Want(0);ClearPin();act.Want(0);HideHud();FinishUpdate();refreshClock.Stop();prices.Cancel();pulse.Stop();settings.Want(0);scan.Want(0);
         Dismiss();tray.Visible=false;
     }
     public void Dispose()

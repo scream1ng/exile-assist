@@ -17,8 +17,8 @@ internal static partial class Program
     static readonly SemaphoreSlim worker=new(1,1);
     static readonly Task<IconIndex> icons=Task.Run(()=>new IconIndex());
     static readonly Task<Ocr?> engine=Task.Run<Ocr?>(()=>{try{return new Ocr();}catch(Exception){return null;}});
-    static readonly Binding scan=Native.Key(Session.F9),escape=Native.Key(Session.Escape),settings=Native.Key(0x72),
-        currency=Native.Key(0x75),act=Native.Key(0x74),done=Native.Key(0x73),undo=Native.Key(0x71),pinKey=Native.Key(0x79),clearKey=Native.Key(0x7A);
+    static readonly Binding scan=Native.Key(Session.F9),escape=Native.Key(Session.Escape),settings=Native.Key(0x77),
+        act=Native.Key(0x74),done=Native.Key(0x73),pinKey=Native.Key(0x79),clearKey=Native.Key(0x7A);
     static readonly UpdateView update=new(version+" Mac",UpdatePhase.Idle);
     static CancellationTokenSource prices=new();
     static CancellationTokenSource? pending;
@@ -30,7 +30,6 @@ internal static partial class Program
     static object? current; // Boxed Target, readable from the worker threads.
     static bool shown,dialog;
     static string scanStatus="",menuKey="";
-    static long noticeUntil;
     static int hover=-1;
     static float factor=1;
     static Timer? clock;
@@ -137,14 +136,7 @@ internal static partial class Program
         session.Focus(active,now);
         if(shown && !session.Visible || settingsTarget.HasValue && settingsTarget!=active)Dismiss();
         int Want(int key)=>active.HasValue?key:0;
-        currency.Want(Want(0x75));settings.Want(Want(0x72));scan.Want(Want(session.Key));
-        if(shown && noticeUntil>0 && now>=noticeUntil && active is Target t)
-        {
-            noticeUntil=0;
-            if(displayed!=null)Paint(t,displayed);
-            else if(pending==null)Dismiss();
-            else Paint(t,Message(t,"Checking visible items…"));
-        }
+        settings.Want(Want(0x77));scan.Want(Want(session.Key));
         if(settingsTarget.HasValue)SyncSettings();
         PinFocus(active,now);TickGuide(active,now);
         string state=State(),key=state+market.League+session.Key+market.Choices.Length;
@@ -158,10 +150,8 @@ internal static partial class Program
         if(key==0x79){AddPin(t);return;}
         if(key==0x7A){BeginPress(t);return;}
         if(key==Session.Escape){Dismiss();return;}
-        if(key==0x75){ChangeCurrency(t);return;}
-        if(key==0x73){if(guide.Data.Finish(Environment.TickCount64))guide.Data.Save(CampaignFile);return;}
-        if(key==0x71){if(guide.Data.Undo(Environment.TickCount64))guide.Data.Save(CampaignFile);return;}
-        if(key is 0x74 or 0x72)
+        if(key==0x73){if(guide.Data.Finish())guide.Data.Save(CampaignFile);return;}
+        if(key is 0x74 or 0x77)
         {
             bool checklist=key==0x74,closing=settingsTarget.HasValue && (guide.Tab==4)==checklist;
             guide.Tab=checklist?4:0;
@@ -183,7 +173,7 @@ internal static partial class Program
     }
     static void Dismiss()
     {
-        scanStatus="";noticeUntil=0;pending?.Cancel();pending=null;displayed=null;session.Dismiss();
+        scanStatus="";pending?.Cancel();pending=null;displayed=null;session.Dismiss();
         if(settingsTarget.HasValue){settingsTarget=null;Native.ea_hide(Menu);}
         if(shown){shown=false;Native.ea_hide(Prices);}
         escape.Want(0);Native.Watch(false);
@@ -192,19 +182,9 @@ internal static partial class Program
     // Prices
     static Result Message(Target t,string text)=>new(t.Width,t.Height,market.League,[],text);
     static void Layer(int id,SKBitmap image,int x,int y)=>Native.ea_layer(id,image.GetPixels(),x,y,image.Width,image.Height);
-    static void ChangeCurrency(Target t)
-    {
-        renderer.Cycle();Save();
-        if(settingsTarget.HasValue){PaintMenu();return;}
-        if(!shown){shown=true;escape.Want(Session.Escape);Native.Watch(true);}
-        long now=Environment.TickCount64;
-        session.ShowNotice(now);noticeUntil=now+1350;
-        Paint(t,displayed??Message(t,""));
-    }
     static void Paint(Target t,Result result)
     {
         if(!shown||!session.Visible||session.Foreground!=t){Dismiss();return;}
-        if(noticeUntil>Environment.TickCount64)result=result with{Message="F6    ·    "+renderer.Mode};
         scanStatus=renderer.ScanStatus(result,DateTimeOffset.UtcNow);
         if(result.Hits.Count==0 && result.Runes.Count==0){Native.ea_hide(Prices);return;}
         using var pixels=renderer.Live(result,icons.IsCompletedSuccessfully?icons.Result:null,DateTimeOffset.UtcNow);
@@ -260,7 +240,7 @@ internal static partial class Program
         if(!shown||session.Foreground!=t)return;
         long now=Environment.TickCount64;
         session.Dismiss();session.ShowNotice(now);
-        noticeUntil=0;scanStatus=status;
+        scanStatus=status;
         var (title,detail)=status switch{
             "Allow recording"=>("Scan needs Screen Recording","Allow Exile Assist in System Settings → Privacy & Security, then reopen it."),
             "Capture failed"=>("Couldn't see the game window","Press "+session.KeyName+" to try again."),

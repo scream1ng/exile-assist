@@ -110,10 +110,10 @@ Group("Foreground, release, dismissal and stale results",()=>{
     s.Focus(game,1);
     Check(!s.Press('D',5),"D unbound");
     Check(s.Press(Session.F9,10) && s.Visible,"show");
-    s.ShowNotice(15);Check(s.ScanActive,"currency retains scan");
+    s.ShowNotice(15);Check(s.ScanActive,"message retains scan");
     Check(s.Press(Session.F9,20) && !s.Visible && !s.ScanActive,"repeat closes scan");
-    s.ShowNotice(21);Check(s.Visible && !s.ScanActive,"currency alone hides rates");
-    Check(s.Press(Session.F9,22) && s.ScanActive,"scan after currency notice");
+    s.ShowNotice(21);Check(s.Visible && !s.ScanActive,"message alone hides rates");
+    Check(s.Press(Session.F9,22) && s.ScanActive,"scan after a message");
     s.Focus(game,12010);Check(s.Visible,"new scan lifetime");
     s.Focus(game,12022);Check(!s.Visible && !s.ScanActive,"timeout");
     s.Press(Session.F9,12040);Check(s.Press(Session.Escape,12060) && !s.Visible,"Esc");
@@ -257,7 +257,7 @@ Group("Auto unit thresholds, saved rates and unrounded stack values",()=>{
     Check(Renderer.ConvertPrice(1m,sample with{ExaltedRate=null},CurrencyMode.Exalted).label=="—","missing rate");
     foreach(var next in new[]{CurrencyMode.Exalted,CurrencyMode.Chaos,CurrencyMode.Divine,CurrencyMode.Auto})
     {
-        ui.Cycle();Check(ui.Mode==next,"F6 currency rotation");
+        ui.Choose((int)next);Check(ui.Mode==next,"menu currency choice");
     }
     var reward=new Result(1000,700,"test",[new Hit(new(350,185,300,30),SourceKind.Reward,"sample",sample with{Chaos=.135m},3)]);
     ui.StackTotals=false;
@@ -567,7 +567,7 @@ Group("Campaign, profiles, log changes and HUD",()=>{
         using var idle=render.Strip(k,d,true,"3 pins","F9");
         using var active=render.Strip(k,d,true,"3 pins","F9",true,true,v.Rates);
         Check(idle.Width==active.Width && active.Height==(int)Math.Round(64*k),"fixed scan width");
-        Check(active.GetPixel((int)(410*k),(int)(30*k)).Green>150,"scan underline");
+        Check(active.GetPixel((int)(346*k),(int)(30*k)).Green>150,"scan underline");
         Check(active.GetPixel(1,(int)(46*k)).Alpha>0,"shared outer edge");
     }
     Write("idle",render.Strip(1,d,true,"3 pins","F9"));
@@ -740,23 +740,16 @@ Group("Passive points tick themselves",()=>{
 });
 Group("One press ticks the step",()=>{
     var d=new Coach();d.Enter("Clearfell");int first=d.Current.Id;
-    Check(d.Finish(1000) && d.P.Done.SetEquals([first]) && d.Current.Id==first+1,"ticks and moves on");
-    Check(d.Undo(5999) && d.P.Done.Count==0 && d.Current.Id==first && d.Ticked<0,"undo takes it back");
-    d.Finish(10000);int rev=d.Revision;d.Expire(14999);Check(d.Ticked==first && d.Revision==rev,"undo still offered");
-    d.Expire(15000);Check(d.Ticked<0 && d.Revision>rev,"undo offer ends and repaints");
-    Check(d.Finish(15001) && d.P.Done.SetEquals([first,first+1]) && d.Away,"next step, then travel");
-    Check(d.Undo(16000) && d.Current.Id==first+1 && !d.Away,"undo works after moving to another area's step");
-    d.Finish(30000);Check(!d.Undo(36000) && !d.Finish(40000) && d.P.Done.Count==2,"nothing to tick while travelling");
-    d.Enter("The Grelwood");d.Finish(50000);d.Enter("The Red Vale");int here=d.Current.Id;
-    Check(d.Finish(50500) && d.P.Done.Contains(here) && d.P.Done.Count==4,"a new area ends the undo");
-    d.Toggle(here);Check(d.Ticked<0,"checklist change ends the undo");
-    d.Enter("Shoreline Hideout");Check(!d.Finish(90000),"not while the guide is hidden");
-    d.Enabled=false;d.Enter("The Red Vale");Check(!d.Finish(95000),"not while the guide is off");
-    var two=new Coach();two.Enter("Clearfell");Check(two.Finish(1) && two.Finish(2) && two.P.Done.Count==2,"two quick presses tick two steps");
+    Check(d.Finish() && d.P.Done.SetEquals([first]) && d.Current.Id==first+1,"ticks and moves on");
+    Check(d.Finish() && d.P.Done.SetEquals([first,first+1]) && d.Away,"two quick presses tick two steps");
+    Check(!d.Finish() && d.P.Done.Count==2,"nothing to tick while travelling");
+    d.Toggle(first);Check(d.P.Done.SetEquals([first+1]),"undone in the checklist");
+    d.Enter("Shoreline Hideout");Check(!d.Finish(),"not while the guide is hidden");
+    d.Enabled=false;d.Enter("The Red Vale");Check(!d.Finish(),"not while the guide is off");
     var end=new Coach();end.Jump(Coach.All.Last(o=>o.Mode<=1).Id);
-    Check(end.Finish(1000) && !end.Finish(9000),"last step is not ticked twice");
+    Check(end.Finish() && !end.Finish(),"last step is not ticked twice");
     Check(MacKeys.Keys("Done?  Press F4")=="Done?  Press ⌘4","Mac key name");
-    using var render=new Renderer();var show=new Coach();show.Enter("Clearfell");show.Finish(1);
+    using var render=new Renderer();var show=new Coach();show.Enter("Clearfell");show.Finish();
     using var b=render.Strip(1.5f,show,false,"Running","F9");using var f=b.Encode(SKEncodedImageFormat.Png,100);
     File.WriteAllBytes(Path.Combine(output,"guide-ticked.png"),f.ToArray());
 });
@@ -785,7 +778,7 @@ Group("Area names from the log",()=>{
         Check(keys.Current.Action.Contains("both key pieces"),"gate after both tombs");
     }
     var ticks=new Coach();ticks.Enter("The Grim Tangle");ticks.Enter("Cemetery of the Eternals");ticks.Enter("Tomb of the Consort");
-    ticks.Finish(1);Check(ticks.Current.Zone=="Mausoleum of the Praetor","ticking keeps the other tomb");
+    ticks.Finish();Check(ticks.Current.Zone=="Mausoleum of the Praetor","ticking keeps the other tomb");
     var dream=new Coach();dream.Enter("Corrupted Expanse");
     foreach(var (zone,then) in new[]{("Tavakai's Dream","Asala's Dream"),("Asala's Dream","Doryani's Dream"),("Doryani's Dream","Corrupted Expanse")}){
         dream.Enter(zone);dream.Enter("Corrupted Expanse");Check(dream.Current.Zone==then,"after "+zone);
