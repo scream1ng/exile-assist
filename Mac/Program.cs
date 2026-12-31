@@ -165,7 +165,7 @@ internal static partial class Program
         {
             bool checklist=key==0x74,closing=settingsTarget.HasValue && (guide.Tab==4)==checklist;
             guide.Tab=checklist?4:0;
-            if(checklist){guide.Follow();int warn=guide.Data.WarningAct();if(warn>0)guide.Review(warn);}
+            if(checklist)guide.Follow();
             collapse=Environment.TickCount64+10000;
             Dismiss();
             if(closing)return;

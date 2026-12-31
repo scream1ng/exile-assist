@@ -644,17 +644,16 @@ Group("Permanent bonuses, migration and act exits",()=>{
         Check(acts.Length==totals[act-1],"act "+act+" total "+acts.Length);
         var walk=new Coach();
         var final=Coach.All.Last(o=>o.Act==act);
-        walk.Jump(final.Id);Check(walk.WarningAct()==act,"warn before exit");
-        walk.Enter(final.Zone);Check(walk.WarningAct()==act,"log warning "+act);
+        walk.Jump(final.Id);
         foreach(var r in acts)walk.Toggle(r.Id);
-        Check(walk.WarningAct()==0&&walk.Missing(act)==0,"clear after claiming");
-        var view=new GuideView(walk){Tab=4};view.Review(act);
+        Check(walk.Missing(act)==0,"clear after claiming");
+        var view=new GuideView(walk){Tab=4};view.Act=act;view.Bonuses=true;
         walk.Mode=0;Check(view.List().Length==acts.Length,"all modes");
         view.Click(85);Check(view.List().Length==0,"filter");
         walk.Toggle(acts[0].Id);Check(view.List().Length==1,"undo");
     }
     using var ui=new Renderer();
-    var v=new GuideView(d){Tab=4};v.Review(4);
+    var v=new GuideView(d){Tab=4};v.Act=4;v.Bonuses=true;
     v.Click(v.Hit(44,141));Check(d.Missing(4)==8,"confirm first");
     void Show(string name){using var snap=ui.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.11",UpdatePhase.Idle),-1);using var enc=snap.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(Path.Combine(output,name+".png"),enc.ToArray());}
     Show("permanent");
@@ -705,10 +704,39 @@ Group("Step guide fits its text",()=>{
     foreach(var o in Coach.All.Where(o=>o.Zone=="Clearfell"))if(!clear.P.Done.Contains(o.Id))clear.Toggle(o.Id);
     Check(clear.Current.Zone=="The Grelwood","ticking both steps moves on");
     var end=new Coach();end.Jump(Coach.All.Last().Id);Check(end.Onward()=="","nowhere after the last step");
+    var manor=new Coach();manor.Enter("Ogham Manor");
+    Check(manor.Onward().Contains("Count Geonor"),"the last boss is not hidden");using(var b=Guide(manor,"guide-manor"))Check(Clear(b),"manor fits");
+    manor.Move(1);Check(manor.Next().Contains("Count Geonor") && manor.Onward()=="Travel to Clearfell Encampment","then the way out");
+    // Never point to another area while a step after the next one is still open here.
+    foreach(var step in Coach.All){
+        var d=new Coach{Mode=2};d.Jump(step.Id);
+        int left=Coach.All.Count(o=>o.Stop==step.Stop && o.Id>step.Id);
+        Check(left<2 || !d.Onward().StartsWith("Travel to "),"hidden step after "+step.Id);
+    }
     var leave=new Coach();leave.Jump(Coach.All.Last(o=>o.Act==1).Id);
-    Check(leave.WarningAct()==1,"act warning");using(var b=Guide(leave,"guide-warning"))Check(Clear(b),"warning fits");
+    using(var b=Guide(leave,"guide-leave"))Check(Clear(b) && leave.Next()=="Travel to Vastiri Outskirts","act exit shows the way on");
     var wide=new Coach();wide.Enter("Volcanic Warrens");wide.Jump(Coach.All.First(o=>o.Bonus!="" && o.Action.Contains("Tawhoa")).Id);wide.Zone="";
     using(Guide(wide,"guide-long")){}
+});
+Group("Passive points tick themselves",()=>{
+    var file=Path.Combine(output,"points.txt");
+    const string got="2026/12/31 09:17:52 1 a [INFO Client 1] : You have received 2 Passive Skill Points.\n2026/12/31 09:17:52 1 a [INFO Client 1] : You have received 2 Weapon Set Passive Skill Points.\n";
+    static string Area(string s)=>$"2026/12/31 09:00:00 1 a [INFO Client 1] [SCENE] Set Source [{s}]\n";
+    File.WriteAllText(file,Area("Hunting Grounds")+got);
+    var log=new LogReader();Check(log.Tail(file,"Oak").Claims!.Length==0,"old lines are not claimed");
+    File.AppendAllText(file,got);Check(log.Tail(file,"Oak").Claims!.SequenceEqual([""]),"one claim for both lines");
+    File.AppendAllText(file,Area("Freythorn")+got+"2026/12/31 09:18:00 1 a [INFO Client 1] $Someone: You have received 2 Passive Skill Points.\n");
+    Check(log.Tail(file,"Oak").Claims!.SequenceEqual(["Freythorn"]),"area of the claim, chat ignored");
+    int Id(string zone)=>Coach.All.Single(o=>o.Zone==zone && o.Bonus=="+2 passive pts").Id;
+    var d=new Coach();d.Enter("Hunting Grounds");d.Claim("Hunting Grounds");
+    Check(d.P.Done.SetEquals([Id("Hunting Grounds")-1,Id("Hunting Grounds")]) && d.Current.Zone=="Freythorn","book used where it drops");
+    d.Enter("Freythorn");d.Enter("Ogham Farmlands");d.Enter("Clearfell Encampment");d.Claim("Clearfell Encampment");
+    Check(d.P.Done.Contains(Id("Ogham Farmlands")) && d.Current.Zone=="Ogham Village","lute handed in at town");
+    int count=d.P.Done.Count;d.Claim("Clearfell Encampment");Check(d.P.Done.Count==count,"nothing left to claim");
+    var skip=new Coach();skip.Enter("Hunting Grounds");skip.Enter("Freythorn");skip.Enter("Ogham Farmlands");skip.Enter("Clearfell Encampment");skip.Claim("Clearfell Encampment");
+    Check(skip.P.Done.Contains(Id("Ogham Farmlands")) && !skip.P.Done.Contains(Id("Hunting Grounds")),"latest area first");
+    var later=new Coach();later.Enter("Hunting Grounds");later.Enter("Freythorn");later.Claim("Freythorn");
+    Check(later.P.Done.Contains(Id("Hunting Grounds")) && later.Current.Zone=="Freythorn","used in the next area");
 });
 Group("One press ticks the step",()=>{
     var d=new Coach();d.Enter("Clearfell");int first=d.Current.Id;

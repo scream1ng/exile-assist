@@ -13,7 +13,7 @@
 1|Cemetery of the Eternals|Bring both key pieces to the gate and defeat Lachlann;Collect the Count's ring
 1|Clearfell Encampment|Give Una the ring and speak to the Hooded One;Return to the Cemetery and leave by the west gate
 1|Hunting Grounds|+Search the outer edge and defeat the Crowbell;+Right-click the Book of Specialisation#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.
-1|Freythorn|+Clear the three ritual altars;+Start the last ritual and defeat the King in the Mists;+Right-click the Gembloom Skull#+30 Spirit
+1|Freythorn|+Clear the three ritual altars;+Start the last ritual and defeat the King in the Mists;+Right-click the Gembloom Skull, then see Finn in town#+30 Spirit
 1|Ogham Farmlands|+Find Una's hut and take the lute;+Give Una the lute in town, then right-click the book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.
 1|Ogham Village|+Find the smithing tools and take them to Renly#Salvage bench;Defeat the Executioner and free Leitis
 1|The Manor Ramparts|Find the manor door at the top of the stairs

@@ -36,6 +36,7 @@ internal static partial class Program
                     guide.Path=path;d.Log=batch.Status;
                     if(batch.Candidate!="")d.Candidate=batch.Candidate;
                     if(batch.Level>0 && d.P.Level!=batch.Level){d.P.Level=batch.Level;d.Revision++;}
+                    foreach(string zone in batch.Claims??[])d.Claim(zone==""?d.Zone:zone);
                     if(batch.Zone!=null){
                         string old=d.Zone;d.Enter(batch.Zone);
                         if(pinTask!=null && old!="" && old!=d.Zone)ClearPin();

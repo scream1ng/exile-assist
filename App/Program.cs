@@ -333,7 +333,7 @@ internal sealed partial class Controller:IDisposable
         if(checklist || wp==SettingsID && key==0x72 && settings.Active==key)
         {
             bool closing=settingsTarget.HasValue && (guide.Tab==4)==checklist;
-            guide.Tab=checklist?4:0;if(checklist){guide.Follow();int warn=guide.Data.WarningAct();if(warn>0)guide.Review(warn);}
+            guide.Tab=checklist?4:0;if(checklist)guide.Follow();
             collapse=Environment.TickCount64+10000;
             Dismiss();
             if(!closing && Capture.Current(target))

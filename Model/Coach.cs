@@ -33,19 +33,6 @@ public sealed class Coach
     public int RewardSchema{get;set;}=1;
     public static Objective[] Rewards(int act)=>All.Where(o=>o.Act==act&&o.Bonus!="").ToArray();
     public int Missing(int act)=>Rewards(act).Count(o=>!P.Done.Contains(o.Id));
-    // Include the final encounter and the departure hub. The log tells us
-    // the area only, so warn before travel without assuming anything was claimed.
-    public int WarningAct(){
-        if(!Enabled||Paused)return 0;
-        for(int a=1;a<=6;a++){
-            int last=All.Last(o=>o.Act==a).Stop;
-            int start=last-(a<=2?1:0);
-            bool approaching=Current.Stop>=start&&Current.Stop<=last;
-            bool inFinalZone=Zone!=""&&All.Any(o=>o.Stop>=start&&o.Stop<=last&&Norm(o.Zone)==Norm(Zone))&&P.Furthest>=start;
-            if((approaching||inFinalZone)&&Missing(a)>0)return a;
-        }
-        return 0;
-    }
     public string Profile{get;set;}="Guest";
     public Dictionary<string,Progress> Saves{get;set;}=new(){{"Guest",new()}};
     public string ManualPath{get;set;}="";
@@ -138,6 +125,19 @@ public sealed class Coach
         Ticked=step;undoUntil=now+5000;
         return true;
     }
+    // The game log says when passive points arrive, so nobody has to tick those rewards.
+    public void Claim(string zone)
+    {
+        if(!Enabled)return;
+        var open=All.Where(o=>o.Bonus=="+2 passive pts" && !P.Done.Contains(o.Id) && P.Visited.Contains(o.Stop)).ToArray();
+        // Books are used where they drop or in town, where the latest area is the likely source.
+        var got=open.LastOrDefault(o=>Norm(o.Zone)==Norm(zone))??open.Where(o=>o.Act==Current.Act).MaxBy(o=>o.Stop);
+        if(got==null)return;
+        bool move=Current.Stop==got.Stop && Current.Id<=got.Id;
+        foreach(var o in Route().Where(o=>o.Stop==got.Stop && o.Id<=got.Id && o.Mode==got.Mode))P.Done.Add(o.Id);
+        if(move){P.Cursor=got.Id;if(Upcoming() is {} next)Jump(next.Id);}
+        Ticked=-1;Hint="";Revision++;
+    }
     public bool Undo(long now)
     {
         Expire(now);
@@ -166,8 +166,8 @@ public sealed class Coach
         var next=Open(P.Cursor);
         return next?.Stop==Current.Stop?next:Skipped()??next;
     }
-    // The area after this one, once its open steps are done.
-    public string Onward()=>(Skipped()??Route().FirstOrDefault(x=>x.Stop>Current.Stop && !P.Done.Contains(x.Id))) is {} n?"Travel to "+Place(n):"";
+    // What follows the next step: another step in this area, or the area after it.
+    public string Onward()=>Upcoming() is {} next && next.Stop==Current.Stop && Open(next.Id) is {} third && third.Stop==Current.Stop?third.Action:(Skipped()??Route().FirstOrDefault(x=>x.Stop>Current.Stop && !P.Done.Contains(x.Id))) is {} n?"Travel to "+Place(n):"";
     public string Next()
     {
         var n=Upcoming();
@@ -228,11 +228,12 @@ public sealed class LogReader
     static readonly Regex Scene=new(@"\[SCENE\]\s+Set Source \[([^\]]+)\]",RegexOptions.Compiled);
     static readonly Regex Entry=new(@"^:\s*You have entered (.+?)\.?$",RegexOptions.Compiled);
     static readonly Regex Level=new(@"^:\s*([\p{L}\p{N}_-]{1,40}) \([^)]+\) (?:is now level|has reached level) (\d{1,3})\.?$",RegexOptions.Compiled);
+    static readonly Regex Points=new(@"^:\s*You have received \d+ Passive Skill Points?\.?$",RegexOptions.Compiled);
     static readonly Regex Gen=new("Generating level [0-9]+ area \"([^\"]+)\"",RegexOptions.Compiled);
     static readonly Dictionary<string,string> Codes=new(){
         ["G1_1"]="The Riverbank",["G1_2"]="Clearfell",["G1_3"]="Mud Burrow",["G1_4"]="The Grelwood",
         ["G1_5"]="The Red Vale",["G1_6"]="The Grim Tangle",["G6_2"]="Asala's Dream"};
-    public record Batch(string? Zone,string Candidate,int Level,string Status);
+    public record Batch(string? Zone,string Candidate,int Level,string Status,string[]? Claims=null);
     string file="";byte[] left=[];
     long pos;
     DateTime created;
@@ -251,7 +252,7 @@ public sealed class LogReader
             int split=Array.LastIndexOf(buf,(byte)10)+1;
             left=buf.Length-split<8192?buf[split..]:[];
             var lines=Encoding.UTF8.GetString(buf,0,split).Split('\n');
-            string? zone=null;string candidate="";int level=0;
+            string? zone=null;string candidate="";int level=0;List<string> claims=[];
             for(int i=reset && f.Position>buf.Length?1:0;i<lines.Length-1;i++){
                 string l=lines[i].TrimEnd();if(l.Length>4096)continue;
                 int end=l.IndexOf("] ",StringComparison.Ordinal);if(end<0)continue;
@@ -263,6 +264,8 @@ public sealed class LogReader
                     // Other codes are internal names. The scene line that follows has the real one.
                     if(Codes.TryGetValue(g.Groups[1].Value,out var name))zone=name;
                 }else if(msg.StartsWith(':')){
+                    // Older lines may belong to another character.
+                    if(!reset && Points.IsMatch(msg))claims.Add(zone??"");
                     if(Entry.Match(msg) is {Success:true} e)zone=e.Groups[1].Value;
                     if(Level.Match(msg) is {Success:true} m){
                         candidate=m.Groups[1].Value;
@@ -270,7 +273,7 @@ public sealed class LogReader
                     }
                 }
             }
-            return new(zone,candidate,level,"Connected");
+            return new(zone,candidate,level,"Connected",claims.ToArray());
         }catch(Exception e)when(e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException){
             return new(null,"",0,"Cannot read log");
         }
