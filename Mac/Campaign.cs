@@ -122,7 +122,7 @@ internal static partial class Program
         void PaintStrip(int layer,bool top,bool show){
             if(!show){Native.ea_hide(layer);return;}
             using var bmp=renderer.Strip(top?Math.Min(t.Width/586f,Math.Max(.85f,k)):k,d,top,state,session.KeyName,small,scanning,rates,cached);
-            Layer(layer,bmp,(t.Width-bmp.Width)/2,top?0:t.Height-(int)(t.Height*.048)-bmp.Height);
+            Layer(layer,bmp,(t.Width-bmp.Width)/2,top?0:t.Height-(int)(t.Height*.022)-bmp.Height);
         }
         PaintStrip(Bar,true,d.Bar!=2);
         PaintStrip(Guide,false,bottom);

@@ -113,61 +113,93 @@ public sealed partial class Renderer
         bool scanning=false,ExchangeRates? rates=null,bool cached=false)
     {
         compact&=!scanning;
-        int w=top?(compact?106:586):610,h=top?(scanning?64:32):55;
+        if(!top)return Step(k,d);
+        int w=compact?106:586,h=scanning?64:32;
         var image=Surface(k,w,h);
         using var c=new SKCanvas(image);c.Clear(SKColors.Transparent);c.Scale(k);
         string bg=new[]{"#950A0E11","#D3090D11","#F9090D11"}[d.Opacity];
-        Box(c,new(0,top?-7:0,w,top?h+7:h),7,bg,top?"#30FFFFFF":"#B59C8055");
-        if(top){
-            Dot(c,12,15.5f,3,status=="Running"||status.EndsWith(" pin")||status.EndsWith(" pins")?Mint:Gold);
-            Text(c,status,22,15.5f,12,White,strong:false,limit:78);
-            if(!compact){
-                Box(c,new(106,8,1,15),0,"#30FFFFFF");
-                void Shortcut(int x,int width,string hotkey,string label,bool active=false){
-                    if(active){
-                        Box(c,new(x,0,width,31),0,"#1768FFCA");
-                        Box(c,new(x,29,width,2),0,Mint);
-                    }
-                    int offset=hotkey.Length==3?31:24;
-                    Text(c,hotkey,x+8,15.5f,12,active?Mint:Gold);
-                    Text(c,label,x+8+offset,15.5f,12,active?Mint:White,strong:false,limit:width-offset-12);
+        Box(c,new(0,-7,w,h+7),7,bg,"#30FFFFFF");
+        Dot(c,12,15.5f,3,status=="Running"||status.EndsWith(" pin")||status.EndsWith(" pins")?Mint:Gold);
+        Text(c,status,22,15.5f,12,White,strong:false,limit:78);
+        if(!compact){
+            Box(c,new(106,8,1,15),0,"#30FFFFFF");
+            void Shortcut(int x,int width,string hotkey,string label,bool active=false){
+                if(active){
+                    Box(c,new(x,0,width,31),0,"#1768FFCA");
+                    Box(c,new(x,29,width,2),0,Mint);
                 }
-                Shortcut(112,68,"F5","Acts");
-                Shortcut(180,94,"F6",Mode.ToString());
-                Shortcut(274,74,"F8","Menu");
-                Shortcut(348,76,key,"Scan",scanning);
-                Shortcut(424,68,"F10","Pin");
-                Shortcut(492,90,"F11","Remove");
+                int offset=hotkey.Length==3?31:24;
+                Text(c,hotkey,x+8,15.5f,12,active?Mint:Gold);
+                Text(c,label,x+8+offset,15.5f,12,active?Mint:White,strong:false,limit:width-offset-12);
             }
-            if(scanning){
-                Box(c,new(7,31,w-14,1),0,"#26FFFFFF");
-                if(rates==null || (rates.DivineChaos==null && rates.ChaosExalted==null))
-                    Text(c,"Rates unavailable   ·   F8  →  App  →  Refresh prices",293,47,12,Muted,SKTextAlign.Center);
-                else{
-                    RatePair(c,158,"Divine","Chaos",rates.DivineChaos);
-                    RatePair(c,428,"Chaos","Exalted",rates.ChaosExalted);
-                    Box(c,new(292,40,1,14),0,"#38FFFFFF");
-                    if(cached)Text(c,"Cached",580,47,10,Gold,SKTextAlign.Right,limit:36);
-                }
-            }
-        }else{
-            var o=d.Current;
-            var tasks=d.Route().Where(a=>a.Stop==o.Stop).ToArray();
-            bool travel=d.Zone!=""&&Coach.Norm(d.Zone)!=Coach.Norm(o.Zone);
-            string title=travel?"Travel to "+o.Zone:o.Action;
-            if(d.P.Done.Contains(o.Id))title=d.Route().All(x=>d.P.Done.Contains(x.Id))?"Route complete   ·   F5 to review":"Confirmed   ·   "+o.Action;
-            Text(c,$"ACT {o.Act}   {Array.IndexOf(tasks,o)+1}/{tasks.Length}",15,16,13,Gold);
-            Text(c,title,103,16,15,White,limit:o.Bonus!=""&&!travel?360:486);
-            if(!travel)Text(c,o.Bonus,595,16,13,Mint,SKTextAlign.Right,limit:117);
-            int warn=d.WarningAct();
-            if(warn>0){
-                Text(c,"ACT "+warn,15,40,11,Gold);
-                Text(c,$"Before leaving    ·    {d.Missing(warn)} unconfirmed    ·    F5  Review bonuses",103,40,13,Gold,limit:486);
-            }else{
-            Text(c,d.Hint!=""?"CHECK":travel?"THEN":"NEXT",15,40,11,d.Hint!=""?Gold:Muted);
-            Text(c,d.Hint!=""?d.Hint:travel?o.Action:d.Next(),103,40,13,d.Hint!=""?Gold:Muted,strong:false,limit:486);
+            Shortcut(112,68,"F5","Acts");
+            Shortcut(180,94,"F6",Mode.ToString());
+            Shortcut(274,74,"F8","Menu");
+            Shortcut(348,76,key,"Scan",scanning);
+            Shortcut(424,68,"F10","Pin");
+            Shortcut(492,90,"F11","Remove");
+        }
+        if(scanning){
+            Box(c,new(7,31,w-14,1),0,"#26FFFFFF");
+            if(rates==null || (rates.DivineChaos==null && rates.ChaosExalted==null))
+                Text(c,"Rates unavailable   ·   F8  →  App  →  Refresh prices",293,47,12,Muted,SKTextAlign.Center);
+            else{
+                RatePair(c,158,"Divine","Chaos",rates.DivineChaos);
+                RatePair(c,428,"Chaos","Exalted",rates.ChaosExalted);
+                Box(c,new(292,40,1,14),0,"#38FFFFFF");
+                if(cached)Text(c,"Cached",580,47,10,Gold,SKTextAlign.Right,limit:36);
             }
         }
+        c.Flush();return image;
+    }
+    float Wide(string text,float size,bool strong,float limit)
+    {
+        using var font=new SKFont(strong?bold:regular,size){Edging=SKFontEdging.Antialias,Subpixel=true};
+        return Math.Min(limit,font.MeasureText(MacKeys.Local(text)));
+    }
+    // The step guide is as wide as its text, up to 610.
+    SKBitmap Step(float k,Coach d)
+    {
+        const int left=103,edge=15;
+        var o=d.Current;
+        var tasks=d.Route().Where(a=>a.Stop==o.Stop).ToArray();
+        bool travel=d.Zone!=""&&Coach.Norm(d.Zone)!=Coach.Norm(o.Zone);
+        string title=travel?"Travel to "+o.Zone:o.Action;
+        if(d.P.Done.Contains(o.Id))title=d.Route().All(x=>d.P.Done.Contains(x.Id))?"Route complete   ·   F5 to review":"Confirmed   ·   "+o.Action;
+        string bonus=travel?"":o.Bonus,label=travel?"THEN":"NEXT",line=travel?o.Action:d.Next(),color=Muted,later="";
+        int warn=d.WarningAct();
+        if(warn>0){
+            label="ACT "+warn;line=$"Before leaving    ·    {d.Missing(warn)} unconfirmed    ·    F5  Review bonuses";color=Gold;
+        }else if(d.Hint!=""){label="CHECK";line=d.Hint;color=Gold;}
+        else if(travel)later=o.Bonus;
+        // Say what this stop is for while the reward is still one step away.
+        else if(d.Upcoming() is {} next && next.Stop==o.Stop)later=next.Bonus;
+        // The log cannot show a kill or a used item, so say where to go next and how to tick the step off.
+        string then="",tick="";
+        if(!travel && warn==0){
+            then=d.Onward();if(then==line)then="";
+            if(d.Hint=="" && !d.P.Done.Contains(o.Id))tick="Done?  F5 to tick off";
+        }
+        int h=then+tick==""?55:77;
+        float titleLimit=bonus!=""?360:486,lineLimit=later!=""?360:486;
+        float Row(string text,float size,bool strong,float limit,string reward)=>
+            Wide(text,size,strong,limit)+(reward==""?0:edge+Wide(reward,13,true,117));
+        int w=(int)Math.Ceiling(left+Math.Max(Row(title,15,true,titleLimit,bonus),Row(line,13,warn>0,lineLimit,later)));
+        w=Math.Max(w,(int)Math.Ceiling(left+Wide(then,13,false,345)+(then!=""&&tick!=""?edge:0)+Wide(tick,12,false,132)))+edge;
+        var image=Surface(k,w,h);
+        using var c=new SKCanvas(image);c.Clear(SKColors.Transparent);c.Scale(k);
+        Box(c,new(0,0,w,h),7,new[]{"#950A0E11","#D3090D11","#F9090D11"}[d.Opacity],"#B59C8055");
+        Text(c,$"ACT {o.Act}   {Array.IndexOf(tasks,o)+1}/{tasks.Length}",15,16,13,Gold);
+        Text(c,title,left,16,15,White,limit:titleLimit);
+        Text(c,bonus,w-edge,16,13,Mint,SKTextAlign.Right,limit:117);
+        Text(c,label,15,40,11,color);
+        Text(c,line,left,40,13,color,strong:warn>0,limit:lineLimit);
+        Text(c,later,w-edge,40,13,Mint,SKTextAlign.Right,limit:117);
+        if(then!=""){
+            Text(c,"THEN",15,62,11,Muted);
+            Text(c,then,left,62,13,Muted,strong:false,limit:345);
+        }
+        if(tick!="")Text(c,tick,then==""?left:w-edge,62,12,Gold,then==""?SKTextAlign.Left:SKTextAlign.Right,false,132);
         c.Flush();return image;
     }
     public SKBitmap Panel(float k,GuideView v,string league,string key,UpdateView u,int hover)
