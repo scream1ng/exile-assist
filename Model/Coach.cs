@@ -150,7 +150,10 @@ public sealed class Coach
         bool hub=key is "clearfellencampment" or "arduracaravan" or "zigguratencampment" or "kingsmarch" or "hideaway" or "allthatremains" or "corruptedexpanse";
         var visits=found.Select(o=>o.Stop).Distinct().ToArray();
         int stop=visits.Contains(here.Stop)?here.Stop:visits.FirstOrDefault(v=>v>P.Furthest,visits.Last());
-        if(P.Furthest>=0 && (hub || visits.Length>1) && !visits.Contains(here.Stop)){
+        // The stop right after this one counts even if an earlier town trip already reached it.
+        int after=Route().FirstOrDefault(x=>x.Stop>here.Stop)?.Stop??-1;
+        if(P.Furthest>=0 && visits.Contains(after) && !visits.Contains(here.Stop))stop=after;
+        else if(P.Furthest>=0 && (hub || visits.Length>1) && !visits.Contains(here.Stop)){
             int next=Route().FirstOrDefault(x=>x.Stop>Math.Max(here.Stop,P.Furthest))?.Stop??-1;
             if(hub && stop!=next && here.Act==found[0].Act)return;
             if(stop!=next && visits.Any(v=>v<=P.Furthest))stop=visits.Last(v=>v<=P.Furthest);

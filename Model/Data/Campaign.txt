@@ -5,8 +5,8 @@
 1|The Grelwood|Find the Tree of Souls and summon Una;*Defeat the Brambleghast
 1|The Red Vale|Search all three obelisks for runes;Defeat the Rust King and take the last rune
 1|Clearfell Encampment|Ask Renly to make the runed spikes
-1|The Grelwood|Return to the tree and place the spikes;Speak to Una and follow the roots
-1|The Grim Tangle|Call Una to open the roots;*Fight the Rotten Druid in Root Hollow
+1|The Grelwood|Return to the tree and place the spikes;Find the Grim Tangle entrance in the Grelwood
+1|The Grim Tangle|Summon Una where roots block the way;*Fight the Rotten Druid in Root Hollow
 1|Cemetery of the Eternals|Speak to Lachlann and activate the waypoint
 1|Mausoleum of the Praetor|Defeat Draven and collect his key piece
 1|Tomb of the Consort|Defeat Asinia and collect her key piece
