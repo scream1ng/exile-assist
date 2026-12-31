@@ -9,12 +9,12 @@ A Windows x64 overlay for Path of Exile 2 with price checks, a campaign guide an
 - On an Expedition Remnant, **F9** also shows which runes carry over to later Remnants. Each rune in a gold slot gets a tier: SS, S, A, SIT (situational) or LOW. Violet marks the best rune to carry, green the best price. Tiers are community opinion.
 - **F9** shows a second row with Divine to Chaos and Chaos to Exalted estimates. Press F9 again or Esc to close it. F6 changes the display currency without taking a new screenshot. F3 → Prices shows when the league rates were checked.
 - Map pins move together, using faster tracking while walking and a single frame of prediction when the map is obscured.
-- **F5 → Permanent Bonuses** shows 33 campaign rewards and unlocks across Acts 1–6. Choose an act, filter to unconfirmed entries and click a row for reward values and options. Use the square to confirm or undo.
-- **Recommended** includes every checklist entry. The coach warns near each act exit if rewards are still unconfirmed. F5 opens that act’s bonuses during the warning.
-- Existing character progress carries over. The Blind Beast kill and the Sulphite Potion have separate steps. Check the potion if you already used it.
+- **F5 → Permanent Bonuses** shows 33 campaign rewards and unlocks across Acts 1–6. Choose an act, filter to entries that are not ticked and click a row for reward values and options. Use the square to tick or undo.
+- **Recommended** includes every checklist entry.
+- Existing character progress carries over.
 - **F10** adds a blue Exalted pin. Press F10 on the same pin to cycle through gold Chaos, orange Divine and back to blue. Numbers stay in placement order. The six-pin cap is gone. Tap **F11** over a pin to remove it. Hold **F11** for one second to clear all.
 
-The game log identifies areas. You confirm rewards manually. Map tracking is experimental and depends on visible outlines. Keep the same zoom. Many visible markers can affect performance.
+The game log identifies areas. It also reports passive points, so those rewards are ticked for you. Other rewards can be ticked by hand. Map tracking is experimental and depends on visible outlines. Keep the same zoom. Many visible markers can affect performance.
 
 Use **F3 → Check for updates**, or extract the full ZIP and run **ExileAssist-F9.exe**. This portable build is unsigned.
 

@@ -9,9 +9,6 @@ public sealed class GuideView(Coach data)
     public int Tab,Act,Page;
     public bool Bonuses,MissingOnly;
     public int Detail=-1;
-    public void Review(int act){
-        Act=act;Bonuses=true;MissingOnly=false;Page=0;Detail=-1;
-    }
     public string Path="";
     public Objective[] List()=>Bonuses?Coach.Rewards(Act).Where(o=>!MissingOnly||!Data.P.Done.Contains(o.Id)).ToArray():Data.Route().Where(o=>o.Act==Act).ToArray();
     public void Follow()
@@ -166,19 +163,16 @@ public sealed partial class Renderer
         var tasks=d.Route().Where(a=>a.Stop==o.Stop).ToArray();
         bool travel=d.Away;
         string title=travel?"Travel to "+d.Place(o):o.Action;
-        if(d.P.Done.Contains(o.Id))title=d.Route().All(x=>d.P.Done.Contains(x.Id))?"Route complete   ·   F5 to review":"Confirmed   ·   "+o.Action;
+        if(d.P.Done.Contains(o.Id))title=d.Route().All(x=>d.P.Done.Contains(x.Id))?"Route complete   ·   F5 to review":"Done   ·   "+o.Action;
         string bonus=travel?"":o.Bonus,label=travel?"THEN":"NEXT",line=travel?o.Action:d.Next(),color=Muted,later="";
-        int warn=d.WarningAct();
-        if(warn>0){
-            label="ACT "+warn;line=$"Before leaving    ·    {d.Missing(warn)} unconfirmed    ·    F5  Review bonuses";color=Gold;
-        }else if(d.Hint!=""){label="CHECK";line=d.Hint;color=Gold;}
+        if(d.Hint!=""){label="CHECK";line=d.Hint;color=Gold;}
         else if(travel)later=o.Bonus;
         // Say what this stop is for while the reward is still one step away.
         else if(d.Upcoming() is {} next && next.Stop==o.Stop)later=next.Bonus;
         // The log cannot show a kill or a used item, so say where to go next and how to tick the step off.
         string then="",tick="";
-        if(!travel && warn==0){then=d.Onward();if(then==line)then="";}
-        bool open=!travel && (warn>0||d.Hint=="") && !d.P.Done.Contains(o.Id);
+        if(!travel){then=d.Onward();if(then==line)then="";}
+        bool open=!travel && d.Hint=="" && !d.P.Done.Contains(o.Id);
         if(d.Ticked>=0)tick=open?"F4 Done   ·   F2 Undo":"Ticked   ·   F2 Undo";
         else if(open)tick="Done?  Press F4";
         int h=then+tick==""?55:77;
@@ -187,7 +181,7 @@ public sealed partial class Renderer
         float titleLimit=Room(bonus),lineLimit=Room(later);
         float Row(string text,float size,bool strong,float limit,string reward)=>
             Wide(text,size,strong,limit)+(reward==""?0:edge+Wide(reward,13,true,190));
-        int w=(int)Math.Ceiling(left+Math.Max(Row(title,15,true,titleLimit,bonus),Row(line,13,warn>0,lineLimit,later)));
+        int w=(int)Math.Ceiling(left+Math.Max(Row(title,15,true,titleLimit,bonus),Row(line,13,false,lineLimit,later)));
         w=Math.Max(w,(int)Math.Ceiling(left+Wide(then,13,false,345)+(then!=""&&tick!=""?edge:0)+Wide(tick,12,false,132)))+edge;
         var image=Surface(k,w,h);
         using var c=new SKCanvas(image);c.Clear(SKColors.Transparent);c.Scale(k);
@@ -196,7 +190,7 @@ public sealed partial class Renderer
         Text(c,title,left,16,15,White,limit:titleLimit);
         Text(c,bonus,w-edge,16,13,Mint,SKTextAlign.Right,limit:190);
         Text(c,label,15,40,11,color);
-        Text(c,line,left,40,13,color,strong:warn>0,limit:lineLimit);
+        Text(c,line,left,40,13,color,strong:false,limit:lineLimit);
         Text(c,later,w-edge,40,13,Mint,SKTextAlign.Right,limit:190);
         if(then!=""){
             Text(c,"THEN",15,62,11,Muted);
@@ -228,8 +222,8 @@ public sealed partial class Renderer
                     Text(c,line,24,lineY,13,Muted,strong:false,limit:490);lineY+=26;
                 }
                 Button(22,373,211,"Back to bonuses",false,86);
-                Button(245,373,273,claimed?"Undo confirmation":"Mark as claimed",true,87);
-                Text(c,"Confirm after claiming the reward in game.",270,431,12,Muted,SKTextAlign.Center,false);
+                Button(245,373,273,claimed?"Undo":"Mark as claimed",true,87);
+                Text(c,"Passive points are ticked for you. Tick the others if you like.",270,431,12,Muted,SKTextAlign.Center,false);
                 c.Flush();return im;
             }
             for(int i=1;i<=6;i++){
@@ -243,8 +237,8 @@ public sealed partial class Renderer
             var list=v.List();int pages=Math.Max(1,(list.Length+5)/6);v.Page=Math.Clamp(v.Page,0,pages-1);
             if(v.Bonuses){
                 int missing=d.Missing(v.Act),total=Coach.Rewards(v.Act).Length;
-                Text(c,$"{total-missing} confirmed   ·   {missing} unconfirmed    /    Page {v.Page+1} of {pages}",22,115,11,d.SaveError?Gold:Muted,limit:340);
-                Text(c,v.MissingOnly?"Show all":"Unconfirmed only",516,115,12,hover==85?White:Mint,SKTextAlign.Right);
+                Text(c,$"{total-missing} ticked   ·   {missing} not ticked    /    Page {v.Page+1} of {pages}",22,115,11,d.SaveError?Gold:Muted,limit:340);
+                Text(c,v.MissingOnly?"Show all":"Not ticked only",516,115,12,hover==85?White:Mint,SKTextAlign.Right);
             }else{
                 Text(c,$"{list.Count(a=>d.P.Done.Contains(a.Id))}/{list.Length} steps   ·   {v.Page+1}/{pages} pages",22,115,11,Muted);
                 Text(c,d.SaveError?"Save failed":d.Zone==""?d.Log:d.Zone,518,115,11,Gold,SKTextAlign.Right,limit:220);
@@ -259,17 +253,17 @@ public sealed partial class Renderer
                 Text(c,o.Bonus,507,y+10,11,Mint,SKTextAlign.Right,limit:189);
                 Text(c,o.Action,70,y+27,13,done?Muted:White,strong:now,limit:436);j++;
             }
-            if(list.Length==0)Text(c,"All bonuses confirmed for this act",270,213,14,Muted,SKTextAlign.Center);
+            if(list.Length==0)Text(c,"All bonuses ticked for this act",270,213,14,Muted,SKTextAlign.Center);
             if(v.Bonuses){
                 Button(22,373,105,"< Page",false,80);
                 Button(136,373,268,"Current campaign step",false,82);
                 Button(413,373,105,"Page >",false,84);
-                Text(c,d.SaveError?"Save failed. Changes are in memory only.":"Square   Confirm / undo       Row   Reward details       F5   Close",270,431,12,d.SaveError?Gold:Muted,SKTextAlign.Center,false);
+                Text(c,d.SaveError?"Save failed. Changes are in memory only.":"Square   Tick / undo       Row   Reward details       F5   Close",270,431,12,d.SaveError?Gold:Muted,SKTextAlign.Center,false);
             }else{
             int idx=0;foreach(string title in new[]{"< Page","Back","Current","Skip","Page >"}){
                 Button(22+idx*100,373,96,title,idx==2,80+idx);idx++;
             }
-            Text(c,"Square   Confirm / undo      Row   Set current step      F5   Close",270,431,12,Muted,SKTextAlign.Center,false);
+            Text(c,"Square   Tick / undo      Row   Set current step      F5   Close",270,431,12,Muted,SKTextAlign.Center,false);
             }
         }else{
             Box(c,new(12,53,516,48),0,Dark);

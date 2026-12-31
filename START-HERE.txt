@@ -75,14 +75,13 @@ Keep the previous folder to switch back. This ZIP is unsigned.
 4. Press F4 when you finish the step on screen. Press F2 within five
    seconds to undo. Both are only reserved while the guide is showing.
    Use F5 to open the route. Click a row to set your current objective.
-   Click its square to confirm or undo. Skip advances without confirming.
+   Click its square to tick or undo. Skip advances without ticking.
    Current returns to the selected step. Choose Permanent Bonuses to see
-   all six act totals, regardless of route. Click Unconfirmed only to
+   all six act totals, regardless of route. Click Not ticked only to
    check outstanding rewards. Click a reward row for exact choices.
-   Confirm only after claiming it. Near the act exit the bottom strip
-   warns about unconfirmed rewards. F5 opens the list for that act.
-   Entering another zone does not confirm earlier rewards. Confirm boss
-   kills and rewards yourself. A return to town may need a manual correction.
+   Ticking is optional. The guide follows the areas you enter. Passive point
+   rewards are ticked when the game log reports them. Other rewards and boss
+   kills are not in the log. A return to town may need a manual correction.
 5. In F3 > Campaign select a route from Recommended, Completionist
    and Speedrun. These are suggested routes. Completionist adds supported
    side objectives, not every possible encounter. Some acts allow other orders.
