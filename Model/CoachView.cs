@@ -122,7 +122,7 @@ public sealed partial class Renderer
         Dot(c,12,15.5f,3,status=="Running"||status.EndsWith(" pin")||status.EndsWith(" pins")?Mint:Gold);
         Text(c,status,22,15.5f,12,White,strong:false,limit:78);
         if(!compact){
-            Box(c,new(106,8,1,15),0,"#30FFFFFF");
+            Box(c,new(101,8,1,15),0,"#30FFFFFF");
             void Shortcut(int x,int width,string hotkey,string label,bool active=false){
                 if(active){
                     Box(c,new(x,0,width,31),0,"#1768FFCA");
@@ -130,19 +130,20 @@ public sealed partial class Renderer
                 }
                 int offset=hotkey.Length==3?31:24;
                 Text(c,hotkey,x+8,15.5f,12,active?Mint:Gold);
-                Text(c,label,x+8+offset,15.5f,12,active?Mint:White,strong:false,limit:width-offset-12);
+                Text(c,label,x+8+offset,15.5f,12,active?Mint:White,strong:false,limit:width-offset-9);
             }
-            Shortcut(112,68,"F5","Acts");
-            Shortcut(180,94,"F6",Mode.ToString());
-            Shortcut(274,74,"F8","Menu");
-            Shortcut(348,76,key,"Scan",scanning);
-            Shortcut(424,68,"F10","Pin");
-            Shortcut(492,90,"F11","Remove");
+            Shortcut(105,63,"F4","Done");
+            Shortcut(168,60,"F5","Acts");
+            Shortcut(228,84,"F6",Mode.ToString());
+            Shortcut(312,66,"F3","Menu");
+            Shortcut(378,64,key,"Scan",scanning);
+            Shortcut(442,62,"F10","Pin");
+            Shortcut(504,80,"F11","Unpin");
         }
         if(scanning){
             Box(c,new(7,31,w-14,1),0,"#26FFFFFF");
             if(rates==null || (rates.DivineChaos==null && rates.ChaosExalted==null))
-                Text(c,"Rates unavailable   ·   F8  →  App  →  Refresh prices",293,47,12,Muted,SKTextAlign.Center);
+                Text(c,"Rates unavailable   ·   F3  →  App  →  Refresh prices",293,47,12,Muted,SKTextAlign.Center);
             else{
                 RatePair(c,158,"Divine","Chaos",rates.DivineChaos);
                 RatePair(c,428,"Chaos","Exalted",rates.ChaosExalted);
@@ -164,7 +165,7 @@ public sealed partial class Renderer
         var o=d.Current;
         var tasks=d.Route().Where(a=>a.Stop==o.Stop).ToArray();
         bool travel=d.Away;
-        string title=travel?"Travel to "+o.Zone:o.Action;
+        string title=travel?"Travel to "+d.Place(o):o.Action;
         if(d.P.Done.Contains(o.Id))title=d.Route().All(x=>d.P.Done.Contains(x.Id))?"Route complete   ·   F5 to review":"Confirmed   ·   "+o.Action;
         string bonus=travel?"":o.Bonus,label=travel?"THEN":"NEXT",line=travel?o.Action:d.Next(),color=Muted,later="";
         int warn=d.WarningAct();
@@ -177,12 +178,15 @@ public sealed partial class Renderer
         // The log cannot show a kill or a used item, so say where to go next and how to tick the step off.
         string then="",tick="";
         if(!travel && warn==0){then=d.Onward();if(then==line)then="";}
-        if(d.Ticked>=0)tick="Ticked   F4 to undo";
-        else if(!travel && (warn>0||d.Hint=="") && !d.P.Done.Contains(o.Id))tick="Done?  Press F4";
+        bool open=!travel && (warn>0||d.Hint=="") && !d.P.Done.Contains(o.Id);
+        if(d.Ticked>=0)tick=open?"F4 Done   ·   F2 Undo":"Ticked   ·   F2 Undo";
+        else if(open)tick="Done?  Press F4";
         int h=then+tick==""?55:77;
-        float titleLimit=bonus!=""?360:486,lineLimit=later!=""?360:486;
+        // Long rewards keep a readable size. The text beside them gets what is left.
+        float Room(string reward)=>reward==""?486:492-edge-Wide(reward,13,true,190);
+        float titleLimit=Room(bonus),lineLimit=Room(later);
         float Row(string text,float size,bool strong,float limit,string reward)=>
-            Wide(text,size,strong,limit)+(reward==""?0:edge+Wide(reward,13,true,117));
+            Wide(text,size,strong,limit)+(reward==""?0:edge+Wide(reward,13,true,190));
         int w=(int)Math.Ceiling(left+Math.Max(Row(title,15,true,titleLimit,bonus),Row(line,13,warn>0,lineLimit,later)));
         w=Math.Max(w,(int)Math.Ceiling(left+Wide(then,13,false,345)+(then!=""&&tick!=""?edge:0)+Wide(tick,12,false,132)))+edge;
         var image=Surface(k,w,h);
@@ -190,10 +194,10 @@ public sealed partial class Renderer
         Box(c,new(0,0,w,h),7,new[]{"#950A0E11","#D3090D11","#F9090D11"}[d.Opacity],"#B59C8055");
         Text(c,$"ACT {o.Act}   {Array.IndexOf(tasks,o)+1}/{tasks.Length}",15,16,13,Gold);
         Text(c,title,left,16,15,White,limit:titleLimit);
-        Text(c,bonus,w-edge,16,13,Mint,SKTextAlign.Right,limit:117);
+        Text(c,bonus,w-edge,16,13,Mint,SKTextAlign.Right,limit:190);
         Text(c,label,15,40,11,color);
         Text(c,line,left,40,13,color,strong:warn>0,limit:lineLimit);
-        Text(c,later,w-edge,40,13,Mint,SKTextAlign.Right,limit:117);
+        Text(c,later,w-edge,40,13,Mint,SKTextAlign.Right,limit:190);
         if(then!=""){
             Text(c,"THEN",15,62,11,Muted);
             Text(c,then,left,62,13,Muted,strong:false,limit:345);
