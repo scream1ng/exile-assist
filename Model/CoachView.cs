@@ -163,7 +163,7 @@ public sealed partial class Renderer
         const int left=103,edge=15;
         var o=d.Current;
         var tasks=d.Route().Where(a=>a.Stop==o.Stop).ToArray();
-        bool travel=d.Zone!=""&&Coach.Norm(d.Zone)!=Coach.Norm(o.Zone);
+        bool travel=d.Away;
         string title=travel?"Travel to "+o.Zone:o.Action;
         if(d.P.Done.Contains(o.Id))title=d.Route().All(x=>d.P.Done.Contains(x.Id))?"Route complete   ·   F5 to review":"Confirmed   ·   "+o.Action;
         string bonus=travel?"":o.Bonus,label=travel?"THEN":"NEXT",line=travel?o.Action:d.Next(),color=Muted,later="";
@@ -176,10 +176,9 @@ public sealed partial class Renderer
         else if(d.Upcoming() is {} next && next.Stop==o.Stop)later=next.Bonus;
         // The log cannot show a kill or a used item, so say where to go next and how to tick the step off.
         string then="",tick="";
-        if(!travel && warn==0){
-            then=d.Onward();if(then==line)then="";
-            if(d.Hint=="" && !d.P.Done.Contains(o.Id))tick="Done?  F5 to tick off";
-        }
+        if(!travel && warn==0){then=d.Onward();if(then==line)then="";}
+        if(d.Ticked>=0)tick="Ticked   F4 to undo";
+        else if(!travel && (warn>0||d.Hint=="") && !d.P.Done.Contains(o.Id))tick="Done?  Press F4";
         int h=then+tick==""?55:77;
         float titleLimit=bonus!=""?360:486,lineLimit=later!=""?360:486;
         float Row(string text,float size,bool strong,float limit,string reward)=>

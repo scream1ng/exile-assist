@@ -698,7 +698,7 @@ Group("Step guide fits its text",()=>{
         Check(clear.Onward()=="Travel to The Grelwood" && b.Height==116,"where to go after this area");
         Check(Enumerable.Range(0,b.Width).Any(x=>Enumerable.Range(50,22).Any(y=>Mint(b.GetPixel(x,y)))),"next step shows its reward");
     }
-    clear.Hint="Possible completion   ·   Confirm in F5";using(var b=Guide(clear,"guide-hint"))Check(Clear(b),"hint fits");
+    clear.Hint="Possible completion   ·   F4 to confirm";using(var b=Guide(clear,"guide-hint"))Check(Clear(b),"hint fits");
     clear.Hint="";clear.Move(1);using(var b=Guide(clear,"guide-second"))Check(Clear(b) && clear.Next()==clear.Onward(),"second step fits");
     clear.Zone="Mud Burrow";using(var b=Guide(clear,"guide-travel"))Check(b.Height==82,"no reminder in another area");
     clear.Zone="Clearfell";
@@ -709,6 +709,27 @@ Group("Step guide fits its text",()=>{
     Check(leave.WarningAct()==1,"act warning");using(var b=Guide(leave,"guide-warning"))Check(Clear(b),"warning fits");
     var wide=new Coach();wide.Enter("Volcanic Warrens");wide.Jump(Coach.All.First(o=>o.Bonus!="" && o.Action.Contains("Tawhoa")).Id);wide.Zone="";
     using(Guide(wide,"guide-long")){}
+});
+Group("One press ticks the step",()=>{
+    var d=new Coach();d.Enter("Clearfell");int first=d.Current.Id;
+    Check(d.Finish(1000) && d.P.Done.SetEquals([first]) && d.Current.Id==first+1,"ticks and moves on");
+    Check(d.Finish(5999) && d.P.Done.Count==0 && d.Current.Id==first && d.Ticked<0,"second press undoes");
+    d.Finish(10000);int rev=d.Revision;d.Expire(14999);Check(d.Ticked==first && d.Revision==rev,"undo still offered");
+    d.Expire(15000);Check(d.Ticked<0 && d.Revision>rev,"undo offer ends and repaints");
+    Check(d.Finish(15001) && d.P.Done.SetEquals([first,first+1]) && d.Away,"next step, then travel");
+    Check(d.Finish(16000) && d.Current.Id==first+1 && !d.Away,"undo works after moving to another area's step");
+    d.Finish(30000);Check(!d.Finish(40000) && d.P.Done.Count==2,"nothing to tick while travelling");
+    d.Enter("The Grelwood");d.Finish(50000);d.Enter("The Red Vale");int here=d.Current.Id;
+    Check(d.Finish(50500) && d.P.Done.Contains(here) && d.P.Done.Count==4,"a new area ends the undo");
+    d.Toggle(here);Check(d.Ticked<0,"checklist change ends the undo");
+    d.Enter("Shoreline Hideout");Check(!d.Finish(90000),"not while the guide is hidden");
+    d.Enabled=false;d.Enter("The Red Vale");Check(!d.Finish(95000),"not while the guide is off");
+    var end=new Coach();end.Jump(Coach.All.Last(o=>o.Mode<=1).Id);
+    Check(end.Finish(1000) && !end.Finish(9000),"last step is not ticked twice");
+    Check(MacKeys.Keys("Done?  Press F4")=="Done?  Press ⌘4","Mac key name");
+    using var render=new Renderer();var show=new Coach();show.Enter("Clearfell");show.Finish(1);
+    using var b=render.Strip(1.5f,show,false,"Running","F9");using var f=b.Encode(SKEncodedImageFormat.Png,100);
+    File.WriteAllBytes(Path.Combine(output,"guide-ticked.png"),f.ToArray());
 });
 Group("Area names from the log",()=>{
     foreach(var (mode,zone) in new[]{(1,"Mud Burrow"),(0,"Hunting Grounds"),(0,"Keth")}){

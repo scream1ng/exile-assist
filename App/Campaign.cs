@@ -9,8 +9,8 @@ namespace ExileAssist;
 
 internal sealed partial class Controller
 {
-    const int ActId=215;
-    readonly Binding act;
+    const int ActId=215,DoneId=218;
+    readonly Binding act,done;
     readonly LayerWindow bar,coachLayer;
     readonly GuideView guide;
     string CampaignFile=>Path.Combine(folder,"campaign-080.json");
@@ -129,7 +129,7 @@ internal sealed partial class Controller
     }
     void HideHud()
     {
-        hudKey="";bar.ClearFrame();coachLayer.ClearFrame();
+        hudKey="";done.Want(0);bar.ClearFrame();coachLayer.ClearFrame();
     }
     void TickGuide(Target? active,long now)
     {
@@ -139,7 +139,7 @@ internal sealed partial class Controller
         var d=guide.Data;
         if(gameWindow!=t.Window){gameWindow=t.Window;ResetReader();collapse=now+10000;}
         if(d.Enabled&&!reading&&now>=nextRead){nextRead=now+1000;Poll(t);}
-        var state=pinState!=""?pinState:clearKey.Failed?"F11 busy":pinKey.Failed?"F10 busy":scanStatus!=""?scanStatus:pinCount!=""?pinCount:pending!=null?"Scanning":quick.Phase switch{UpdatePhase.Checking=>"Checking",UpdatePhase.Downloading=>"Updating",UpdatePhase.Ready=>"Update ready",UpdatePhase.Failed=>"Check failed",_=>d.SaveError?"Save failed":act.Failed?"F5 busy":scan.Failed?"Scan busy":d.Enabled&&d.Log!="Connected"?"Check log":"Running"};
+        var state=pinState!=""?pinState:clearKey.Failed?"F11 busy":pinKey.Failed?"F10 busy":scanStatus!=""?scanStatus:pinCount!=""?pinCount:pending!=null?"Scanning":quick.Phase switch{UpdatePhase.Checking=>"Checking",UpdatePhase.Downloading=>"Updating",UpdatePhase.Ready=>"Update ready",UpdatePhase.Failed=>"Check failed",_=>d.SaveError?"Save failed":act.Failed?"F5 busy":done.Failed?"F4 busy":scan.Failed?"Scan busy":d.Enabled&&d.Log!="Connected"?"Check log":"Running"};
         bool scanning=session.ScanActive;
         var nowUtc=DateTimeOffset.UtcNow;
         var rates=scanning?market.Snapshot.Rates:null;
@@ -148,6 +148,8 @@ internal sealed partial class Controller
         bool small=!scanning && d.Bar==1 && now>=collapse && state=="Running";
         bool bottom=d.Enabled&&!d.Paused&&!shown&&!settingsTarget.HasValue&&(d.Zone!=""||d.P.Cursor!=0||d.P.Manual);
         if(bottom && pinTask==null)Probe(t,now);
+        // Only take the key from the game while the guide is on screen.
+        done.Want(bottom?0x73:0);d.Expire(now);
         string key=$"{t} {small} {bottom} {d.Revision} {state} {pinCount} {session.Key} {d.Bar} {renderer.Mode} {scanning} {rates} {cached}";
         if(key==hudKey)return;
         hudKey=key;

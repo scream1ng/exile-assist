@@ -18,7 +18,7 @@ internal static partial class Program
     static readonly Task<IconIndex> icons=Task.Run(()=>new IconIndex());
     static readonly Task<Ocr?> engine=Task.Run<Ocr?>(()=>{try{return new Ocr();}catch(Exception){return null;}});
     static readonly Binding scan=Native.Key(Session.F9),escape=Native.Key(Session.Escape),settings=Native.Key(0x77),
-        currency=Native.Key(0x75),act=Native.Key(0x74),pinKey=Native.Key(0x79),clearKey=Native.Key(0x7A);
+        currency=Native.Key(0x75),act=Native.Key(0x74),done=Native.Key(0x73),pinKey=Native.Key(0x79),clearKey=Native.Key(0x7A);
     static readonly UpdateView update=new(version+" Mac",UpdatePhase.Idle);
     static CancellationTokenSource prices=new();
     static CancellationTokenSource? pending;
@@ -159,6 +159,7 @@ internal static partial class Program
         if(key==0x7A){BeginPress(t);return;}
         if(key==Session.Escape){Dismiss();return;}
         if(key==0x75){ChangeCurrency(t);return;}
+        if(key==0x73){if(guide.Data.Finish(Environment.TickCount64))guide.Data.Save(CampaignFile);return;}
         if(key is 0x74 or 0x77)
         {
             bool checklist=key==0x74,closing=settingsTarget.HasValue && (guide.Tab==4)==checklist;

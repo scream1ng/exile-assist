@@ -59,6 +59,9 @@ public sealed class Coach
     public bool SaveError,Paused;
     bool unread;
     public int Revision;
+    // The step just ticked with the one-press key, while it can still be undone.
+    public int Ticked=-1;
+    long undoUntil;
     [System.Text.Json.Serialization.JsonIgnore] public Progress P=>Saves[Profile];
     [System.Text.Json.Serialization.JsonIgnore] public Objective Current=>All[P.Cursor];
     public IEnumerable<Objective> Route()=>All.Where(o=>o.Mode<=Mode);
@@ -99,17 +102,17 @@ public sealed class Coach
     {
         name=name.Trim();if(name.Length is 0 or >40)return;
         Profile=Saves.Keys.FirstOrDefault(k=>k.Equals(name,StringComparison.OrdinalIgnoreCase))??name;
-        Saves.TryAdd(Profile,new());Zone=Hint="";Paused=false;Adjust();Revision++;
+        Saves.TryAdd(Profile,new());Zone=Hint="";Ticked=-1;Paused=false;Adjust();Revision++;
     }
     public void Adjust()
     {
         if(Current.Mode>Mode)P.Cursor=(Route().FirstOrDefault(x=>x.Id>P.Cursor)??Route().Last()).Id;
-        Hint="";Revision++;
+        Hint="";Ticked=-1;Revision++;
     }
     public void Jump(int id)
     {
         if(id<0||id>=All.Length||All[id].Mode>Mode)return;
-        P.Manual=true;P.Cursor=id;Hint="";Paused=false;Revision++;
+        P.Manual=true;P.Cursor=id;Hint="";Ticked=-1;Paused=false;Revision++;
     }
     public void Move(int dir)
     {
@@ -117,12 +120,26 @@ public sealed class Coach
     }
     public void Toggle(int id)
     {
+        Ticked=-1;
         if(!P.Done.Add(id))P.Done.Remove(id);
         else if(P.Cursor==id){
             if(Open(id) is {} open)Jump(open.Id);else Move(1);
         }
         Revision++;
     }
+    [System.Text.Json.Serialization.JsonIgnore] public bool Away=>Zone!="" && Norm(Zone)!=Norm(Current.Zone);
+    // One press ticks the step on screen. A second press within five seconds takes it back.
+    public bool Finish(long now)
+    {
+        Expire(now);
+        if(!Enabled||Paused)return false;
+        if(Ticked>=0){int id=Ticked;P.Done.Remove(id);Jump(id);return true;}
+        if(Away||P.Done.Contains(Current.Id))return false;
+        int step=Current.Id;Toggle(step);
+        Ticked=step;undoUntil=now+5000;
+        return true;
+    }
+    public void Expire(long now){if(Ticked>=0 && now>=undoUntil){Ticked=-1;Revision++;}}
     Objective? Open(int after)=>Route().FirstOrDefault(x=>x.Id>after && !P.Done.Contains(x.Id));
     public Objective? Upcoming()=>Open(P.Cursor);
     // The area after this one, once its open steps are done.
@@ -140,7 +157,7 @@ public sealed class Coach
         string key=Norm(zone);
         if(key.Length==0 || key is "unknown" or "null" or "atlas" or "worldmap")return;
         if(Plain(zone)==Plain(Zone))return;
-        Zone=zone;Hint="";Revision++;
+        Zone=zone;Hint="";Ticked=-1;Revision++;
         var found=Route().Where(o=>Norm(o.Zone)==key).ToArray();
         // Keep the guide up in campaign areas that the chosen route skips.
         Paused=!All.Any(o=>Norm(o.Zone)==key);
@@ -176,7 +193,7 @@ public sealed class Coach
             string s=Norm(line);
             if(s.Length<6 || !words.Any(s.Contains) && !names.Any(n=>Regex.IsMatch(line,$@"\b{n}\b",RegexOptions.IgnoreCase)))continue;
             if(!Regex.IsMatch(s,"defeated|questcomplete|questcompleted|questfinished|slain|rewardclaimed"))continue;
-            Hint="Possible completion   ·   Confirm in F5";Revision++;return;
+            Hint="Possible completion   ·   F4 to confirm";Revision++;return;
         }
     }
 }
