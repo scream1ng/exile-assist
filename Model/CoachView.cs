@@ -106,12 +106,13 @@ public sealed partial class Renderer
         Text(c,detail,w/2f,46,13.5f,White,SKTextAlign.Center,false,w-32);
         return image;
     }
+    public const int BarWidth=522;
     public SKBitmap Strip(float k,Coach d,bool top,string status,string key,bool compact=false,
         bool scanning=false,ExchangeRates? rates=null,bool cached=false)
     {
         compact&=!scanning;
         if(!top)return Step(k,d);
-        int w=compact?106:586,h=scanning?64:32;
+        int w=compact?106:BarWidth,h=scanning?64:32;
         var image=Surface(k,w,h);
         using var c=new SKCanvas(image);c.Clear(SKColors.Transparent);c.Scale(k);
         string bg=new[]{"#950A0E11","#D3090D11","#F9090D11"}[d.Opacity];
@@ -131,21 +132,22 @@ public sealed partial class Renderer
             }
             Shortcut(105,63,"F4","Done");
             Shortcut(168,60,"F5","Acts");
-            Shortcut(228,84,"F6",Mode.ToString());
-            Shortcut(312,66,"F3","Menu");
-            Shortcut(378,64,key,"Scan",scanning);
-            Shortcut(442,62,"F10","Pin");
-            Shortcut(504,80,"F11","Unpin");
+            // Story keys on the left, general keys on the right.
+            Box(c,new(237,8,1,15),0,"#30FFFFFF");
+            Shortcut(248,66,"F8","Menu");
+            Shortcut(314,64,key,"Scan",scanning);
+            Shortcut(378,62,"F10","Pin");
+            Shortcut(440,80,"F11","Unpin");
         }
         if(scanning){
             Box(c,new(7,31,w-14,1),0,"#26FFFFFF");
             if(rates==null || (rates.DivineChaos==null && rates.ChaosExalted==null))
-                Text(c,"Rates unavailable   ·   F3  →  App  →  Refresh prices",293,47,12,Muted,SKTextAlign.Center);
+                Text(c,"Rates unavailable   ·   F8  →  App  →  Refresh prices",261,47,12,Muted,SKTextAlign.Center);
             else{
-                RatePair(c,158,"Divine","Chaos",rates.DivineChaos);
-                RatePair(c,428,"Chaos","Exalted",rates.ChaosExalted);
-                Box(c,new(292,40,1,14),0,"#38FFFFFF");
-                if(cached)Text(c,"Cached",580,47,10,Gold,SKTextAlign.Right,limit:36);
+                RatePair(c,126,"Divine","Chaos",rates.DivineChaos);
+                RatePair(c,369,"Chaos","Exalted",rates.ChaosExalted);
+                Box(c,new(251,40,1,14),0,"#38FFFFFF");
+                if(cached)Text(c,"Cached",516,47,10,Gold,SKTextAlign.Right,limit:36);
             }
         }
         c.Flush();return image;
@@ -172,9 +174,7 @@ public sealed partial class Renderer
         // The log cannot show a kill or a used item, so say where to go next and how to tick the step off.
         string then="",tick="";
         if(!travel){then=d.Onward();if(then==line)then="";}
-        bool open=!travel && d.Hint=="" && !d.P.Done.Contains(o.Id);
-        if(d.Ticked>=0)tick=open?"F4 Done   ·   F2 Undo":"Ticked   ·   F2 Undo";
-        else if(open)tick="Done?  Press F4";
+        if(!travel && d.Hint=="" && !d.P.Done.Contains(o.Id))tick="Done?  Press F4";
         int h=then+tick==""?55:77;
         // Long rewards keep a readable size. The text beside them gets what is left.
         float Room(string reward)=>reward==""?486:492-edge-Wide(reward,13,true,190);

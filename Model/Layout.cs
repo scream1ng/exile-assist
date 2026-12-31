@@ -44,7 +44,7 @@ public sealed class Session
         ShowNotice(now);
         return true;
     }
-    // Cycling currency extends a scan but cannot start one.
+    // Showing a message extends a scan but cannot start one.
     public void ShowNotice(long now)
     {
         if(Foreground==null)return;

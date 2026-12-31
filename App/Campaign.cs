@@ -9,8 +9,8 @@ namespace ExileAssist;
 
 internal sealed partial class Controller
 {
-    const int ActId=215,DoneId=218,UndoId=219;
-    readonly Binding act,done,undo;
+    const int ActId=215,DoneId=218;
+    readonly Binding act,done;
     readonly LayerWindow bar,coachLayer;
     readonly GuideView guide;
     string CampaignFile=>Path.Combine(folder,"campaign-080.json");
@@ -130,12 +130,12 @@ internal sealed partial class Controller
     }
     void HideHud()
     {
-        hudKey="";done.Want(0);undo.Want(0);bar.ClearFrame();coachLayer.ClearFrame();
+        hudKey="";done.Want(0);bar.ClearFrame();coachLayer.ClearFrame();
     }
     void TickGuide(Target? active,long now)
     {
         act.Want(active.HasValue?0x74:0);
-        if(act.Failed&&!actWarned){actWarned=true;Tip("F5 in use","Open F3 > Campaign > List instead.",true);}
+        if(act.Failed&&!actWarned){actWarned=true;Tip("F5 in use","Open F8 > Campaign > List instead.",true);}
         if(active is not Target t){if(hudKey!="")HideHud();collapse=now+10000;return;}
         var d=guide.Data;
         if(gameWindow!=t.Window){gameWindow=t.Window;ResetReader();collapse=now+10000;}
@@ -150,14 +150,14 @@ internal sealed partial class Controller
         bool bottom=d.Enabled&&!d.Paused&&!shown&&!settingsTarget.HasValue&&(d.Zone!=""||d.P.Cursor!=0||d.P.Manual);
         if(bottom && pinTask==null)Probe(t,now);
         // Only take the key from the game while the guide is on screen.
-        d.Expire(now);done.Want(bottom?0x73:0);undo.Want(bottom&&d.Ticked>=0?0x71:0);
+        done.Want(bottom?0x73:0);
         string key=$"{t} {small} {bottom} {d.Revision} {state} {pinCount} {session.Key} {d.Bar} {renderer.Mode} {scanning} {rates} {cached}";
         if(key==hudKey)return;
         hudKey=key;
         float k=Math.Clamp(Math.Min(t.Width/1920f,t.Height/1080f),.67f,2.6f)*new[]{.87f,1f,1.13f}[d.Size];
         void PaintStrip(LayerWindow w,bool top,bool show){
             if(!show){w.ClearFrame();return;}
-            using var bmp=renderer.Strip(top?Math.Min(t.Width/586f,Math.Max(.85f,k)):k,
+            using var bmp=renderer.Strip(top?Math.Min(t.Width/(float)Renderer.BarWidth,Math.Max(.85f,k)):k,
                 d,top,state,session.KeyName,small,scanning,rates,cached);
             int y=top?t.Top:t.Top+t.Height-(int)(t.Height*.022)-bmp.Height;
             w.Paint(new(t.Window,t.Left+(t.Width-bmp.Width)/2,y,bmp.Width,bmp.Height),Frames.Copy(bmp));
