@@ -124,9 +124,12 @@ public sealed class Coach
         Revision++;
     }
     Objective? Open(int after)=>Route().FirstOrDefault(x=>x.Id>after && !P.Done.Contains(x.Id));
+    public Objective? Upcoming()=>Open(P.Cursor);
+    // The area after this one, once its open steps are done.
+    public string Onward()=>Route().FirstOrDefault(x=>x.Stop>Current.Stop && !P.Done.Contains(x.Id)) is {} n?"Travel to "+n.Zone:"";
     public string Next()
     {
-        var n=Open(P.Cursor);
+        var n=Upcoming();
         return n==null?"Review your bonuses in F5":n.Stop==Current.Stop?n.Action:"Travel to "+n.Zone;
     }
     static string Plain(string s)=>Regex.Replace(s.Trim().ToLowerInvariant().Replace("’","'"),@"^the |[^a-z0-9]","");

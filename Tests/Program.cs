@@ -676,6 +676,40 @@ Group("Saved progress and step order",()=>{
     walk.Move(-1);Check(walk.Current==halls[1],"Back still visits confirmed steps");
     walk.Jump(Coach.All.Last().Id);walk.Toggle(Coach.All.Last().Id);Check(walk.Current==Coach.All.Last(),"last step stays");
 });
+Group("Step guide fits its text",()=>{
+    using var render=new Renderer();
+    SKBitmap Guide(Coach d,string name="")
+    {
+        var b=render.Strip(1.5f,d,false,"Running","F9");
+        if(name!="")using(var f=b.Encode(SKEncodedImageFormat.Png,100))File.WriteAllBytes(Path.Combine(output,name+".png"),f.ToArray());
+        return b;
+    }
+    static bool Mint(SKColor p)=>p.Green>200 && p.Red<140 && p.Blue>150;
+    // Pixels between the text and the right border stay empty, so nothing is cut off.
+    static bool Clear(SKBitmap b)=>Enumerable.Range(8,b.Height-16).All(y=>Enumerable.Range(b.Width-17,12).All(x=>b.GetPixel(x,y).Green<90));
+    foreach(var step in Coach.All){
+        var d=new Coach{Mode=2};d.Enter(step.Zone);d.Jump(step.Id);
+        using var here=Guide(d);d.Zone="Elsewhere";using var away=Guide(d);
+        Check(here.Width<=915 && away.Width<=915 && Clear(here) && Clear(away),"guide width on step "+step.Id);
+    }
+    var clear=new Coach();clear.Enter("Clearfell");
+    using(var b=Guide(clear,"guide-clearfell")){
+        Check(b.Width<800,"short step is narrow");
+        Check(clear.Onward()=="Travel to The Grelwood" && b.Height==116,"where to go after this area");
+        Check(Enumerable.Range(0,b.Width).Any(x=>Enumerable.Range(50,22).Any(y=>Mint(b.GetPixel(x,y)))),"next step shows its reward");
+    }
+    clear.Hint="Possible completion   ·   Confirm in F5";using(var b=Guide(clear,"guide-hint"))Check(Clear(b),"hint fits");
+    clear.Hint="";clear.Move(1);using(var b=Guide(clear,"guide-second"))Check(Clear(b) && clear.Next()==clear.Onward(),"second step fits");
+    clear.Zone="Mud Burrow";using(var b=Guide(clear,"guide-travel"))Check(b.Height==82,"no reminder in another area");
+    clear.Zone="Clearfell";
+    foreach(var o in Coach.All.Where(o=>o.Zone=="Clearfell"))if(!clear.P.Done.Contains(o.Id))clear.Toggle(o.Id);
+    Check(clear.Current.Zone=="The Grelwood","ticking both steps moves on");
+    var end=new Coach();end.Jump(Coach.All.Last().Id);Check(end.Onward()=="","nowhere after the last step");
+    var leave=new Coach();leave.Jump(Coach.All.Last(o=>o.Act==1).Id);
+    Check(leave.WarningAct()==1,"act warning");using(var b=Guide(leave,"guide-warning"))Check(Clear(b),"warning fits");
+    var wide=new Coach();wide.Enter("Volcanic Warrens");wide.Jump(Coach.All.First(o=>o.Bonus!="" && o.Action.Contains("Tawhoa")).Id);wide.Zone="";
+    using(Guide(wide,"guide-long")){}
+});
 Group("Area names from the log",()=>{
     foreach(var (mode,zone) in new[]{(1,"Mud Burrow"),(0,"Hunting Grounds"),(0,"Keth")}){
         var d=new Coach{Mode=mode};d.Enter(zone);

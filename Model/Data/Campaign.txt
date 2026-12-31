@@ -1,6 +1,6 @@
 1|The Riverbank|Equip your first skill and follow the shore;Defeat the Bloated Miller
 1|Clearfell Encampment|Talk to Renly and take your reward;Visit Una before leaving town
-1|Clearfell|+Go north and defeat Beira;+Use the Head of the Winter Wolf#+10% cold res
+1|Clearfell|+Find the snowy clearing and defeat Beira;+Right-click the Head of the Winter Wolf#+10% cold res
 1|Mud Burrow|*Defeat the Devourer;*Return to Renly for your reward
 1|The Grelwood|Find the Tree of Souls and summon Una;*Defeat the Brambleghast
 1|The Red Vale|Search all three obelisks for runes;Defeat the Rust King and take the last rune

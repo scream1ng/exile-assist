@@ -156,7 +156,7 @@ internal sealed partial class Controller
             if(!show){w.ClearFrame();return;}
             using var bmp=renderer.Strip(top?Math.Min(t.Width/586f,Math.Max(.85f,k)):k,
                 d,top,state,session.KeyName,small,scanning,rates,cached);
-            int y=top?t.Top:t.Top+t.Height-(int)(t.Height*.048)-bmp.Height;
+            int y=top?t.Top:t.Top+t.Height-(int)(t.Height*.022)-bmp.Height;
             w.Paint(new(t.Window,t.Left+(t.Width-bmp.Width)/2,y,bmp.Width,bmp.Height),Frames.Copy(bmp));
         }
         PaintStrip(bar,true,d.Bar!=2);
