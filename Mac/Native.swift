@@ -12,7 +12,7 @@ let bgra = CGBitmapInfo.byteOrder32Little.rawValue
 let srgb = CGColorSpace(name: CGColorSpace.sRGB)!
 // Windows key codes used by the shared code, and the Mac key pressed together with Command.
 let keyMap: [Int32: (code: Int, modifiers: Int)] = [
-    0x73: (kVK_ANSI_4, cmdKey), 0x74: (kVK_ANSI_5, cmdKey), 0x75: (kVK_ANSI_6, cmdKey), 0x76: (kVK_ANSI_7, cmdKey), 0x77: (kVK_ANSI_8, cmdKey),
+    0x71: (kVK_ANSI_3, cmdKey), 0x72: (kVK_ANSI_8, cmdKey), 0x73: (kVK_ANSI_4, cmdKey), 0x74: (kVK_ANSI_5, cmdKey), 0x75: (kVK_ANSI_6, cmdKey), 0x76: (kVK_ANSI_7, cmdKey),
     0x78: (kVK_ANSI_9, cmdKey), 0x79: (kVK_ANSI_0, cmdKey), 0x7A: (kVK_ANSI_Minus, cmdKey), 0x1B: (kVK_Escape, 0)]
 
 struct Game { var window: CGWindowID, frame: CGRect, scale: CGFloat }   // frame in Cocoa points

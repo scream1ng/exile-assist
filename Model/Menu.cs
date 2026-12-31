@@ -132,7 +132,7 @@ public sealed partial class Renderer
                 bool missed=line.StartsWith('?');
                 Text(c,line,22,237+i*21,12.5f,missed?"#F5BC75":mint,strong:false,limit:493);
             }
-            if(s.Details.Length==0)Text(c,"Press "+scanKey+" in game, then F8 to review the scan.",22,255,13,dim,strong:false);
+            if(s.Details.Length==0)Text(c,"Press "+scanKey+" in game, then F3 to review the scan.",22,255,13,dim,strong:false);
         }
         var color=update.Phase switch{UpdatePhase.Current=>mint,UpdatePhase.Failed=>"#FFA584",_=>gold};
         Dot(c,27,367,4,color);
@@ -141,7 +141,7 @@ public sealed partial class Renderer
         Text(c,update.Note,40,387,11.5f,dim,strong:false,limit:291);
         Button(7,update.Button,!update.Busy);
         int left=22;
-        foreach(var shortcut in new[]{("F5","Acts",66),("F6","Currency",98),(scanKey,"Scan",73),("F10","Pin",65),("F11","Remove",109),("Esc","Close",78)}){
+        foreach(var shortcut in new[]{("F4","Done",65),("F5","Acts",63),("F6","Currency",90),(scanKey,"Scan",65),("F10","Pin",62),("F11","Unpin",80),("Esc","Close",70)}){
             Text(c,shortcut.Item1,left,435,11.5f,gold);
             Text(c,shortcut.Item2,left+(shortcut.Item1.Length==3?28:22),435,11.5f,dim,strong:false);
             left+=shortcut.Item3;

@@ -123,35 +123,59 @@ public sealed class Coach
         Ticked=-1;
         if(!P.Done.Add(id))P.Done.Remove(id);
         else if(P.Cursor==id){
-            if(Open(id) is {} open)Jump(open.Id);else Move(1);
+            if(Upcoming() is {} open)Jump(open.Id);else Move(1);
         }
         Revision++;
     }
     [System.Text.Json.Serialization.JsonIgnore] public bool Away=>Zone!="" && Norm(Zone)!=Norm(Current.Zone);
-    // One press ticks the step on screen. A second press within five seconds takes it back.
+    // One press ticks the step on screen. Undo takes the last one back for five seconds.
     public bool Finish(long now)
     {
         Expire(now);
         if(!Enabled||Paused)return false;
-        if(Ticked>=0){int id=Ticked;P.Done.Remove(id);Jump(id);return true;}
         if(Away||P.Done.Contains(Current.Id))return false;
         int step=Current.Id;Toggle(step);
         Ticked=step;undoUntil=now+5000;
         return true;
     }
+    public bool Undo(long now)
+    {
+        Expire(now);
+        if(!Enabled||Paused||Ticked<0)return false;
+        int id=Ticked;P.Done.Remove(id);Jump(id);return true;
+    }
     public void Expire(long now){if(Ticked>=0 && now>=undoUntil){Ticked=-1;Revision++;}}
     Objective? Open(int after)=>Route().FirstOrDefault(x=>x.Id>after && !P.Done.Contains(x.Id));
-    public Objective? Upcoming()=>Open(P.Cursor);
+    // Areas that can be done in any order.
+    static readonly (string[] Zones,string Outside,string Name)[] Groups=[
+        (["Mausoleum of the Praetor","Tomb of the Consort"],"Cemetery of the Eternals","either tomb"),
+        (["Asala's Dream","Doryani's Dream","Tavakai's Dream"],"Corrupted Expanse","any of the three dreams")];
+    // An area of the same group that has not been entered or confirmed yet.
+    Objective? Skipped()
+    {
+        var zones=Groups.FirstOrDefault(g=>g.Zones.Contains(Current.Zone)).Zones;
+        return zones==null?null:Route().FirstOrDefault(x=>zones.Contains(x.Zone) && x.Stop!=Current.Stop && !P.Visited.Contains(x.Stop) && !P.Done.Contains(x.Id));
+    }
+    public string Place(Objective o)
+    {
+        var (zones,_,name)=Groups.FirstOrDefault(g=>g.Zones.Contains(o.Zone));
+        return zones!=null && Route().Where(x=>zones.Contains(x.Zone)).All(x=>!P.Visited.Contains(x.Stop) && !P.Done.Contains(x.Id))?name:o.Zone;
+    }
+    public Objective? Upcoming()
+    {
+        var next=Open(P.Cursor);
+        return next?.Stop==Current.Stop?next:Skipped()??next;
+    }
     // The area after this one, once its open steps are done.
-    public string Onward()=>Route().FirstOrDefault(x=>x.Stop>Current.Stop && !P.Done.Contains(x.Id)) is {} n?"Travel to "+n.Zone:"";
+    public string Onward()=>(Skipped()??Route().FirstOrDefault(x=>x.Stop>Current.Stop && !P.Done.Contains(x.Id))) is {} n?"Travel to "+Place(n):"";
     public string Next()
     {
         var n=Upcoming();
-        return n==null?"Review your bonuses in F5":n.Stop==Current.Stop?n.Action:"Travel to "+n.Zone;
+        return n==null?"Review your bonuses in F5":n.Stop==Current.Stop?n.Action:"Travel to "+Place(n);
     }
     static string Plain(string s)=>Regex.Replace(s.Trim().ToLowerInvariant().Replace("’","'"),@"^the |[^a-z0-9]","");
     // Two areas are part of a stop with another name.
-    public static string Norm(string s)=>Plain(s) switch{"dreadnoughtswake"=>"dreadnoughtvanguard","roothollow"=>"grimtangle",var key=>key};
+    public static string Norm(string s)=>Plain(s) switch{"dreadnoughtvanguard"=>"dreadnought","roothollow"=>"grimtangle",var key=>key};
     public void Enter(string zone)
     {
         string key=Norm(zone);
@@ -163,6 +187,8 @@ public sealed class Coach
         Paused=!All.Any(o=>Norm(o.Zone)==key);
         if(found.Length==0)return;
         var here=Current;
+        // Back outside after one of several areas that can be done in any order. Send them to the next one.
+        if(Groups.Any(g=>g.Zones.Contains(here.Zone) && Norm(g.Outside)==key) && Skipped() is {} other){Jump(other.Id);return;}
         // Prefer the next occurrence on revisits, but never skip an entire leg on a town portal.
         bool hub=key is "clearfellencampment" or "arduracaravan" or "zigguratencampment" or "kingsmarch" or "hideaway" or "allthatremains" or "corruptedexpanse";
         var visits=found.Select(o=>o.Stop).Distinct().ToArray();
@@ -213,7 +239,7 @@ public sealed class LogReader
     public Batch Tail(string path,string profile)
     {
         try{
-            if(string.IsNullOrEmpty(path))return new(null,"",0,"F8 · Select Client.txt");
+            if(string.IsNullOrEmpty(path))return new(null,"",0,"F3 · Select Client.txt");
             using var f=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete);
             var stamp=File.GetCreationTimeUtc(path);
             bool reset=file!=path || OperatingSystem.IsWindows() && stamp!=created || f.Length<pos || f.Length-pos>2097152;

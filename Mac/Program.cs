@@ -17,8 +17,8 @@ internal static partial class Program
     static readonly SemaphoreSlim worker=new(1,1);
     static readonly Task<IconIndex> icons=Task.Run(()=>new IconIndex());
     static readonly Task<Ocr?> engine=Task.Run<Ocr?>(()=>{try{return new Ocr();}catch(Exception){return null;}});
-    static readonly Binding scan=Native.Key(Session.F9),escape=Native.Key(Session.Escape),settings=Native.Key(0x77),
-        currency=Native.Key(0x75),act=Native.Key(0x74),done=Native.Key(0x73),pinKey=Native.Key(0x79),clearKey=Native.Key(0x7A);
+    static readonly Binding scan=Native.Key(Session.F9),escape=Native.Key(Session.Escape),settings=Native.Key(0x72),
+        currency=Native.Key(0x75),act=Native.Key(0x74),done=Native.Key(0x73),undo=Native.Key(0x71),pinKey=Native.Key(0x79),clearKey=Native.Key(0x7A);
     static readonly UpdateView update=new(version+" Mac",UpdatePhase.Idle);
     static CancellationTokenSource prices=new();
     static CancellationTokenSource? pending;
@@ -137,7 +137,7 @@ internal static partial class Program
         session.Focus(active,now);
         if(shown && !session.Visible || settingsTarget.HasValue && settingsTarget!=active)Dismiss();
         int Want(int key)=>active.HasValue?key:0;
-        currency.Want(Want(0x75));settings.Want(Want(0x77));scan.Want(Want(session.Key));
+        currency.Want(Want(0x75));settings.Want(Want(0x72));scan.Want(Want(session.Key));
         if(shown && noticeUntil>0 && now>=noticeUntil && active is Target t)
         {
             noticeUntil=0;
@@ -160,7 +160,8 @@ internal static partial class Program
         if(key==Session.Escape){Dismiss();return;}
         if(key==0x75){ChangeCurrency(t);return;}
         if(key==0x73){if(guide.Data.Finish(Environment.TickCount64))guide.Data.Save(CampaignFile);return;}
-        if(key is 0x74 or 0x77)
+        if(key==0x71){if(guide.Data.Undo(Environment.TickCount64))guide.Data.Save(CampaignFile);return;}
+        if(key is 0x74 or 0x72)
         {
             bool checklist=key==0x74,closing=settingsTarget.HasValue && (guide.Tab==4)==checklist;
             guide.Tab=checklist?4:0;

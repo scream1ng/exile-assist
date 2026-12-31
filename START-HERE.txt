@@ -8,13 +8,13 @@ row with league rates. Press F9 again or Esc to hide both. The same applies
 when using F7 as the scan key. Cached rates are at least an hour old.
 Rates older than 24 hours are unavailable.
 
-F8 > PRICES
+F3 > PRICES
 
 See the selected league’s Divine to Chaos and Chaos to Exalted rates.
 The timestamp is the local time of the last successful poe.ninja check.
 Use App > Refresh prices to check again. Rates are estimates.
 
-F8 > APP
+F3 > APP
 
 Choose your league or switch between F9 and F7 without leaving the game.
 Use F9 conflicts for shortcut help. Refresh prices checks poe.ninja.
@@ -25,7 +25,7 @@ The tray uses the same controls. League and scan key are session settings.
 GRAND EXPEDITION
 
 Exit any previous copy from the tray. Extract the whole ZIP to a new folder.
-Start ExileAssist-F9.exe and check F8 for 0.8.11 beta.
+Start ExileAssist-F9.exe and check F3 for 0.8.11 beta.
 
 1. Open the large map. Hover over any map location and press F10 to mark it.
 2. New pins are blue (Exalted). Press F10 on an existing pin to change
@@ -60,7 +60,7 @@ folder. Launch ExileAssist-F9.exe. Leave the OCR directory beside it.
 Keep the previous folder to switch back. This ZIP is unsigned.
 
 1. Run the English Windows game client in windowed or borderless mode.
-   Press F8 and choose Campaign. Game log should show Connected.
+   Press F3 and choose Campaign. Game log should show Connected.
    If needed click Choose file and select logs\Client.txt under the game folder.
    For Steam use Manage > Browse local files to locate the game directory.
 2. Guest works immediately. For separate saves, click Change next to Character.
@@ -71,9 +71,9 @@ Keep the previous folder to switch back. This ZIP is unsigned.
 3. Enter a campaign zone. Check the bottom two lines against the route.
    The app reads the latest area from the log and follows new zone names.
    The top strip is click-through. Change size, background and collapse
-   behaviour in F8 > Appearance. Non-campaign areas pause the coach.
-4. Press F4 when you finish the step on screen. Press it again within five
-   seconds to undo. F4 is only reserved while the guide is showing.
+   behaviour in F3 > Appearance. Non-campaign areas pause the coach.
+4. Press F4 when you finish the step on screen. Press F2 within five
+   seconds to undo. Both are only reserved while the guide is showing.
    Use F5 to open the route. Click a row to set your current objective.
    Click its square to confirm or undo. Skip advances without confirming.
    Current returns to the selected step. Choose Permanent Bonuses to see
@@ -83,7 +83,7 @@ Keep the previous folder to switch back. This ZIP is unsigned.
    warns about unconfirmed rewards. F5 opens the list for that act.
    Entering another zone does not confirm earlier rewards. Confirm boss
    kills and rewards yourself. A return to town may need a manual correction.
-5. In F8 > Campaign select a route from Recommended, Completionist
+5. In F3 > Campaign select a route from Recommended, Completionist
    and Speedrun. These are suggested routes. Completionist adds supported
    side objectives, not every possible encounter. Some acts allow other orders.
 6. Quest hints are experimental and off by default. Enabling them reads the
@@ -100,7 +100,7 @@ OCR are processed locally. The log reader reads the recent tail and new
 lines. The campaign needs no game account, Chrome or cloud AI.
 
 PRICE CHECK
-1. Exit any earlier version from its teal tray icon. Close other F4, F5, F6, F8 or F9 tools. In particular,
+1. Exit any earlier version from its teal tray icon. Close other F3, F4, F5, F6 or F9 tools. In particular,
    Exiled Exchange 2 can bind F9 to /exit, which can log you out of the game.
 2. Extract the entire ZIP to a new local folder. Keep the OCR folder next
    to ExileAssist-F9.exe. Run that executable as a normal Windows user.
@@ -116,7 +116,7 @@ PRICE CHECK
 HOW TO READ A LABEL
 
 F6 cycles Exalted → Chaos → Divine → Auto and redraws visible prices without
-a new scan. F8 opens the main menu. F9 toggles the scan and its exchange-rate row.
+a new scan. F3 opens the main menu. F9 toggles the scan and its exchange-rate row.
 
 Runeshape rewards always show totals. For example, 3× → 8.29 means 8.29
 for all three together. A generic Rare Unique Item has no specific quote.
@@ -131,20 +131,20 @@ Auto is the default on first launch and on upgrade from 0.5. The number and its
 icon identify the unit. Exalted is blue, Chaos is gold and Divine is orange.
 Each uses its own rate from the same poe.ninja response as the item.
 
-Press F8 with PoE 2 in focus to open display settings. This does not take a
+Press F3 with PoE 2 in focus to open display settings. This does not take a
 screenshot. Choose Exalted, Chaos, Divine or Auto. Auto chooses Divine from
 one Divine up, Chaos from one Chaos up to that threshold, and Exalted below.
 Choose Stack total or Per item for inventory. Preferences save on this PC.
 The exchange list always quotes one item. "ea" indicates a per-item value
 when the stack count could not be read in total mode.
 
-F8 or Esc closes the menu. F9 closes it and captures one new view. Only menus and the
+F3 or Esc closes the menu. F9 closes it and captures one new view. Only menus and the
 checklist accept clicks. Price labels pass clicks through. Close other tools
-using F4, F5, F6, F8 or F9 before testing. These keys are reserved while the game has
+using F3, F4, F5, F6 or F9 before testing. These keys are reserved while the game has
 focus. The tray menu still controls league selection, scan key and exit.
 
   ?       Uncertain identity or tier. Hover the item and press F9 again.
-  —       No usable quote in this league. Check F8 > App for data status.
+  —       No usable quote in this league. Check F3 > App for data status.
   2h      Saved price checked two hours ago. Quotes expire after 24 hours.
   <0.01   Positive amount smaller than 0.01 in the selected currency.
 
@@ -155,20 +155,20 @@ poe.ninja estimates. Please check expensive or ambiguous items in game.
 F9 takes one snapshot. It never clicks, types, copies the item to the clipboard
 or opens a browser. Press it again for a new view. Clicking outside the menu, scrolling, changing
 focus, moving or resizing the game, or waiting 12 seconds clears the overlay.
-Esc is active during a check or while settings are open. Use F8 > App > Exit to stop.
+Esc is active during a check or while settings are open. Use F3 > App > Exit to stop.
 
 IF A PRICE IS MISSING
 
 * If you see "SAMPLE PRICES", the earlier test program is still running.
 * A hover over the tray icon should say "in game" when the game has focus.
-  A busy key means another app has the shortcut. Choose F7 in F8 > App
+  A busy key means another app has the shortcut. Choose F7 in F3 > App
   if necessary. A single scan key is active at a time.
 * If OCR is unavailable, first check the two DLLs in the OCR folder. You may
   need Microsoft's Visual C++ x64 Redistributable for recent Visual Studio.
   https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist
 * If capture is blank, use Windowed Fullscreen and try standard SDR output.
   For ambiguous tiers or levels, show the complete tooltip before pressing F9.
-* F8 > App shows the feed count. A first download may take a short while.
+* F3 > App shows the feed count. A first download may take a short while.
   A dated snapshot is included for the default league. Saved prices
   for other leagues are kept separate. No other league supplies missing prices.
 * To remove the program, exit from the tray and delete the extracted folder.
@@ -180,14 +180,14 @@ is an unsigned build. See the GitHub repository for build and test notes.
 
 APP UPDATES
 
-Press F8 to see the version currently running and check for updates.
+Press F3 to see the version currently running and check for updates.
 After a verified download, the overlay restarts automatically when the
 scan and price labels clear and the tray menu is closed. You can also
-press Restart now in F8. The game stays open.
+press Restart now in F3. The game stays open.
 
 The app checks GitHub on startup and every six hours. Downloads are
 verified against the SHA-256 published by GitHub. Use a writable folder.
-F8 > App and the tray menu let you disable automatic checks or check manually.
+F3 > App and the tray menu let you disable automatic checks or check manually.
 Choosing Exit Exile Assist installs any staged update and stays closed.
 Previous program files use .previous suffixes. Extract a fresh ZIP to
 a new folder if installation fails.

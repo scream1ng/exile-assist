@@ -567,7 +567,7 @@ Group("Campaign, profiles, log changes and HUD",()=>{
         using var idle=render.Strip(k,d,true,"3 pins","F9");
         using var active=render.Strip(k,d,true,"3 pins","F9",true,true,v.Rates);
         Check(idle.Width==active.Width && active.Height==(int)Math.Round(64*k),"fixed scan width");
-        Check(active.GetPixel((int)(372*k),(int)(30*k)).Green>150,"scan underline");
+        Check(active.GetPixel((int)(410*k),(int)(30*k)).Green>150,"scan underline");
         Check(active.GetPixel(1,(int)(46*k)).Alpha>0,"shared outer edge");
     }
     Write("idle",render.Strip(1,d,true,"3 pins","F9"));
@@ -626,9 +626,9 @@ Group("F11 tap, hold and cancellation",()=>{
     Check(key.Poll(9000,true,true)==PinPress.Result.None,"zone change cancels hold");
 });
 Group("Permanent bonuses, migration and act exits",()=>{
-    int[] totals=[6,5,7,10,4,2];
+    int[] totals=[6,5,7,9,4,2];
     var d=new Coach();
-    Check(Coach.All.Length==171&&Coach.All[105].Action.Contains("Blind Beast")&&Coach.All[106].Action.Contains("Sulphite"),"legacy boundary");
+    Check(Coach.All.Length==171&&Coach.All[105].Action.Contains("Blind Beast")&&Coach.All[106].Action.Contains("potion"),"legacy boundary");
     var old=Path.Combine(output,"legacy.json");
     File.WriteAllText(old,"""{"Profile":"Guest","Saves":{"Guest":{"Cursor":106,"Done":[5,105,106,168],"Visited":[12,23]},"Second":{"Cursor":167,"Done":[0,167]}}}""");
     var migrated=Coach.Load(old);
@@ -655,11 +655,11 @@ Group("Permanent bonuses, migration and act exits",()=>{
     }
     using var ui=new Renderer();
     var v=new GuideView(d){Tab=4};v.Review(4);
-    v.Click(v.Hit(44,141));Check(d.Missing(4)==9,"confirm first");
+    v.Click(v.Hit(44,141));Check(d.Missing(4)==8,"confirm first");
     void Show(string name){using var snap=ui.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.11",UpdatePhase.Idle),-1);using var enc=snap.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(Path.Combine(output,name+".png"),enc.ToArray());}
     Show("permanent");
-    v.Click(84);v.Click(71);Check(v.Detail>=0&&Coach.All[v.Detail].Details.Contains("Rakiata"),"defence options");Show("details");
-    v.Click(87);Check(v.Detail<0&&d.Missing(4)==8,"claim in details");
+    v.Click(84);v.Click(70);Check(v.Detail>=0&&Coach.All[v.Detail].Details.Contains("Rakiata"),"defence options");Show("details");
+    v.Click(87);Check(v.Detail<0&&d.Missing(4)==7,"claim in details");
 });
 Group("Saved progress and step order",()=>{
     var path=Path.Combine(output,"damaged.json");
@@ -713,17 +713,18 @@ Group("Step guide fits its text",()=>{
 Group("One press ticks the step",()=>{
     var d=new Coach();d.Enter("Clearfell");int first=d.Current.Id;
     Check(d.Finish(1000) && d.P.Done.SetEquals([first]) && d.Current.Id==first+1,"ticks and moves on");
-    Check(d.Finish(5999) && d.P.Done.Count==0 && d.Current.Id==first && d.Ticked<0,"second press undoes");
+    Check(d.Undo(5999) && d.P.Done.Count==0 && d.Current.Id==first && d.Ticked<0,"undo takes it back");
     d.Finish(10000);int rev=d.Revision;d.Expire(14999);Check(d.Ticked==first && d.Revision==rev,"undo still offered");
     d.Expire(15000);Check(d.Ticked<0 && d.Revision>rev,"undo offer ends and repaints");
     Check(d.Finish(15001) && d.P.Done.SetEquals([first,first+1]) && d.Away,"next step, then travel");
-    Check(d.Finish(16000) && d.Current.Id==first+1 && !d.Away,"undo works after moving to another area's step");
-    d.Finish(30000);Check(!d.Finish(40000) && d.P.Done.Count==2,"nothing to tick while travelling");
+    Check(d.Undo(16000) && d.Current.Id==first+1 && !d.Away,"undo works after moving to another area's step");
+    d.Finish(30000);Check(!d.Undo(36000) && !d.Finish(40000) && d.P.Done.Count==2,"nothing to tick while travelling");
     d.Enter("The Grelwood");d.Finish(50000);d.Enter("The Red Vale");int here=d.Current.Id;
     Check(d.Finish(50500) && d.P.Done.Contains(here) && d.P.Done.Count==4,"a new area ends the undo");
     d.Toggle(here);Check(d.Ticked<0,"checklist change ends the undo");
     d.Enter("Shoreline Hideout");Check(!d.Finish(90000),"not while the guide is hidden");
     d.Enabled=false;d.Enter("The Red Vale");Check(!d.Finish(95000),"not while the guide is off");
+    var two=new Coach();two.Enter("Clearfell");Check(two.Finish(1) && two.Finish(2) && two.P.Done.Count==2,"two quick presses tick two steps");
     var end=new Coach();end.Jump(Coach.All.Last(o=>o.Mode<=1).Id);
     Check(end.Finish(1000) && !end.Finish(9000),"last step is not ticked twice");
     Check(MacKeys.Keys("Done?  Press F4")=="Done?  Press ⌘4","Mac key name");
@@ -744,6 +745,39 @@ Group("Area names from the log",()=>{
     trip.Enter("The Red Vale");Check(trip.Current.Zone=="The Red Vale","back to finish the area");
     trip.Enter("Clearfell Encampment");Check(trip.Current.Action.Contains("runed spikes"),"second return to town");
     trip.Enter("The Grelwood");Check(trip.Current.Action.Contains("place the spikes"),"on to the tree");
+    // The two tombs can be done in either order.
+    foreach(var tombs in new[]{new[]{"Mausoleum of the Praetor","Tomb of the Consort"},["Tomb of the Consort","Mausoleum of the Praetor"]}){
+        var keys=new Coach();keys.Enter("The Grim Tangle");keys.Enter("Cemetery of the Eternals");
+        Check(keys.Current.Action.Contains("any order"),"both tombs named first");
+        Check(keys.Next()=="Travel to either tomb","next names both");
+        keys.Enter(tombs[0]);Check(keys.Current.Zone==tombs[0] && keys.Onward()=="Travel to "+tombs[1],"first tomb");
+        keys.Enter("Cemetery of the Eternals");Check(keys.Current.Zone==tombs[1],"other tomb is not forgotten");
+        keys.Enter("Clearfell Encampment");Check(keys.Current.Zone==tombs[1],"town trip between tombs");
+        keys.Enter(tombs[1]);keys.Enter("Cemetery of the Eternals");
+        Check(keys.Current.Action.Contains("both key pieces"),"gate after both tombs");
+    }
+    var ticks=new Coach();ticks.Enter("The Grim Tangle");ticks.Enter("Cemetery of the Eternals");ticks.Enter("Tomb of the Consort");
+    ticks.Finish(1);Check(ticks.Current.Zone=="Mausoleum of the Praetor","ticking keeps the other tomb");
+    var dream=new Coach();dream.Enter("Corrupted Expanse");
+    foreach(var (zone,then) in new[]{("Tavakai's Dream","Asala's Dream"),("Asala's Dream","Doryani's Dream"),("Doryani's Dream","Corrupted Expanse")}){
+        dream.Enter(zone);dream.Enter("Corrupted Expanse");Check(dream.Current.Zone==then,"after "+zone);
+    }
+    // Walk every route with a town trip and a return in each area.
+    string[] towns=["Clearfell Encampment","The Ardura Caravan","Ziggurat Encampment","Kingsmarch","The Hideaway","All That Remains"];
+    foreach(int mode in Enumerable.Range(0,3)){
+        var tour=new Coach{Mode=mode};List<string> lost=[];
+        foreach(var stop in tour.Route().GroupBy(o=>o.Stop)){
+            var at=stop.First();tour.Enter(at.Zone);
+            if(tour.Current.Stop!=at.Stop){lost.Add($"enter {at.Stop} {at.Zone} -> {tour.Current.Stop} {tour.Current.Zone}");tour.Jump(at.Id);}
+            string town=towns[at.Act-1];
+            if(at.Stop==0||Coach.Norm(at.Zone)==Coach.Norm(town))continue;
+            for(int n=0;n<2;n++){
+                tour.Enter(town);tour.Enter("Shoreline Hideout");tour.Enter(at.Zone);
+                if(tour.Current.Stop!=at.Stop){lost.Add($"return {at.Stop} {at.Zone} -> {tour.Current.Stop} {tour.Current.Zone}");tour.Jump(at.Id);}
+            }
+        }
+        Check(lost.Count==0,$"mode {mode} lost its place\n"+string.Join('\n',lost));
+    }
     var alias=new Coach{Mode=2};alias.Enter("Root Hollow");
     Check(alias.Current.Zone=="The Grim Tangle" && Coach.Norm(alias.Zone)==Coach.Norm(alias.Current.Zone),"Root Hollow belongs to its stop");
     alias.Jump(3);alias.Enter("Root Hollow");Check(alias.P.Cursor==3,"repeated area keeps the chosen step");

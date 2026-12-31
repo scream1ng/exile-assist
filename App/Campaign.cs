@@ -9,8 +9,8 @@ namespace ExileAssist;
 
 internal sealed partial class Controller
 {
-    const int ActId=215,DoneId=218;
-    readonly Binding act,done;
+    const int ActId=215,DoneId=218,UndoId=219;
+    readonly Binding act,done,undo;
     readonly LayerWindow bar,coachLayer;
     readonly GuideView guide;
     string CampaignFile=>Path.Combine(folder,"campaign-080.json");
@@ -129,12 +129,12 @@ internal sealed partial class Controller
     }
     void HideHud()
     {
-        hudKey="";done.Want(0);bar.ClearFrame();coachLayer.ClearFrame();
+        hudKey="";done.Want(0);undo.Want(0);bar.ClearFrame();coachLayer.ClearFrame();
     }
     void TickGuide(Target? active,long now)
     {
         act.Want(active.HasValue?0x74:0);
-        if(act.Failed&&!actWarned){actWarned=true;Tip("F5 in use","Open F8 > Campaign > List instead.",true);}
+        if(act.Failed&&!actWarned){actWarned=true;Tip("F5 in use","Open F3 > Campaign > List instead.",true);}
         if(active is not Target t){if(hudKey!="")HideHud();collapse=now+10000;return;}
         var d=guide.Data;
         if(gameWindow!=t.Window){gameWindow=t.Window;ResetReader();collapse=now+10000;}
@@ -149,7 +149,7 @@ internal sealed partial class Controller
         bool bottom=d.Enabled&&!d.Paused&&!shown&&!settingsTarget.HasValue&&(d.Zone!=""||d.P.Cursor!=0||d.P.Manual);
         if(bottom && pinTask==null)Probe(t,now);
         // Only take the key from the game while the guide is on screen.
-        done.Want(bottom?0x73:0);d.Expire(now);
+        d.Expire(now);done.Want(bottom?0x73:0);undo.Want(bottom&&d.Ticked>=0?0x71:0);
         string key=$"{t} {small} {bottom} {d.Revision} {state} {pinCount} {session.Key} {d.Bar} {renderer.Mode} {scanning} {rates} {cached}";
         if(key==hudKey)return;
         hudKey=key;
