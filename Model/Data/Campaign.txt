@@ -10,7 +10,7 @@
 1|Cemetery of the Eternals|Speak to Lachlann, then clear both tombs in any order
 1|Mausoleum of the Praetor|Defeat Draven and take his key piece
 1|Tomb of the Consort|Defeat Asinia and take her key piece
-1|Cemetery of the Eternals|Bring both key pieces to the gate and defeat Lachlann;Collect the Count's ring
+1|Cemetery of the Eternals|Bring both key pieces to the gate and defeat Lachlann;Collect the Count's ring (sword goes to the Knight's Grave)
 1|Clearfell Encampment|Give Una the ring and speak to the Hooded One;Return to the Cemetery and leave by the west gate
 1|Hunting Grounds|+Search the outer edge and defeat the Crowbell;+Right-click the Book of Specialisation#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.
 1|Freythorn|+Clear the three ritual altars;+Start the last ritual and defeat the King in the Mists;+Right-click the Gembloom Skull, then see Finn in town#+30 Spirit
@@ -36,16 +36,16 @@
 2|Valley of the Titans|+Put both clan relics in the altar by the waypoint#+1 Charm slot#Kabala adds 30% increased Charm charges gained.~Sun adds 30% increased Charm effect duration.~Choose one at the altar. Both grant the extra slot.;Activate the 3 Ancient Seals to open the grotto
 2|The Titan Grotto|Defeat Zalmarath and take the Flame Ruby
 2|The Ardura Caravan|Give Zarka all three parts and take the horn;Pick Traitor's Passage on the map, then sound the horn
-2|Deshar|+Find the Final Letter on a fallen body;+Give it to Shambrin in the caravan and use the book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.
+2|Deshar|+Find the Final Letter on a fallen body;+Give the letter to Shambrin in the caravan, use the book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.
 2|Path of Mourning|Follow the high walkways to the Spires
-2|The Spires of Deshar|+Click the Sisters of Garukhan shrine#+10% lightning res;Defeat Tor Gul, then speak to Asala
+2|The Spires of Deshar|+Click the dark statues on the big round tower#+10% lightning res;Defeat Tor Gul, then see Asala in the caravan
 2|The Dreadnought's Wake|Find the way onto the Dreadnought
 2|The Dreadnought|Reach the throne, defeat Jamanra and speak to Asala
 2|The Ardura Caravan|Speak to the Hooded One, then travel with Asala
 3|Sandswept Marsh|*Defeat Rootdredge;Cross the marsh to the Ziggurat
 3|Ziggurat Encampment|Talk to Alva, then leave for the Jungle Ruins
-3|Jungle Ruins|+Defeat Mighty Silverfist and right-click his book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.;Find the sealed canal and activate its waypoint
-3|Venom Crypts|+Find the corpse in the priestess's den, take the venom;+Give it to Servi in town and choose a draught#Choose 1 draught#Stone gives 25% increased stun threshold.~Veil gives 30% increased elemental ailment threshold.~Clarity gives 25% increased mana regeneration rate.
+3|Jungle Ruins|+Defeat Mighty Silverfist and right-click his book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.;Activate the waypoint by the canal, you'll return later
+3|Venom Crypts|+Find the corpse in the priestess's den, take the venom;+Give the venom to Servi in town and choose a draught#Choose 1 draught#Stone gives 25% increased stun threshold.~Veil gives 30% increased elemental ailment threshold.~Clarity gives 25% increased mana regeneration rate.
 3|Infested Barrens|Cross to the Chimeral Wetlands
 3|Chimeral Wetlands|Defeat Xyclucian and take the Inscribed Ultimatum
 3|Trial of Chaos|+Offer the Inscribed Ultimatum at the temple;+Finish the trial and claim your points#+2 Ascendancy pts

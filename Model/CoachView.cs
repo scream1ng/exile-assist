@@ -164,7 +164,7 @@ public sealed partial class Renderer
         var o=d.Current;
         var tasks=d.Route().Where(a=>a.Stop==o.Stop).ToArray();
         bool travel=d.Away;
-        string title=travel?"Travel to "+d.Place(o):o.Action;
+        string title=travel?d.Go(o):o.Action;
         if(d.P.Done.Contains(o.Id))title=d.Route().All(x=>d.P.Done.Contains(x.Id))?"Route complete   ·   F5 to review":"Done   ·   "+o.Action;
         string bonus=travel?"":o.Bonus,label=travel?"THEN":"NEXT",line=travel?o.Action:d.Next(),color=Muted,later="";
         if(d.Hint!=""){label="CHECK";line=d.Hint;color=Gold;}
@@ -172,7 +172,8 @@ public sealed partial class Renderer
         // Say what this stop is for while the reward is still one step away.
         else if(d.Upcoming() is {} next && next.Stop==o.Stop)later=next.Bonus;
         // The log cannot show a kill or a used item, so say where to go next and how to tick the step off.
-        string then="",tick="";
+        string then="",tick="",last="THEN";
+        if(travel && Coach.Optional(o) && d.Story() is {} story){then=d.Go(story);last="OR";}
         if(!travel){then=d.Onward();if(then==line)then="";}
         if(!travel && d.Hint=="" && !d.P.Done.Contains(o.Id))tick="Done?  Press F4";
         int h=then+tick==""?55:77;
@@ -193,7 +194,7 @@ public sealed partial class Renderer
         Text(c,line,left,40,13,color,strong:false,limit:lineLimit);
         Text(c,later,w-edge,40,13,Mint,SKTextAlign.Right,limit:190);
         if(then!=""){
-            Text(c,"THEN",15,62,11,Muted);
+            Text(c,last,15,62,11,Muted);
             Text(c,then,left,62,13,Muted,strong:false,limit:345);
         }
         if(tick!="")Text(c,tick,then==""?left:w-edge,62,12,Gold,then==""?SKTextAlign.Left:SKTextAlign.Right,false,132);

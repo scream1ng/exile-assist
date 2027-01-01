@@ -713,10 +713,56 @@ Group("Step guide fits its text",()=>{
         int left=Coach.All.Count(o=>o.Stop==step.Stop && o.Id>step.Id);
         Check(left<2 || !d.Onward().StartsWith("Travel to "),"hidden step after "+step.Id);
     }
+    // An optional area is named as optional, and the story area after it always shows.
+    foreach(var step in Coach.All){
+        var d=new Coach{Mode=2};d.Jump(step.Id);
+        if(d.Upcoming() is not {} n || n.Stop==step.Stop || !Coach.Optional(n))continue;
+        var story=Coach.All.First(o=>o.Stop>step.Stop && !Coach.Optional(o));
+        Check(d.Next()=="Optional: "+n.Zone && d.Onward()=="Travel to "+d.Place(story),"way on after "+step.Id);
+    }
+    foreach(string zone in new[]{"Hunting Grounds","Ogham Farmlands","Keth","Deshar","Aggorat"})Check(!Coach.Optional(Coach.All.First(o=>o.Zone==zone)),"main path through "+zone);
+    Check(Coach.All.Where(Coach.Optional).All(o=>o.Mode>0) && Coach.All.Where(Coach.Optional).Select(o=>o.Zone).Distinct().Count()==15,"optional area names match the route");
+    var ruins=new Coach();ruins.Enter("Jungle Ruins");
+    Check(ruins.Onward()=="Infested Barrens (optional: Venom Crypts)","both ways on");using(var b=Guide(ruins,"guide-ruins1"))Check(Clear(b),"both ways fit");
+    ruins.Finish();Check(ruins.Next()=="Optional: Venom Crypts" && ruins.Onward()=="Travel to Infested Barrens","story shows in the ruins");using(var b=Guide(ruins,"guide-ruins2"))Check(Clear(b),"ruins fit");
+    ruins.Finish();using(var b=Guide(ruins,"guide-ruins3"))Check(ruins.Away && Clear(b) && b.Height==116,"story shows before an optional area");
+    ruins.Enter("Infested Barrens");Check(ruins.Current.Zone=="Infested Barrens","optional area can be skipped");
+    var ring=new Coach();ring.Jump(Coach.All.First(o=>o.Action.StartsWith("Collect the Count")).Id);ring.Zone=ring.Current.Zone;using(var b=Guide(ring,"guide-ring"))Check(Clear(b),"sword note fits");
     var leave=new Coach();leave.Jump(Coach.All.Last(o=>o.Act==1).Id);
     using(var b=Guide(leave,"guide-leave"))Check(Clear(b) && leave.Next()=="Travel to Vastiri Outskirts","act exit shows the way on");
     var wide=new Coach();wide.Enter("Volcanic Warrens");wide.Jump(Coach.All.First(o=>o.Bonus!="" && o.Action.Contains("Tawhoa")).Id);wide.Zone="";
     using(Guide(wide,"guide-long")){}
+});
+Group("Items to hand in, without ticking",()=>{
+    Check(Coach.All.Where(Coach.Handin).Select(o=>o.Zone).SequenceEqual(["Freythorn","Ogham Farmlands","Ogham Village","Deshar","The Spires of Deshar","Venom Crypts","The Molten Vault","Journey's End","Heart of the Tribe","The Grand Arena"]),"hand-in steps");
+    using var render=new Renderer();
+    void Show(Coach d,string name){using var b=render.Strip(1.5f,d,false,"Running","F9");using var f=b.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(Path.Combine(output,name+".png"),f.ToArray());}
+    var d=new Coach();foreach(string z in new[]{"Ziggurat Encampment","Jungle Ruins","Venom Crypts"})d.Enter(z);
+    Check(d.Current.Action.Contains("corpse"),"item first");
+    d.Enter("Jungle Ruins");Check(d.Current.Action.Contains("Servi") && !d.Away && d.Next()=="Travel to Infested Barrens","out of the crypts");Show(d,"guide-servi");
+    d.Enter("Venom Crypts");Check(d.Current.Action.Contains("corpse"),"back in for the item");
+    d.Enter("Ziggurat Encampment");Check(d.Current.Action.Contains("Servi") && !d.Away,"still shown in town");
+    d.Enter("Jungle Ruins");Check(d.Current.Zone=="Infested Barrens" && d.P.Done.Count==0,"on with the story after town");Show(d,"guide-servi-after");
+    d.Enter("Ziggurat Encampment");Check(d.Current.Zone=="Infested Barrens","not asked again");
+    d.Enter("Infested Barrens");Check(!d.Away,"story goes on");
+    var direct=new Coach();foreach(string z in new[]{"Jungle Ruins","Venom Crypts","Jungle Ruins","Infested Barrens"})direct.Enter(z);
+    Check(direct.Current.Zone=="Infested Barrens","hand-in can be skipped");
+    var back=new Coach();foreach(string z in new[]{"Jungle Ruins","Venom Crypts"})back.Enter(z);back.Jump(Coach.All.Last(o=>o.Zone=="Jungle Ruins" && o.Stop<back.P.Furthest).Id);back.Zone="";
+    back.Enter("Jungle Ruins");Check(back.Current.Action.Contains("Servi"),"saved progress from the older version");
+    var town=new Coach();foreach(string z in new[]{"Ziggurat Encampment","Jungle Ruins","Venom Crypts","Ziggurat Encampment"})town.Enter(z);
+    Check(town.Finish() && town.Current.Zone=="Infested Barrens","can be ticked in town");
+    var gul=new Coach();foreach(string z in new[]{"The Ardura Caravan","Deshar","Path of Mourning","The Spires of Deshar","The Ardura Caravan"})gul.Enter(z);
+    Check(gul.Current.Action.Contains("Asala in the caravan") && !gul.Away,"Asala after Tor Gul");
+    gul.Enter("Path of Mourning");Check(gul.Current.Action.Contains("Tor Gul"),"a story step is never skipped");
+    gul.Enter("The Spires of Deshar");Check(gul.Current.Action.Contains("statues"),"back in the Spires");
+    gul.Enter("The Dreadnought's Wake");Check(gul.Current.Zone=="The Dreadnought's Wake","on to the Wake");
+    // Every hand-in shows in its town and never blocks the next story area.
+    string[] towns=["Clearfell Encampment","The Ardura Caravan","Ziggurat Encampment","Kingsmarch","The Hideaway"];
+    foreach(var o in Coach.All.Where(Coach.Handin)){
+        var x=new Coach();x.Jump(o.Id);x.P.Visited.Add(o.Stop);x.P.Furthest=o.Stop;x.Zone=o.Zone;
+        x.Enter(towns[o.Act-1]);Check(x.Current==o && !x.Away,"hand-in in town "+o.Zone);
+        var story=x.Story()!;if(Coach.All.Count(s=>s.Zone==story.Zone)==Coach.All.Count(s=>s.Stop==story.Stop)){x.Enter(story.Zone);Check(x.Current.Stop==story.Stop,"story after "+o.Zone);}
+    }
 });
 Group("Passive points tick themselves",()=>{
     var file=Path.Combine(output,"points.txt");
