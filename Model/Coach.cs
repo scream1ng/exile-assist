@@ -110,7 +110,7 @@ public sealed class Coach
         }
         Revision++;
     }
-    [System.Text.Json.Serialization.JsonIgnore] public bool Away=>Zone!="" && Norm(Zone)!=Norm(Current.Zone);
+    [System.Text.Json.Serialization.JsonIgnore] public bool Away=>Zone!="" && Norm(Zone)!=Norm(Current.Zone) && !(Handin(Current) && P.Visited.Contains(Current.Stop));
     // One press ticks the step on screen.
     public bool Finish()
     {
@@ -141,6 +141,13 @@ public sealed class Coach
         var zones=Groups.FirstOrDefault(g=>g.Zones.Contains(Current.Zone)).Zones;
         return zones==null?null:Route().FirstOrDefault(x=>zones.Contains(x.Zone) && x.Stop!=Current.Stop && !P.Visited.Contains(x.Stop) && !P.Done.Contains(x.Id));
     }
+    // Areas the story never enters. Areas that guides disagree on are left out.
+    static readonly HashSet<string> Side=["Mud Burrow","Freythorn","Trial of the Sekhemas","Venom Crypts","Trial of Chaos","The Azak Bog","The Molten Vault",
+        "Kedge Bay","Journey's End","Eye of Hinekora","Halls of the Dead","Trial of the Ancestors","The Grand Arena","Blighted Crypt","Den of Pleasure"];
+    public static bool Optional(Objective o)=>Side.Contains(o.Zone);
+    public string Go(Objective o)=>(Optional(o)?"Optional: ":"Travel to ")+Place(o);
+    // The next area of the main story.
+    public Objective? Story()=>Skipped()??Route().FirstOrDefault(x=>x.Stop>Current.Stop && !Optional(x) && !P.Done.Contains(x.Id));
     public string Place(Objective o)
     {
         var (zones,_,name)=Groups.FirstOrDefault(g=>g.Zones.Contains(o.Zone));
@@ -152,17 +159,30 @@ public sealed class Coach
         return next?.Stop==Current.Stop?next:Skipped()??next;
     }
     // What follows the next step: another step in this area, or the area after it.
-    public string Onward()=>Upcoming() is {} next && next.Stop==Current.Stop && Open(next.Id) is {} third && third.Stop==Current.Stop?third.Action:(Skipped()??Route().FirstOrDefault(x=>x.Stop>Current.Stop && !P.Done.Contains(x.Id))) is {} n?"Travel to "+Place(n):"";
+    public string Onward()
+    {
+        var next=Upcoming();bool here=next?.Stop==Current.Stop;
+        if(here && Open(next!.Id) is {} third && third.Stop==Current.Stop)return third.Action;
+        var area=Skipped()??Route().FirstOrDefault(x=>x.Stop>Current.Stop && !P.Done.Contains(x.Id));
+        if(area==null)return "";
+        // An optional area never hides the way on.
+        if(!Optional(area) || Story() is not {} story)return Go(area);
+        return here?$"{Place(story)} (optional: {area.Zone})":Go(story);
+    }
     public string Next()
     {
         var n=Upcoming();
-        return n==null?"Review your bonuses in F5":n.Stop==Current.Stop?n.Action:"Travel to "+Place(n);
+        return n==null?"Review your bonuses in F5":n.Stop==Current.Stop?n.Action:Go(n);
     }
     static string Plain(string s)=>Regex.Replace(s.Trim().ToLowerInvariant().Replace("’","'"),@"^the |[^a-z0-9]","");
     // Two areas are part of a stop with another name.
     public static string Norm(string s)=>Plain(s) switch{"dreadnoughtvanguard"=>"dreadnought","roothollow"=>"grimtangle",var key=>key};
+    static bool Town(string key)=>key is "clearfellencampment" or "arduracaravan" or "zigguratencampment" or "kingsmarch" or "hideaway" or "allthatremains" or "corruptedexpanse";
+    // Steps that start in an area and end with somebody in town.
+    public static bool Handin(Objective o)=>!Town(Norm(o.Zone)) && Regex.IsMatch(o.Action,"in town|in the caravan|in Kingsmarch|them to Renly|hammer to Oswald|ingots to Dannig|to the Hideaway");
     public void Enter(string zone)
     {
+        bool left=Town(Norm(Zone));
         string key=Norm(zone);
         if(key.Length==0 || key is "unknown" or "null" or "atlas" or "worldmap")return;
         if(Plain(zone)==Plain(Zone))return;
@@ -172,10 +192,19 @@ public sealed class Coach
         Paused=!All.Any(o=>Norm(o.Zone)==key);
         if(found.Length==0)return;
         var here=Current;
+        // Out of the latest area with something to hand in: say who gets it, without waiting for a tick.
+        var hand=Route().FirstOrDefault(o=>o.Stop==P.Furthest && Handin(o) && !P.Done.Contains(o.Id));
+        if(hand!=null && here.Stop<=hand.Stop && P.Visited.Contains(hand.Stop)){
+            if(key==Norm(hand.Zone)){Jump(Route().First(o=>o.Stop==hand.Stop && !P.Done.Contains(o.Id)).Id);return;}
+            if(found.Any(o=>o.Stop<hand.Stop)){
+                // Back from town, so an optional item has had its chance. Go on with the story.
+                Jump((here==hand && left && !Town(key) && hand.Mode>0?Story()??hand:hand).Id);return;
+            }
+        }
         // Back outside after one of several areas that can be done in any order. Send them to the next one.
         if(Groups.Any(g=>g.Zones.Contains(here.Zone) && Norm(g.Outside)==key) && Skipped() is {} other){Jump(other.Id);return;}
         // Prefer the next occurrence on revisits, but never skip an entire leg on a town portal.
-        bool hub=key is "clearfellencampment" or "arduracaravan" or "zigguratencampment" or "kingsmarch" or "hideaway" or "allthatremains" or "corruptedexpanse";
+        bool hub=Town(key);
         var visits=found.Select(o=>o.Stop).Distinct().ToArray();
         int stop=visits.Contains(here.Stop)?here.Stop:visits.FirstOrDefault(v=>v>P.Furthest,visits.Last());
         // The stop right after this one counts even if an earlier town trip already reached it.
