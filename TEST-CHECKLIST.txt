@@ -1,3 +1,6 @@
+0.8.16 Eye of Hinekora
+Enter the Eye of Hinekora. The guide lists the three tests, then Navali's Rest, then the stairs to the Halls of the Dead.
+
 0.8.15 Arrows in the guide
 Enter Clearfell. The first line reads "Find the snow (map: Frostblood Ritual) → defeat Beira", with a clear arrow.
 

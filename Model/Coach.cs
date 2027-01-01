@@ -186,7 +186,13 @@ public sealed class Coach
     public string Exit(Objective o)=>Place(o)+Way(o);
     // How to get into an area, for example a door to look for.
     public string How(Objective o)=>Place(o)==o.Zone?o.How:"";
-    string Way(Objective o)=>How(o)==""?"":": "+How(o);
+    string Way(Objective o)
+    {
+        string how=How(o);int at=how.IndexOf(" → ");
+        // The player is already in the area it starts with.
+        if(at>0 && Regex.Replace(how[..at],"^(in|on) ","") is var start && start!=how[..at] && Norm(start)==Norm(Zone==""?Current.Zone:Zone))how=how[(at+3)..];
+        return how==""?"":": "+how;
+    }
     // The area after this one.
     public Objective? Ahead()
     {
