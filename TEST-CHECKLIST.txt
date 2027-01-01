@@ -1,3 +1,8 @@
+0.8.17 Act 4 order
+Return to Kingsmarch from the Isle of Kin. The guide says to give the map piece to Dannig, then sail to the Eye of Hinekora.
+Leave Journey's End for Kingsmarch. The guide says to trade the ingots for spikes and go back.
+Visit an Act 3 area and return to Kingsmarch. The guide keeps its place.
+
 0.8.16 Eye of Hinekora
 Enter the Eye of Hinekora. The guide lists the three tests, then Navali's Rest, then the stairs to the Halls of the Dead.
 
