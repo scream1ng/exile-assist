@@ -1,3 +1,8 @@
+0.8.14 Shorter, clearer guide
+Enter The Molten Vault. The guide shows three lines and ends with giving the hammer to Oswald.
+Go to town. Only the hammer and the next area are left.
+Tick every step in The Matlan Waterways, leave and come back. The guide shows what to do there.
+
 0.8.13 Guide without key presses
 Enter a campaign area. The guide lists its steps, then the next area with directions.
 Enter the next area without pressing F4. The guide moves on.

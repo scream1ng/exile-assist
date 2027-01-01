@@ -540,7 +540,7 @@ Group("Campaign, profiles, log changes and HUD",()=>{
         if(step.Mode>2)continue;
         var single=new Coach{Mode=2};single.Enter(step.Zone);
         Check(single.Current.Zone==step.Zone && single.Current.Act==step.Act,"direct entry "+step.Zone);
-        Check(step.Action.Length>4 && step.Action.Length<80,"line length");
+        Check(step.Lines.Length<5 && step.Lines.All(x=>x.Length is >4 and <80),"line length");
     }
     d.Select("Oak");d.Enter("Clearfell");d.P.Level=53;
     var beira=d.P.Cursor;
@@ -579,7 +579,7 @@ Group("Campaign, profiles, log changes and HUD",()=>{
     Write("bottom",render.Strip(1.5f,d,false,"Running","F9"));
     for(int i=0;i<=4;i++){
         v.Tab=i;
-        Write("page"+i,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.13 beta",UpdatePhase.Idle),-1));
+        Write("page"+i,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.14 beta",UpdatePhase.Idle),-1));
     }
     Check(v.Hit(40,141)==60&&v.Hit(72,141)==70,"checklist controls");
     v.Click(55);Check(v.Act==6,"act six");v.Click(56);Check(v.List().All(x=>x.Bonus!=""),"bonus filter");
@@ -592,7 +592,7 @@ Group("Campaign, profiles, log changes and HUD",()=>{
     var settings=v.App;
     settings.State="24/24 categories · 1470 entries";settings.Auto=true;
     settings.Choices=[Feeds.DefaultLeague,"Standard","Hardcore","four","five","six"];
-    void AppPreview(string name)=>Write(name,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.13 beta",UpdatePhase.Current,"10:12"),-1));
+    void AppPreview(string name)=>Write(name,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.14 beta",UpdatePhase.Current,"10:12"),-1));
     AppPreview("app");
     Check(v.Hit(260,176)==111 && v.Hit(350,176)==112 && v.Hit(440,176)==113,"scan keys and help");
     Check(v.Hit(400,222)==114 && v.Hit(495,268)==125 && v.Hit(415,373)==7,"refresh and updates");
@@ -656,7 +656,7 @@ Group("Permanent bonuses, migration and act exits",()=>{
     using var ui=new Renderer();
     var v=new GuideView(d){Tab=4};v.Act=4;v.Bonuses=true;
     v.Click(v.Hit(44,141));Check(d.Missing(4)==8,"confirm first");
-    void Show(string name){using var snap=ui.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.13",UpdatePhase.Idle),-1);using var enc=snap.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(Path.Combine(output,name+".png"),enc.ToArray());}
+    void Show(string name){using var snap=ui.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.14",UpdatePhase.Idle),-1);using var enc=snap.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(Path.Combine(output,name+".png"),enc.ToArray());}
     Show("permanent");
     v.Click(84);v.Click(70);Check(v.Detail>=0&&Coach.All[v.Detail].Details.Contains("Rakiata"),"defence options");Show("details");
     v.Click(87);Check(v.Detail<0&&d.Missing(4)==7,"claim in details");
@@ -708,7 +708,8 @@ Group("Step guide fits its text",()=>{
     foreach(var stop in Coach.All.Where(o=>o.Mode<=1).GroupBy(o=>o.Stop)){
         var d=new Coach();d.Enter(stop.First().Zone);d.Jump(stop.First().Id);
         Check(d.Rest().Select(o=>o.Id).SequenceEqual(stop.Skip(1).Select(o=>o.Id)) && (d.Ahead()!=null || stop.Key==Coach.All.Last().Stop),"whole area listed "+stop.Key);
-        using var b=Guide(d);int rows=stop.Count()+(d.Ahead()==null?0:1);
+        using var b=Guide(d);int rows=d.Shown().Sum(o=>o.Lines.Length);if(d.Ahead()!=null && d.Leaving(rows))rows++;Check(rows<=3,"short enough "+stop.First().Zone);
+        Check(stop.All(o=>o.Folded || d.Shown().Contains(o)) && !stop.First().Folded,"nothing left out "+stop.Key);
         Check(b.Height==(int)Math.Round((rows==1?32:11+22*rows)*1.5),"all rows drawn "+stop.Key);
     }
     var kin=new Coach();kin.Enter("Isle of Kin");using(var b=Guide(kin,"guide-kin"))Check(Clear(b),"longest list fits");
@@ -741,11 +742,11 @@ Group("Step guide fits its text",()=>{
     var ring=new Coach();ring.Jump(Coach.All.First(o=>o.Action.StartsWith("Collect the Count")).Id);ring.Zone=ring.Current.Zone;using(var b=Guide(ring,"guide-ring"))Check(Clear(b),"ring fits");
     var leave=new Coach();leave.Jump(Coach.All.Last(o=>o.Act==1).Id);
     using(var b=Guide(leave,"guide-leave"))Check(Clear(b) && leave.Next()=="Travel to Vastiri Outskirts","act exit shows the way on");
-    var wide=new Coach();wide.Enter("Volcanic Warrens");wide.Jump(Coach.All.First(o=>o.Bonus!="" && o.Action.Contains("Tawhoa")).Id);wide.Zone="";
+    var wide=new Coach();wide.Enter("Volcanic Warrens");wide.Jump(Coach.All.First(o=>o.Zone=="Halls of the Dead").Id);wide.Zone="";
     using(Guide(wide,"guide-long")){}
 });
 Group("Items to hand in, without ticking",()=>{
-    Check(Coach.All.Where(Coach.Handin).Select(o=>o.Zone).SequenceEqual(["Freythorn","Ogham Farmlands","Ogham Village","Deshar","The Spires of Deshar","Venom Crypts","The Molten Vault","Journey's End","The Excavation","Heart of the Tribe","The Grand Arena","Nexus of Nightmare"]),"hand-in steps");
+    Check(Coach.All.Where(Coach.Handin).Select(o=>o.Zone).SequenceEqual(["Freythorn","Ogham Farmlands","Ogham Village","Deshar","The Spires of Deshar","Venom Crypts","The Molten Vault","Journey's End","The Excavation","Heart of the Tribe","The Cisterns","The Grand Arena","Nexus of Nightmare"]),"hand-in steps");
     using var render=new Renderer();
     void Show(Coach d,string name){using var b=render.Strip(1.5f,d,false,"Running","F9");using var f=b.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(Path.Combine(output,name+".png"),f.ToArray());}
     var d=new Coach();foreach(string z in new[]{"Ziggurat Encampment","Jungle Ruins","Venom Crypts"})d.Enter(z);
@@ -786,9 +787,9 @@ Group("Playing through without ticking",()=>{
     float Room(string reward)=>reward==""?486:477-Math.Min(190,render.Length(reward,13,true));
     foreach(int mode in new[]{0,1,2})foreach(var step in Coach.All.Where(o=>o.Mode<=mode)){
         var d=new Coach{Mode=mode};d.Jump(step.Id);
-        Row(step.Action,15,true,Room(step.Bonus));Row(step.Action,13,false,492);Row(d.Go(step),15,true,Room(d.Reward(step)));Row(d.How(step),13,false,486);
+        for(int i=0;i<step.Lines.Length;i++){string reward=i==step.RewardLine?d.Gain(step):"";Row(step.Lines[i],i==0 || Coach.Handin(step)?15:13,i==0 || Coach.Handin(step),Room(reward));}Row(d.Go(step),15,true,Room(d.Reward(step)));Row(d.How(step),13,false,486);
         bool here=d.Upcoming() is {} n && n.Stop==step.Stop;
-        Row(d.Next(true),13,false,here?Room(d.Upcoming()!.Bonus):486);Row(Onward(d,true),13,false,492);
+        if(d.Ahead() is {} exit)Row("Go to "+d.Exit(exit),13,false,486);
     }
     Check(wide.Count==0,"text too long\n"+string.Join('\n',wide.Distinct()));
     // The area list of a real character.
@@ -863,7 +864,11 @@ Group("Playing through without ticking",()=>{
     var temple=new Coach();temple.Enter("Chimeral Wetlands");Show(temple,"guide-wetlands");
     Check(temple.Next(true)=="Travel to Jiquani's Machinarium, green door behind the boss arena","the way to the Machinarium");
     temple=new Coach{Mode=2};temple.Enter("Trial of Chaos");Check(temple.Current.Zone=="Temple of Chaos" && !temple.Away,"both names of the temple");
-    var waters=new Coach();waters.Enter("The Matlan Waterways");waters.Enter("Ziggurat Encampment");Check(waters.Current.Zone=="The Azak Bog","the bog is next, also from town");Show(waters,"guide-bog");waters.Enter("The Azak Bog");waters.Enter("Ziggurat Encampment");Check(waters.Current.Action.Contains("red wheel") && waters.Next(true).Contains("talk to Alva"),"the water has to go before the city");Show(waters,"guide-water");waters.Enter("The Drowned City");Check(!waters.Away,"the bog can be skipped");
+    var waters=new Coach();waters.Enter("The Matlan Waterways");waters.Enter("Ziggurat Encampment");Check(waters.Current.Zone=="The Azak Bog","the bog is next, also from town");Show(waters,"guide-bog");waters.Enter("The Azak Bog");waters.Enter("Ziggurat Encampment");Check(waters.Current.Lines[0].Contains("red wheel") && waters.Current.Lines[1].Contains("talk to Alva") && waters.Next(true).Contains("next to Alva"),"the water has to go before the city");Show(waters,"guide-water");waters.Enter("The Drowned City");Check(!waters.Away,"the bog can be skipped");
+    var dry=new Coach();foreach(string z in new[]{"Jungle Ruins","The Matlan Waterways"})dry.Enter(z);dry.Finish();
+    dry.Enter("The Azak Bog");dry.Finish();dry.Enter("Ziggurat Encampment");dry.Enter("The Matlan Waterways");
+    Check(!dry.Away && dry.Current.Action.Contains("red wheel"),"a ticked area still says what to do there");Show(dry,"guide-ticked-area");
+    dry.Enter("Ziggurat Encampment");Check(dry.Current.Lines[1].Contains("talk to Alva") && dry.Next(true).Contains("The Drowned City"),"then back to town");
     var refuge=new Coach();refuge.Enter("Nexus of Nightmare");refuge.Enter("Ziggurat Refuge");Check(!refuge.Paused && refuge.Current.Action.Contains("book from Doryani"),"last book at the refuge");
     var titan=new Coach();titan.Enter("The Ardura Caravan");titan.Enter("The Titan Grotto");titan.Enter("The Ardura Caravan");Show(titan,"guide-back");
     var road=new Coach();road.Enter("The Spires of Deshar");road.Enter("The Ardura Caravan");road.Finish();Show(road,"guide-how");

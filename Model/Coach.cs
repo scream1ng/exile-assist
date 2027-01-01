@@ -2,7 +2,14 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 namespace ExileAssist;
-public sealed record Objective(int Id,int Act,int Stop,string Zone,string Action,string Bonus,int Mode,string Details="",string How="");
+public sealed record Objective(int Id,int Act,int Stop,string Zone,string Action,string Bonus,int Mode,string Details="",string How="")
+{
+    // One action per line. The reward belongs to the last line.
+    public string[] Lines{get;init;}=[Action];
+    public int RewardLine=>Lines.Length-1;
+    // Already said by the step above it.
+    public bool Folded{get;init;}
+}
 public sealed class Progress
 {
     public int Cursor{get;set;}
@@ -22,7 +29,8 @@ public sealed class Coach
             var r=line.Split('|');if(r.Length is not (3 or 4))throw new InvalidDataException(line);
             foreach(var part in r[2].Split(';')){
                 var p=part.TrimStart('+','*','-').Split('#');
-                all.Add(new(all.Count,int.Parse(r[0]),visit,r[1],p[0],p.Length>1?p[1]:"",part[0]=='-'?3:part[0]=='*'?2:part[0]=='+'?1:0,p.Length>2?p[2]:"",r.Length>3?r[3]:""));
+                var lines=p[0].TrimStart('=').Split('~');
+                all.Add(new(all.Count,int.Parse(r[0]),visit,r[1],string.Join(". ",lines),p.Length>1?p[1]:"",part[0]=='-'?3:part[0]=='*'?2:part[0]=='+'?1:0,p.Length>2?p[2]:"",r.Length>3?r[3]:""){Lines=lines,Folded=p[0][0]=='='});
             }
             visit++;
         }
@@ -216,8 +224,25 @@ public sealed class Coach
         var next=Open(P.Cursor);
         return next?.Stop==Current.Stop?next:Ahead();
     }
+    // In town, the part of a step that was done in its area is left out.
+    public int FirstLine(Objective o)=>o==Current && Handin(o) && Zone!="" && Norm(Zone)!=Norm(o.Zone)?Math.Max(0,Array.FindIndex(o.Lines,Given)):0;
     // What is left in this area after the current step.
     public IEnumerable<Objective> Rest()=>Route().Where(x=>x.Stop==Current.Stop && x.Id>Current.Id && !P.Done.Contains(x.Id));
+    // What the guide draws: the current step and the rest, without steps that the one above already says.
+    public List<Objective> Shown()
+    {
+        List<Objective> list=[Current];bool said=!Current.Folded;
+        foreach(var o in Rest())if(!o.Folded || !said){list.Add(o);said=!o.Folded;}
+        return list;
+    }
+    // The reward of a step and of the steps it already says.
+    public string Gain(Objective o)
+    {
+        var all=o.Folded?[o.Bonus]:All.Skip(o.Id+1).TakeWhile(x=>x.Stop==o.Stop && x.Folded).Select(x=>x.Bonus).Prepend(o.Bonus).Where(x=>x!="").ToArray();
+        return all.Length==0?"":all.Length==1?all[0]:$"{all.Length} bonuses";
+    }
+    // A long list that ends in town leaves out the next area until the player is in town.
+    public bool Leaving(int rows)=>rows<3 || !Handin(Shown()[^1]) || Zone!="" && Town(Norm(Zone));
     public string Next(bool way=false)
     {
         var n=Upcoming();
@@ -228,7 +253,8 @@ public sealed class Coach
     public static string Norm(string s)=>Plain(s) switch{"dreadnoughtvanguard"=>"dreadnought","roothollow"=>"grimtangle","trialofchaos"=>"templeofchaos","dreadnoughtswake"=>"dreadnought",var key=>key};
     static bool Town(string key)=>key is "clearfellencampment" or "arduracaravan" or "zigguratencampment" or "kingsmarch" or "hideaway" or "allthatremains" or "corruptedexpanse";
     // Steps that start in an area and end with somebody in town.
-    public static bool Handin(Objective o)=>!Town(Norm(o.Zone)) && Regex.IsMatch(o.Action,"in town|in the caravan|in Kingsmarch|them to Renly|hammer to Oswald|ingots to Dannig|to the Hideaway|at the Ziggurat Refuge");
+    public static bool Handin(Objective o)=>!Town(Norm(o.Zone)) && Given(o.Action);
+    static bool Given(string s)=>Regex.IsMatch(s,"in town|in the caravan|in Kingsmarch|them to Renly|hammer to Oswald|ingots to Dannig|(to|in) the Hideaway|at the Ziggurat Refuge");
     public void Enter(string zone)
     {
         if(Move(zone) && Current.Stop==Gate && Town(Norm(Current.Zone)) && !P.Done.Contains(Current.Id) && Missed() is {} missed)Jump(missed.Id);
@@ -272,8 +298,11 @@ public sealed class Coach
         // The stop right after this one counts even if an earlier town trip already reached it.
         int after=Route().FirstOrDefault(x=>x.Stop>here.Stop)?.Stop??-1;
         // In town before a side area that comes first: that area is next.
-        if(hub && P.Visited.Contains(here.Stop) && Route().FirstOrDefault(x=>x.Stop==after) is {} side && Optional(side) &&
-            visits.Contains(Route().FirstOrDefault(x=>x.Stop>here.Stop && !Optional(x))?.Stop??-1)){Jump(side.Id);return true;}
+        int main=Route().FirstOrDefault(x=>x.Stop>here.Stop && !Optional(x))?.Stop??-1;
+        if(hub && P.Visited.Contains(here.Stop) && Route().FirstOrDefault(x=>x.Stop==after) is {} side && Optional(side) && visits.Contains(main)){
+            if(!P.Visited.Contains(after)){Jump(side.Id);return true;}
+            after=main;
+        }
         if(P.Furthest>=0 && visits.Contains(after) && !visits.Contains(here.Stop))stop=after;
         else if(P.Furthest>=0 && (hub || visits.Length>1) && !visits.Contains(here.Stop)){
             int next=Route().FirstOrDefault(x=>x.Stop>Math.Max(here.Stop,P.Furthest))?.Stop??-1;
@@ -287,7 +316,8 @@ public sealed class Coach
         P.Visited.Add(stop);P.Furthest=Math.Max(P.Furthest,stop);
         if(here.Stop==stop && !P.Done.Contains(here.Id))return true;
         var tasks=found.Where(x=>x.Stop==stop).ToArray();
-        var open=tasks.FirstOrDefault(x=>!P.Done.Contains(x.Id));
+        // Back in an area with every step ticked: a tick can be a mistake, so show its last step again. Passive points are certain.
+        var open=tasks.FirstOrDefault(x=>!P.Done.Contains(x.Id))??tasks.LastOrDefault(x=>x.Bonus!="+2 passive pts");
         Jump((open??Route().FirstOrDefault(o=>o.Stop>stop && !P.Done.Contains(o.Id))??tasks.Last()).Id);
         return true;
     }
