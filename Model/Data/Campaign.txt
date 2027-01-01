@@ -1,111 +1,111 @@
-1|The Riverbank|Take a weapon, then follow the river over the bridge;Defeat the Bloated Miller by the torches
+1|The Riverbank|Take a weapon → follow the river over the bridge;Defeat the Bloated Miller by the torches
 1|Clearfell Encampment|Talk to Renly by the forge and take your reward;Spend your first passive point|past the Miller
-1|Clearfell|+Find the snow (map: Frostblood Ritual), defeat Beira;+Pick up and right-click the Head of the Winter Wolf#+10% cold res|gate behind the salvage bench
+1|Clearfell|+Find the snow (map: Frostblood Ritual) → defeat Beira;+Pick up and right-click the Head of the Winter Wolf#+10% cold res|gate behind the salvage bench
 1|Mud Burrow|*Defeat the Devourer at the far end (map: Vile Nest);*Return to Renly for your reward|cave next to the Clearfell waypoint
-1|The Grelwood|Find the huge tree with blue seals, use its waypoint;*Defeat the Brambleghast (map: The Moving Bramble)|checkpoint at the forest edge
-1|The Red Vale|Click 3 tall red spikes, pick up the rune at each;Defeat the Rust King, pick up the last rune|glowing wooden bridge by a camp fire
+1|The Grelwood|Find the huge tree with blue seals → use its waypoint;*Defeat the Brambleghast (map: The Moving Bramble)|checkpoint at the forest edge
+1|The Red Vale|Click 3 tall red spikes → pick up the rune at each;Defeat the Rust King → pick up the last rune|glowing wooden bridge by a camp fire
 1|Clearfell Encampment|Give Renly the runes at the forge~Choose the runed spikes in the reward window|waypoint or town portal
-1|The Grelwood|Click 3 blue seals to place the spikes, talk to Una;Find the misty gap between giant orange mushrooms|waypoint, next to the tree
+1|The Grelwood|Click 3 blue seals to place the spikes → talk to Una;Find the misty gap between giant orange mushrooms|waypoint next to the tree
 1|The Grim Tangle|Summon Una at the glowing roots and talk to her~Go on to the far end;*Fight the Rotten Druid in Root Hollow|misty gap between orange mushrooms
-1|Cemetery of the Eternals|Talk to Lachlann at the iron gate~Do both tombs in any order: round dome, eight-sided roof|root archway at the far end
-1|Mausoleum of the Praetor|Find the skull icon on the map, defeat Draven~Pick up his key piece, take the portal out|small building with a round dome
-1|Tomb of the Consort|Find the skull icon on the map, defeat Asinia~Pick up her key piece, take the portal out|building with an eight-sided roof
-1|Cemetery of the Eternals|Click the gate with both key pieces, defeat Lachlann;Collect the Count's ring|portal after the boss
-1|Clearfell Encampment|Give Una the ring, then talk to the Hooded One;Go back to the graveyard, leave by the west gate|waypoint or town portal
-1|Hunting Grounds|+Defeat the Crowbell in the grass, it runs away twice;+Pick up and right-click the Book of Specialisation#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|west gate behind Lachlann's graveyard
-1|Freythorn|+Click 3 ritual altars, each by a checkpoint, and fight;+Click the fourth altar, defeat the King in the Mists;+Right-click the Gembloom Skull, see Finn in town#+30 Spirit|exit in the Hunting Grounds
-1|Ogham Farmlands|+Take the lute from the box in Una's round stone hut;+Give Una the lute in town, talk again, use the book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|exit in the Hunting Grounds
-1|Ogham Village|+Take the tools by the grindstone to Renly in town#Salvage bench;Defeat the Executioner, pull the lever, talk to Leitis|large wooden gate
+1|Cemetery of the Eternals|Talk to Lachlann at the iron gate~Do both tombs in any order: round dome and eight-sided roof|root archway at the far end
+1|Mausoleum of the Praetor|Find the skull icon on the map → defeat Draven~Pick up his key piece → take the portal out|small building with a round dome
+1|Tomb of the Consort|Find the skull icon on the map → defeat Asinia~Pick up her key piece → take the portal out|building with an eight-sided roof
+1|Cemetery of the Eternals|Click the gate with both key pieces → defeat Lachlann;Collect the Count's ring|portal after the boss
+1|Clearfell Encampment|Give Una the ring → talk to the Hooded One;Go back to the graveyard → leave by the west gate|waypoint or town portal
+1|Hunting Grounds|+Defeat the Crowbell in the grass (it runs away twice);+Pick up and right-click the Book of Specialisation#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|west gate behind Lachlann's graveyard
+1|Freythorn|+Click 3 ritual altars (each by a checkpoint) → fight;+Click the fourth altar → defeat the King in the Mists;+Right-click the Gembloom Skull → see Finn in town#+30 Spirit|exit in the Hunting Grounds
+1|Ogham Farmlands|+Take the lute from the box in Una's round stone hut;+Una in town: give lute → talk → use the book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|exit in the Hunting Grounds
+1|Ogham Village|+Take the tools by the grindstone to Renly in town#Salvage bench;Defeat the Executioner → pull the lever → talk to Leitis|large wooden gate
 1|The Manor Ramparts|Climb the curved double stairs lined with lamps|stairs behind the scaffold
-1|Ogham Manor|+Chapel: defeat Candlemass, use his Essence;+=Pick up and right-click Candlemass' Essence#+20 maximum Life;Go down 2 floors, Arena lift, defeat Count Geonor|door at the top of the stairs
+1|Ogham Manor|+Chapel: defeat Candlemass → use his Essence;+=Pick up and right-click Candlemass' Essence#+20 maximum Life;Go down 2 floors → Arena lift → defeat Count Geonor|door at the top of the stairs
 1|Clearfell Encampment|Talk to the Hooded One~Choose: Follow the Beast's trail|portal in Geonor's arena
-2|Vastiri Outskirts|Go past the giant bones to the cliffs~Defeat Rathbreaker, then talk to Zarka at the market|talk to the Hooded One by Una's hut
-2|The Ardura Caravan|Talk to the Hooded One, then Asala in the front wagon~In her room, click the map table, pick Mawdun Quarry|walk in from the bazaar
-2|Mawdun Quarry|Cross the bridges to the camp in the crater~Find the lift called Mawdun Mine|desert map, then Asala's door
-2|Mawdun Mine|Find the big door by a checkpoint, defeat Rudja~Open the cage and talk to Risu|lift in the crater camp
-2|The Ardura Caravan|Talk to Risu, then Asala~Click the map table, pick Traitor's Passage|town portal
-2|Traitor's Passage|+Ancient Seal door: click 3 seals, defeat Balbala;Find the doorway with daylight and broken stairs|desert map, then Asala's door
-2|The Halani Gates|Click Summon Asala on the first bridge~Fight through the gates, defeat Jamanra at the top|daylight doorway with broken stairs
-2|The Ardura Caravan|Talk to Zarka, then Asala~Get the 3 horn parts in any order|town portal
-2|Trial of the Sekhemas|+Talk to Balbala, put her Barya in the Relic Altar;+Finish the trial, click the Altar of Ascendancy#+2 Ascendancy pts|desert map, then Asala's door
-2|Keth|+Defeat Kabala (boss icon on map), use her book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.;+Kill snakes until the Kabala Clan Relic drops|desert map, then Asala's door
-2|The Lost City|Cross two bridges, look for a big stone lantern|in Keth, lit doorway by a raised platform
-2|Buried Shrines|Find the tall door, The Heart of Keth, defeat Azarian~Light the goddess with Cinders, pick up the Essence|by the big stone lantern
-2|Mastodon Badlands|Find the narrow path between walls of bones|desert map, right side
-2|The Bone Pits|+Kill hyena demons until the Sun Clan Relic drops;Through the tusk gate: defeat both bosses, take the tusks|light at the end of the bone walls
-2|Valley of the Titans|+Put both relics in the white altar by the waypoint#+1 Charm slot#Kabala adds 30% increased Charm charges gained.~Sun adds 30% increased Charm effect duration.~Choose one at the altar. Both grant the extra slot.;Click 3 Ancient Seals, down stairs below titan faces|desert map, then Asala's door
-2|The Titan Grotto|Go past the giant sword and up the long stairs~Defeat Zalmarath, pick up the Flame Ruby|rock door below a column of light
-2|The Ardura Caravan|Give Zarka all three parts, choose the Horn;On the map pick Traitor's Passage, sound the horn in front|town portal
-2|Deshar|+Click the tied-up rhoa, find Fallen Dekhara's letter;+See Shambrin in the caravan, then use the book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|desert map, by the tall white towers
-2|Path of Mourning|Cross the towers and bridges, click closed doors~Find the pointed door at the top of wide stairs|lit archway at the far end
-2|The Spires of Deshar|+Click the dark statues on the big round tower#+10% lightning res;Defeat Tor Gul at the tower with fires~Talk to Asala in the caravan, front wagon|pointed door up the wide stairs
+2|Vastiri Outskirts|Go past the giant bones to the cliffs~Defeat Rathbreaker → talk to Zarka at the market|talk to the Hooded One by Una's hut
+2|The Ardura Caravan|Talk to the Hooded One → Asala in the front wagon~In her room, click the map table → pick Mawdun Quarry|walk in from the bazaar
+2|Mawdun Quarry|Cross the bridges to the camp in the crater~Find the lift called Mawdun Mine|desert map → Asala's door
+2|Mawdun Mine|Find the big door by a checkpoint → defeat Rudja~Open the cage and talk to Risu|lift in the crater camp
+2|The Ardura Caravan|Talk to Risu → Asala~Click the map table → pick Traitor's Passage|town portal
+2|Traitor's Passage|+Ancient Seal door: click 3 seals → defeat Balbala;Find the doorway with daylight and broken stairs|desert map → Asala's door
+2|The Halani Gates|Click Summon Asala on the first bridge~Fight through the gates → defeat Jamanra at the top|daylight doorway with broken stairs
+2|The Ardura Caravan|Talk to Zarka → Asala~Get the 3 horn parts in any order|town portal
+2|Trial of the Sekhemas|+Talk to Balbala → put her Barya in the Relic Altar;+Finish the trial → use the Altar of Ascendancy#+2 Ascendancy pts|desert map → Asala's door
+2|Keth|+Defeat Kabala (boss icon on map) → use her book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.;+Kill snakes until the Kabala Clan Relic drops|desert map → Asala's door
+2|The Lost City|Cross two bridges → look for a big stone lantern|in Keth → lit doorway by a raised platform
+2|Buried Shrines|Find the tall door (The Heart of Keth) → defeat Azarian~Light the goddess with Cinders → pick up the Essence|by the big stone lantern
+2|Mastodon Badlands|Find the narrow path between walls of bones|right side of the desert map
+2|The Bone Pits|+Kill hyena demons until the Sun Clan Relic drops;Through the tusk gate: defeat both bosses → take the tusks|light at the end of the bone walls
+2|Valley of the Titans|+Put both relics in the white altar by the waypoint#+1 Charm slot#Kabala adds 30% increased Charm charges gained.~Sun adds 30% increased Charm effect duration.~Choose one at the altar. Both grant the extra slot.;Click 3 Ancient Seals (down stairs below titan faces)|desert map → Asala's door
+2|The Titan Grotto|Go past the giant sword and up the long stairs~Defeat Zalmarath → pick up the Flame Ruby|rock door below a column of light
+2|The Ardura Caravan|Give Zarka all three parts → choose the Horn;On the map pick Traitor's Passage → sound the horn in front|town portal
+2|Deshar|+Click the tied-up rhoa → find Fallen Dekhara's letter;+See Shambrin in the caravan → use the book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|desert map → tall white towers
+2|Path of Mourning|Cross the towers and bridges → click closed doors~Find the pointed door at the top of wide stairs|lit archway at the far end
+2|The Spires of Deshar|+Click the dark statues on the big round tower#+10% lightning res;Defeat Tor Gul at the tower with fires~Talk to Asala in the caravan (front wagon)|pointed door up the wide stairs
 2|The Dreadnought's Wake|-Find the way onto the Dreadnought
-2|The Dreadnought|Cross the wagons to the throne stairs, fight Jamanra~When he kneels, click Asala|desert map, far left edge
+2|The Dreadnought|Cross the wagons to the throne stairs → fight Jamanra~When he kneels, click Asala|far left edge of the desert map
 2|The Ardura Caravan|Talk to the Hooded One at the shrine by the caravan~In the front wagon, travel with Asala|town portal
 3|Sandswept Marsh|*Defeat Rootdredge;Cross the second bridge into the forest~Find the exit by torches and flat stones|travel with Asala
-3|Ziggurat Encampment|Talk to Alva in the tent, then the Hooded One~Take the path beside Varric|exit by the third checkpoint
-3|Jungle Ruins|+Defeat Silverfist in the square ruin, use his book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.;At the waypoint by the dry canal, summon Alva and talk|path beside Varric
-3|Venom Crypts|+Den of the Serpent Priestess: take venom from the corpse;+Give Servi the venom in town, drink 1 draught#Choose 1 draught#Stone gives 25% increased stun threshold.~Veil gives 30% increased elemental ailment threshold.~Clarity gives 25% increased mana regeneration rate.|in Jungle Ruins, stone door near a ruined camp
+3|Ziggurat Encampment|Talk to Alva in the tent → the Hooded One~Take the path beside Varric|exit by the third checkpoint
+3|Jungle Ruins|+Defeat Silverfist in the square ruin → use his book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.;At the waypoint by the dry canal, summon Alva and talk|path beside Varric
+3|Venom Crypts|+Den of the Serpent Priestess: take venom from the corpse;+Give Servi the venom in town → drink 1 draught#Choose 1 draught#Stone gives 25% increased stun threshold.~Veil gives 30% increased elemental ailment threshold.~Clarity gives 25% increased mana regeneration rate.|in Jungle Ruins → stone door near a ruined camp
 3|Infested Barrens|Follow the sand until it turns into forest~Find the exit with green light|between two headless statues
-3|Chimeral Wetlands|Find the sand between two square stone buildings~Defeat Xyclucian, pick up the Inscribed Ultimatum|green light between large trees
-3|Temple of Chaos|*Cross the bridge, put the Ultimatum in the Temple Offering;*Finish the trial, use the Altar of Ascendancy#+2 Ascendancy pts|stone steps up to a cliff
-3|Jiquani's Machinarium|Put small Soul Cores (near checkpoints) in 2 altars;+Third core: guarded altar, Blackjaw, Flame Core#+10% fire res|green door behind the boss arena
-3|Jiquani's Sanctum|Summon Alva, put 2 medium Soul Cores in the generators;Click the Large Soul Core by Alva, defeat Zicoatl, take it|door behind the last stone altar
-3|Jungle Ruins|Click the stone altar by the waypoint, place the core~Go down the steps and cross the empty canal|waypoint
-3|The Matlan Waterways|Step on the eight-sided plates (pink on the map)~Cross the empty canals, turn the red wheel up the stairs|across the drained canal
-3|The Azak Bog|+Follow the boardwalk through the village~Defeat Ignagduk, right-click the Gemrot Skull#+30 Spirit|in the Matlan Waterways, bridge with skulls
-3|Ziggurat Encampment|Still water here? Turn the red wheel in the Waterways~Water gone? Go down the long stairs, talk to Alva|town portal
+3|Chimeral Wetlands|Find the sand between two square stone buildings~Defeat Xyclucian → pick up the Inscribed Ultimatum|green light between large trees
+3|Temple of Chaos|*Cross the bridge → put the Ultimatum in the Temple Offering;*Finish the trial → use the Altar of Ascendancy#+2 Ascendancy pts|stone steps up to a cliff
+3|Jiquani's Machinarium|Put small Soul Cores (near checkpoints) in 2 altars;+Third core: guarded altar → Blackjaw → Flame Core#+10% fire res|green door behind the boss arena
+3|Jiquani's Sanctum|Summon Alva → put 2 medium Soul Cores in the generators;Click the Large Soul Core by Alva → defeat Zicoatl → take it|door behind the last stone altar
+3|Jungle Ruins|Click the stone altar by the waypoint → place the core~Go down the steps and cross the empty canal|waypoint
+3|The Matlan Waterways|Step on the eight-sided plates (pink on the map)~Cross the empty canals → turn the red wheel up the stairs|across the drained canal
+3|The Azak Bog|+Follow the boardwalk through the village~Defeat Ignagduk → right-click the Gemrot Skull#+30 Spirit|in the Matlan Waterways → bridge with skulls
+3|Ziggurat Encampment|Still water here? Turn the red wheel in the Waterways~Water gone? Go down the long stairs → talk to Alva|town portal
 3|The Drowned City|Go to the square with a dead tree~Climb the very wide stairway|exit next to Alva
-3|The Molten Vault|+Summon Oswald, crucible Lever, then Sluice Gate Lever~Take the lift by the checkpoint, defeat Mektul~Take the green Hammer to Oswald in town#Reforging bench|in the Drowned City, stairs by a checkpoint
-3|Apex of Filth|Climb the wide steps, defeat the Queen in the pool~Pick up the Temple Door Idol|very wide stairway in the Drowned City
-3|Temple of Kopec|Climb the outer stairs, avoid the sun, defeat Ketzuli;Summon Alva, wait, then stand on the round platform|give Alva the idol in town, door behind her
+3|The Molten Vault|+Summon Oswald → crucible Lever → Sluice Gate Lever~Take the lift by the checkpoint → defeat Mektul~Take the green Hammer to Oswald in town#Reforging bench|in the Drowned City → stairs by a checkpoint
+3|Apex of Filth|Climb the wide steps → defeat the Queen in the pool~Pick up the Temple Door Idol|very wide stairway in the Drowned City
+3|Temple of Kopec|Climb the outer stairs (avoid the sun) → defeat Ketzuli;Summon Alva → wait → stand on the round platform|give Alva the idol in town → door behind her
 3|Ziggurat Encampment|When the big stone ring lights up, click it to enter the past|round platform in the arena
 3|Utzaal|+Kill Vaal Goliaths until a Heart drops (green name);Defeat Viper at the far end of the soldiers' square|bridge with two statues
-3|Aggorat|+Find Blood Sacrifice on the map, place the Heart~Pick up the dagger and stab the Heart#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|huge staircase behind Viper's square
-3|The Black Chambers|Go through the round doors, defeat Doryani~Talk to Doryani in the past and the present, then Alva|green light at the end
-4|Kingsmarch|Talk to Doryani and Alva, get the Boat Charter from Rog;Show it to Makoru on the jetty, sail for 3 weapon pieces|ask Alva
-4|Kedge Bay|+Find the big ship, don't go in yet;+Dead Man's Chest: take the map piece, then enter the ship|sail with Makoru
-4|Journey's End|+Kill Captain Hartlin, take his ingots to Dannig for spikes;+Spike the totems, kill Omniphobia, see Tujen#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|in Kedge Bay, hatch on the big ship
-4|Isle of Kin|+Find the Beast Pen, then the Blind Beast, use any potion;+=Find a lane between two wicker walls, defeat the Blind Beast;+=Check its loot, right-click any potion;+Click the Flayed Sailor by the wrecked boat, map piece|sail with Makoru
-4|Volcanic Warrens|+Follow the lava to the Tyrant's Throne, defeat Krutog~Open the cage behind the arena, talk to Matiki|on Isle of Kin, up the yellow slope
-4|Eye of Hinekora|+Well of Passing, then respects at Navali's Rest#+5% max Mana;+Pass 3 tests, take the stairs by the last checkpoint|sail with Makoru
-4|Halls of the Dead|+Pass 3 tests, use each Blank Tattoo at the Totem#+5 Dex or +5% lightning res;+=Pass Tasalio's test, use the Totem#+5 Int or +5% cold res;+=Pass Ngamahu's test, use the Totem#+5 Str or +5% fire res;+Defeat Yama the White, pick up the Silver Coin|in the Eye of Hinekora, by the last checkpoint
-4|Trial of the Ancestors|+Talk to Navali, choose Trial of the Ancestors Reward~Right-click the tattoo#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|in Halls of the Dead, blue portal past Yama
-4|Whakapanu Island|+Kill the shark, take its fin to Kaimana in Ngakanu#Choose 1 lesson#Kaom gives 30% increased Armour, Evasion and Energy Shield.~Rakiata applies 15% of Armour to elemental damage, grants~Deflection equal to 12% of Evasion and makes Energy Shield~recharge start 12% faster.;+Click the Petrified Pirate, take the map piece;=Follow the beach to the far end|sail with Makoru
-4|Singing Caverns|*Take the Humming Pearl from the clam to Rog;Cross the bridge with stone figures, defeat Diamora~Talk to the Hooded One next to the body|end of the beach on Whakapanu
-4|Shrike Island|+Open the Corpse Nest between two chests, map piece;Defeat the Scourge of the Skies, talk to the Hooded One|sail with Makoru
-4|Abandoned Prison|+Lever: Chapel Key, use Goddess of Justice#Choose 1 flask bonus#30% increased Life recovery from flasks~or 30% increased Mana recovery from flasks.;Cross the walkways and the rainy yard|sail with Makoru
-4|Solitary Confinement|Pull the lever by the note, then the green one~Prisoner: click green Ballistas. Then the Hooded One|by the last checkpoint in the prison
-4|Plunder's Point|+Give Dannig the 4 map pieces, then place his Explosives~Deserted Post: summon Farrow, take the Knowledge, reforge#Runeforging|sail with Makoru
-4|Kingsmarch|Talk to the Hooded One by Rog's shop~Talk to Makoru, sail to Arastas|waypoint or town portal
-4|Arastas|Follow Missionary Lorandis, attack the golden wall~Take the cliff path to a round pit, defeat Torvian|sail with Makoru
-4|The Excavation|Defeat Benedictus, talk to the Hooded One at the site~Talk to Rhodri in Kingsmarch|gate up the stairs behind Torvian
+3|Aggorat|+Find Blood Sacrifice on the map → place the Heart~Pick up the dagger and stab the Heart#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|huge staircase behind Viper's square
+3|The Black Chambers|Go through the round doors → defeat Doryani~Talk to Doryani in the past and the present → Alva|green light at the end
+4|Kingsmarch|Talk to Doryani and Alva → get the Boat Charter from Rog;Show it to Makoru on the jetty → sail for 3 weapon pieces|ask Alva
+4|Kedge Bay|+Find the big ship (don't go in yet);+Dead Man's Chest: take the map piece → enter the ship|sail with Makoru
+4|Journey's End|+Kill Captain Hartlin → take his ingots to Dannig for spikes;+Spike the totems → kill Omniphobia → see Tujen#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|in Kedge Bay → hatch on the big ship
+4|Isle of Kin|+Find the Beast Pen → the Blind Beast → use any potion;+=Find a lane between two wicker walls → defeat the Blind Beast;+=Check its loot → right-click any potion;+Click the Flayed Sailor by the wrecked boat → map piece|sail with Makoru
+4|Volcanic Warrens|+Follow the lava to the Tyrant's Throne → defeat Krutog~Open the cage behind the arena → talk to Matiki|on Isle of Kin → up the yellow slope
+4|Eye of Hinekora|+Well of Passing → respects at Navali's Rest#+5% max Mana;+Pass 3 tests → take the stairs by the last checkpoint|sail with Makoru
+4|Halls of the Dead|+Pass 3 tests → use each Blank Tattoo at the Totem#+5 Dex or +5% lightning res;+=Pass Tasalio's test → use the Totem#+5 Int or +5% cold res;+=Pass Ngamahu's test → use the Totem#+5 Str or +5% fire res;+Defeat Yama the White → pick up the Silver Coin|in the Eye of Hinekora → by the last checkpoint
+4|Trial of the Ancestors|+Talk to Navali → choose Trial of the Ancestors Reward~Right-click the tattoo#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|in Halls of the Dead → blue portal past Yama
+4|Whakapanu Island|+Kill the shark → fin to Kaimana in Ngakanu#Choose 1 lesson#Kaom gives 30% increased Armour, Evasion and Energy Shield.~Rakiata applies 15% of Armour to elemental damage, grants~Deflection equal to 12% of Evasion and makes Energy Shield~recharge start 12% faster.;+Click the Petrified Pirate → take the map piece;=Follow the beach to the far end|sail with Makoru
+4|Singing Caverns|*Take the Humming Pearl from the clam to Rog;Cross the bridge with stone figures → defeat Diamora~Talk to the Hooded One next to the body|end of the beach on Whakapanu
+4|Shrike Island|+Open the Corpse Nest between two chests → map piece;Defeat the Scourge of the Skies → talk to the Hooded One|sail with Makoru
+4|Abandoned Prison|+Lever → Chapel Key → Goddess of Justice#Choose 1 flask bonus#30% increased Life recovery from flasks~or 30% increased Mana recovery from flasks.;Cross the walkways and the rainy yard|sail with Makoru
+4|Solitary Confinement|Pull the lever by the note → the green one~Prisoner: click green Ballistas → the Hooded One|by the last checkpoint in the prison
+4|Plunder's Point|+Give Dannig the 4 map pieces → place his Explosives~Deserted Post: Farrow → take the Knowledge → reforge#Runeforging|sail with Makoru
+4|Kingsmarch|Talk to the Hooded One by Rog's shop~Talk to Makoru → sail to Arastas|waypoint or town portal
+4|Arastas|Follow Missionary Lorandis → attack the golden wall~Take the cliff path to a round pit → defeat Torvian|sail with Makoru
+4|The Excavation|Defeat Benedictus → talk to the Hooded One at the site~Talk to Rhodri in Kingsmarch|gate up the stairs behind Torvian
 4|Ngakanu|Go through the village to the Heart of the Tribe|sail with Rhodri, not Makoru
-4|Heart of the Tribe|Fight Tavakai, go through the wall, finish the fight~Talk to the Hooded One in Kingsmarch, then Makoru
-5|Oriath Harbour|At the City Walls, free Cedrus from the cross;Follow Cedrus, defeat Odyg outside the Hideaway|talk to Makoru at the docks
-5|The Hideaway|Talk to Cedrus and the Hooded One~Ask Elwynian about the well|behind Odyg, follow Cedrus
-5|Slums of Theopolis|Follow the edges, find a way down by a checkpoint
-5|The Cisterns|Defeat the Vermin Lord (map: Foul Oubliette);+Find the big wheel, destroy all orange growths on it;+See Elwynian in the Hideaway, drink the Vial#+5% max Life|way down by a checkpoint
-5|Plaza of Patrons|Use the waypoint, you will come back here;+At the arena gate, summon Cedrus and talk to him
-5|The Grand Arena|+Kill Thrax in the round sand pit, pick up Veronica;+Take Veronica to the Hideaway, use the book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|in the Plaza of Patrons
-5|Eternal Pantheon|At the temple, summon Cedrus and the Hooded One~Follow them in, talk to Innocence|in the Plaza of Patrons, not the arena gate
+4|Heart of the Tribe|Fight Tavakai → go through the wall → finish the fight~Talk to the Hooded One in Kingsmarch → Makoru
+5|Oriath Harbour|At the City Walls, free Cedrus from the cross;Follow Cedrus → defeat Odyg outside the Hideaway|talk to Makoru at the docks
+5|The Hideaway|Talk to Cedrus and the Hooded One~Ask Elwynian about the well|behind Odyg → follow Cedrus
+5|Slums of Theopolis|Follow the edges → find a way down by a checkpoint
+5|The Cisterns|Defeat the Vermin Lord (map: Foul Oubliette);+Find the big wheel → destroy all orange growths on it;+See Elwynian in the Hideaway → drink the Vial#+5% max Life|way down by a checkpoint
+5|Plaza of Patrons|Use the waypoint (you will come back here);+At the arena gate, summon Cedrus and talk to him
+5|The Grand Arena|+Kill Thrax in the round sand pit → pick up Veronica;+Take Veronica to the Hideaway → use the book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|in the Plaza of Patrons
+5|Eternal Pantheon|At the temple, summon Cedrus and the Hooded One~Follow them in → talk to Innocence|in the Plaza of Patrons, not the arena gate
 5|The Hallowed Tombs|Walk until the path splits in two|opens after you talk to Innocence
-5|Blighted Crypt|+Summon Elwynian, kill all around the Heart, then the boss;+Pick up and right-click the Gemcrust Skull#+40 Spirit|in the Hallowed Tombs, side path
-5|Gardens of Cecilia|Cross the gardens, find the exit to Fallen Estates|in the Hallowed Tombs, other path
+5|Blighted Crypt|+Summon Elwynian → kill all around the Heart → the boss;+Pick up and right-click the Gemcrust Skull#+40 Spirit|in the Hallowed Tombs → side path
+5|Gardens of Cecilia|Cross the gardens → find the exit to Fallen Estates|in the Hallowed Tombs → other path
 5|Fallen Estates|At the Sealed Gate, summon Cedrus and Elwynian~Talk to both
-5|Den of Pleasure|+Find the Theater of Flesh, defeat Armando~Pick up and right-click his book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|in Fallen Estates, read Valora's Diary first
-5|Estate of the High Templar|Find 4 busts, green on the map~Put them by the dining hall fireplace, defeat Siro|through the Sealed Gate
+5|Den of Pleasure|+Find the Theater of Flesh → defeat Armando~Pick up and right-click his book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|in Fallen Estates → read Valora's Diary first
+5|Estate of the High Templar|Find 4 busts (green on the map)~Put them by the dining hall fireplace → defeat Siro|through the Sealed Gate
 5|The Undercroft|*Talk to the Deranged Man about the Rat Eater;Find the exit to the Cradle of the Nine|passage in the dining hall after Siro
-5|Cradle of the Nine|Summon Cedrus, then talk to Essie at the sarcophagus;Defeat Paulius, click the sarcophagus, see Innocence
-5|The Procession Hall|Find the round arena, defeat Nero|opens after you talk to Innocence
-5|Noble Terraces|Climb to the Gatehouse on the map, defeat Magnus~Pull the lever behind him to open the Sea Gate|opens after Nero
+5|Cradle of the Nine|Summon Cedrus → talk to Essie at the sarcophagus;Defeat Paulius → click the sarcophagus → see Innocence
+5|The Procession Hall|Find the round arena → defeat Nero|opens after you talk to Innocence
+5|Noble Terraces|Climb to the Gatehouse on the map → defeat Magnus~Pull the lever behind him to open the Sea Gate|opens after Nero
 5|Square of the Saviour|Talk to the Hooded One~Defeat Lumerius|through the Sea Gate
-6|All That Remains|Talk to the Hooded One, then leave town|you arrive by yourself
-6|Corrupted Expanse|Find the Hooded One, talk to him, use the waypoint~Enter the three dreams in any order
-6|Asala's Dream|Talk to the Hooded One, find and defeat Asala~Open the Cocoon after the fight, talk to Asala|often at the west end
-6|Doryani's Dream|*Find the Discarded Prototype;Talk to the Hooded One, find and defeat Doryani~Open the Cocoon after the fight, talk to Doryani|often north of the waypoint
-6|Tavakai's Dream|Talk to the Hooded One, find and defeat Tavakai~Open the Cocoon after the fight, talk to Tavakai|often at the east end
+6|All That Remains|Talk to the Hooded One → leave town|you arrive by yourself
+6|Corrupted Expanse|Find the Hooded One → talk to him → use the waypoint~Enter the three dreams in any order
+6|Asala's Dream|Talk to the Hooded One → find and defeat Asala~Open the Cocoon after the fight → talk to Asala|often at the west end
+6|Doryani's Dream|*Find the Discarded Prototype;Talk to the Hooded One → find and defeat Doryani~Open the Cocoon after the fight → talk to Doryani|often north of the waypoint
+6|Tavakai's Dream|Talk to the Hooded One → find and defeat Tavakai~Open the Cocoon after the fight → talk to Tavakai|often at the east end
 6|Corrupted Expanse|Talk to the Hooded One at the overgrown entrance|take the Leave the Dream exit
-6|Oriana's Dream|Listen to Oriana, then defeat Oriana the Fractured;+Wait about 30 seconds for a book, right-click it#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|overgrown entrance by the waypoint
+6|Oriana's Dream|Listen to Oriana → defeat Oriana the Fractured;+Wait about 30 seconds for a book → right-click it#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|overgrown entrance by the waypoint
 6|Domain of the Beast|Find the Loose Membrane at the far end|through the broken church wall
-6|Nexus of Nightmare|Defeat the Beast, it gets up again, then open its chest;+Talk to Doryani at the Ziggurat Refuge~Right-click the book from Doryani#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.;=Talk to Doryani about the endgame maps|Loose Membrane at the far end
+6|Nexus of Nightmare|Defeat the Beast (it gets up again) → open its chest;+Talk to Doryani at the Ziggurat Refuge~Right-click the book from Doryani#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.;=Talk to Doryani about the endgame maps|Loose Membrane at the far end

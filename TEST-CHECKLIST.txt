@@ -1,3 +1,6 @@
+0.8.15 Arrows in the guide
+Enter Clearfell. The first line reads "Find the snow (map: Frostblood Ritual) → defeat Beira", with a clear arrow.
+
 0.8.14 Shorter, clearer guide
 Enter The Molten Vault. The guide shows three lines and ends with giving the hammer to Oswald.
 Go to town. Only the hammer and the next area are left.
