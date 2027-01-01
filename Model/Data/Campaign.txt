@@ -28,7 +28,7 @@
 2|The Halani Gates|Click Summon Asala on the first bridge~Fight through the gates, defeat Jamanra at the top|daylight doorway with broken stairs
 2|The Ardura Caravan|Talk to Zarka, then Asala~Get the 3 horn parts in any order|town portal
 2|Trial of the Sekhemas|+Talk to Balbala, put her Barya in the Relic Altar;+Finish the trial, click the Altar of Ascendancy#+2 Ascendancy pts|desert map, then Asala's door
-2|Keth|+Defeat Kabala (boss icon on the map), use her book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.;+Kill snakes until the Kabala Clan Relic drops|desert map, then Asala's door
+2|Keth|+Defeat Kabala (boss icon on map), use her book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.;+Kill snakes until the Kabala Clan Relic drops|desert map, then Asala's door
 2|The Lost City|Cross two bridges, look for a big stone lantern|in Keth, lit doorway by a raised platform
 2|Buried Shrines|Find the tall door, The Heart of Keth, defeat Azarian~Light the goddess with Cinders, pick up the Essence|by the big stone lantern
 2|Mastodon Badlands|Find the narrow path between walls of bones|desert map, right side
@@ -45,7 +45,7 @@
 3|Sandswept Marsh|*Defeat Rootdredge;Cross the second bridge into the forest~Find the exit by torches and flat stones|travel with Asala
 3|Ziggurat Encampment|Talk to Alva in the tent, then the Hooded One~Take the path beside Varric|exit by the third checkpoint
 3|Jungle Ruins|+Defeat Silverfist in the square ruin, use his book#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.;At the waypoint by the dry canal, summon Alva and talk|path beside Varric
-3|Venom Crypts|+Den of the Serpent Priestess: take venom from the corpse;+Give Servi the venom in town, drink one draught#Choose 1 draught#Stone gives 25% increased stun threshold.~Veil gives 30% increased elemental ailment threshold.~Clarity gives 25% increased mana regeneration rate.|in Jungle Ruins, stone door near a ruined camp
+3|Venom Crypts|+Den of the Serpent Priestess: take venom from the corpse;+Give Servi the venom in town, drink 1 draught#Choose 1 draught#Stone gives 25% increased stun threshold.~Veil gives 30% increased elemental ailment threshold.~Clarity gives 25% increased mana regeneration rate.|in Jungle Ruins, stone door near a ruined camp
 3|Infested Barrens|Follow the sand until it turns into forest~Find the exit with green light|between two headless statues
 3|Chimeral Wetlands|Find the sand between two square stone buildings~Defeat Xyclucian, pick up the Inscribed Ultimatum|green light between large trees
 3|Temple of Chaos|*Cross the bridge, put the Ultimatum in the Temple Offering;*Finish the trial, use the Altar of Ascendancy#+2 Ascendancy pts|stone steps up to a cliff
@@ -56,7 +56,7 @@
 3|The Azak Bog|+Follow the boardwalk through the village~Defeat Ignagduk, right-click the Gemrot Skull#+30 Spirit|in the Matlan Waterways, bridge with skulls
 3|Ziggurat Encampment|Still water here? Turn the red wheel in the Waterways~Water gone? Go down the long stairs, talk to Alva|town portal
 3|The Drowned City|Go to the square with a dead tree~Climb the very wide stairway|exit next to Alva
-3|The Molten Vault|+Summon Oswald, pull 2 Levers along the gold channel~Take the lift, defeat Mektul, pick up the hammer~Give the hammer to Oswald in town#Reforging bench|in the Drowned City, stairs by a checkpoint
+3|The Molten Vault|+Summon Oswald, crucible Lever, then Sluice Gate Lever~Take the lift by the checkpoint, defeat Mektul~Take the green Hammer to Oswald in town#Reforging bench|in the Drowned City, stairs by a checkpoint
 3|Apex of Filth|Climb the wide steps, defeat the Queen in the pool~Pick up the Temple Door Idol|very wide stairway in the Drowned City
 3|Temple of Kopec|Climb the outer stairs, avoid the sun, defeat Ketzuli;Summon Alva, wait, then stand on the round platform|give Alva the idol in town, door behind her
 3|Ziggurat Encampment|When the big stone ring lights up, click it to enter the past|round platform in the arena
@@ -68,7 +68,7 @@
 4|Journey's End|+Kill Captain Hartlin, take his ingots to Dannig for spikes;+Spike the totems, kill Omniphobia, see Tujen#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|in Kedge Bay, hatch on the big ship
 4|Isle of Kin|+Find the Beast Pen, then the Blind Beast, use any potion;+=Find a lane between two wicker walls, defeat the Blind Beast;+=Check its loot, right-click any potion;+Click the Flayed Sailor by the wrecked boat, map piece|sail with Makoru
 4|Volcanic Warrens|+Follow the lava to the Tyrant's Throne, defeat Krutog~Open the cage behind the arena, talk to Matiki|on Isle of Kin, up the yellow slope
-4|Eye of Hinekora|+Well of Passing, then pay respects at Navali's Rest#+5% max Mana;+Pass 3 tests, take the stairs by the last checkpoint|sail with Makoru
+4|Eye of Hinekora|+Well of Passing, then respects at Navali's Rest#+5% max Mana;+Pass 3 tests, take the stairs by the last checkpoint|sail with Makoru
 4|Halls of the Dead|+Pass 3 tests, use each Blank Tattoo at the Totem#+5 Dex or +5% lightning res;+=Pass Tasalio's test, use the Totem#+5 Int or +5% cold res;+=Pass Ngamahu's test, use the Totem#+5 Str or +5% fire res;+Defeat Yama the White, pick up the Silver Coin|in the Eye of Hinekora, by the last checkpoint
 4|Trial of the Ancestors|+Talk to Navali, choose Trial of the Ancestors Reward~Right-click the tattoo#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|in Halls of the Dead, blue portal past Yama
 4|Whakapanu Island|+Kill the shark, take its fin to Kaimana in Ngakanu#Choose 1 lesson#Kaom gives 30% increased Armour, Evasion and Energy Shield.~Rakiata applies 15% of Armour to elemental damage, grants~Deflection equal to 12% of Evasion and makes Energy Shield~recharge start 12% faster.;+Click the Petrified Pirate, take the map piece;=Follow the beach to the far end|sail with Makoru
