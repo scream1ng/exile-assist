@@ -65,8 +65,8 @@
 3|The Black Chambers|Go through the round doors → defeat Doryani~Talk to Doryani in the past and the present → Alva|green light at the end
 4|Kingsmarch|Talk to Doryani and Alva → get the Boat Charter from Rog;Show it to Makoru on the jetty → sail for 3 weapon pieces|ask Alva
 4|Kedge Bay|+Find the big ship (don't go in yet);+Dead Man's Chest: take the map piece → enter the ship|sail with Makoru
-4|Journey's End|+Kill Captain Hartlin → take his ingots to Dannig for spikes;+Spike the totems → kill Omniphobia → see Tujen#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|in Kedge Bay → hatch on the big ship
-4|Isle of Kin|+Find the Beast Pen → the Blind Beast → use any potion;+=Find a lane between two wicker walls → defeat the Blind Beast;+=Check its loot → right-click any potion;+Click the Flayed Sailor by the wrecked boat → map piece|sail with Makoru
+4|Journey's End|+Kill Captain Hartlin → pick up his ingots~Ingots to Dannig in town → get the spikes~Back to Journey's End → spikes on the totems;+Spikes on the totems → kill Omniphobia~See Tujen in Kingsmarch → use the tome#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|in Kedge Bay → hatch on the big ship
+4|Isle of Kin|+Find the Beast Pen → the Blind Beast → use any potion;+=Find a lane between two wicker walls → defeat the Blind Beast;+=Check its loot → right-click any potion;+Along the shore: wrecked boat → Flayed Sailor → map piece|sail with Makoru
 4|Volcanic Warrens|+Follow the lava to the Tyrant's Throne → defeat Krutog~Open the cage behind the arena → talk to Matiki|on Isle of Kin → up the yellow slope
 4|Eye of Hinekora|+Well of Passing → 3 tests: Kaom, Maata, Rakiata~Navali's Rest: click the coffin → pay respects#+5% max Mana;+=Pass 3 tests: Kaom, Maata and Rakiata|sail with Makoru
 4|Halls of the Dead|+3 new tests → take each Blank Tattoo to the Totem#+5 Dex or +5% lightning res;+=Pass Tasalio's test → use the Totem#+5 Int or +5% cold res;+=Pass Ngamahu's test → use the Totem#+5 Str or +5% fire res;+Defeat Yama the White → pick up the Silver Coin|in the Eye of Hinekora → down the stairs by the last checkpoint
@@ -76,11 +76,11 @@
 4|Shrike Island|+Open the Corpse Nest between two chests → map piece;Defeat the Scourge of the Skies → talk to the Hooded One|sail with Makoru
 4|Abandoned Prison|+Lever → Chapel Key → Goddess of Justice#Choose 1 flask bonus#30% increased Life recovery from flasks~or 30% increased Mana recovery from flasks.;Cross the walkways and the rainy yard|sail with Makoru
 4|Solitary Confinement|Pull the lever by the note → the green one~Prisoner: click green Ballistas → the Hooded One|by the last checkpoint in the prison
-4|Plunder's Point|+Give Dannig the 4 map pieces → place his Explosives~Deserted Post: Farrow → take the Knowledge → reforge#Runeforging|sail with Makoru
+4|Plunder's Point|+Summon Dannig → place the Explosives → win the fight~Deserted Post: Farrow → take the Knowledge → reforge#Runeforging|sail with Makoru (after Dannig has all 4 map pieces)
 4|Kingsmarch|Talk to the Hooded One by Rog's shop~Talk to Makoru → sail to Arastas|waypoint or town portal
 4|Arastas|Follow Missionary Lorandis → attack the golden wall~Take the cliff path to a round pit → defeat Torvian|sail with Makoru
 4|The Excavation|Defeat Benedictus → talk to the Hooded One at the site~Talk to Rhodri in Kingsmarch|gate up the stairs behind Torvian
-4|Ngakanu|Go through the village to the Heart of the Tribe|sail with Rhodri, not Makoru
+4|Ngakanu|Shark Fin? Kaimana in the great hall → use the Lesson~Go through the village to the Heart of the Tribe|sail with Rhodri, not Makoru
 4|Heart of the Tribe|Fight Tavakai → go through the wall → finish the fight~Talk to the Hooded One in Kingsmarch → Makoru
 5|Oriath Harbour|At the City Walls, free Cedrus from the cross;Follow Cedrus → defeat Odyg outside the Hideaway|talk to Makoru at the docks
 5|The Hideaway|Talk to Cedrus and the Hooded One~Ask Elwynian about the well|behind Odyg → follow Cedrus

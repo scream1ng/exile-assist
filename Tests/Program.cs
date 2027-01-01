@@ -579,7 +579,7 @@ Group("Campaign, profiles, log changes and HUD",()=>{
     Write("bottom",render.Strip(1.5f,d,false,"Running","F9"));
     for(int i=0;i<=4;i++){
         v.Tab=i;
-        Write("page"+i,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.16 beta",UpdatePhase.Idle),-1));
+        Write("page"+i,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.17 beta",UpdatePhase.Idle),-1));
     }
     Check(v.Hit(40,141)==60&&v.Hit(72,141)==70,"checklist controls");
     v.Click(55);Check(v.Act==6,"act six");v.Click(56);Check(v.List().All(x=>x.Bonus!=""),"bonus filter");
@@ -592,7 +592,7 @@ Group("Campaign, profiles, log changes and HUD",()=>{
     var settings=v.App;
     settings.State="24/24 categories · 1470 entries";settings.Auto=true;
     settings.Choices=[Feeds.DefaultLeague,"Standard","Hardcore","four","five","six"];
-    void AppPreview(string name)=>Write(name,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.16 beta",UpdatePhase.Current,"10:12"),-1));
+    void AppPreview(string name)=>Write(name,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.17 beta",UpdatePhase.Current,"10:12"),-1));
     AppPreview("app");
     Check(v.Hit(260,176)==111 && v.Hit(350,176)==112 && v.Hit(440,176)==113,"scan keys and help");
     Check(v.Hit(400,222)==114 && v.Hit(495,268)==125 && v.Hit(415,373)==7,"refresh and updates");
@@ -656,7 +656,7 @@ Group("Permanent bonuses, migration and act exits",()=>{
     using var ui=new Renderer();
     var v=new GuideView(d){Tab=4};v.Act=4;v.Bonuses=true;
     v.Click(v.Hit(44,141));Check(d.Missing(4)==8,"confirm first");
-    void Show(string name){using var snap=ui.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.16",UpdatePhase.Idle),-1);using var enc=snap.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(Path.Combine(output,name+".png"),enc.ToArray());}
+    void Show(string name){using var snap=ui.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.17",UpdatePhase.Idle),-1);using var enc=snap.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(Path.Combine(output,name+".png"),enc.ToArray());}
     Show("permanent");
     v.Click(84);v.Click(70);Check(v.Detail>=0&&Coach.All[v.Detail].Details.Contains("Rakiata"),"defence options");Show("details");
     v.Click(87);Check(v.Detail<0&&d.Missing(4)==7,"claim in details");
@@ -709,7 +709,7 @@ Group("Step guide fits its text",()=>{
         var d=new Coach();d.Enter(stop.First().Zone);d.Jump(stop.First().Id);
         Check(d.Rest().Select(o=>o.Id).SequenceEqual(stop.Skip(1).Select(o=>o.Id)) && (d.Ahead()!=null || stop.Key==Coach.All.Last().Stop),"whole area listed "+stop.Key);
         using var b=Guide(d);int rows=d.Shown().Sum(o=>o.Lines.Length);if(d.Ahead()!=null && d.Leaving(rows))rows++;Check(rows<=3,"short enough "+stop.First().Zone);
-        Check(stop.All(o=>o.Folded || d.Shown().Contains(o)) && !stop.First().Folded,"nothing left out "+stop.Key);
+        Check((stop.All(o=>o.Folded || d.Shown().Contains(o)) || stop.First().Zone=="Journey's End" && d.Shown().Single()==stop.First()) && !stop.First().Folded,"nothing left out "+stop.Key);
         Check(b.Height==(int)Math.Round((rows==1?32:11+22*rows)*1.5),"all rows drawn "+stop.Key);
     }
     var kin=new Coach();kin.Enter("Isle of Kin");using(var b=Guide(kin,"guide-kin"))Check(Clear(b),"longest list fits");
@@ -746,7 +746,7 @@ Group("Step guide fits its text",()=>{
     using(Guide(wide,"guide-long")){}
 });
 Group("Items to hand in, without ticking",()=>{
-    Check(Coach.All.Where(Coach.Handin).Select(o=>o.Zone).SequenceEqual(["Freythorn","Ogham Farmlands","Ogham Village","Deshar","The Spires of Deshar","Venom Crypts","The Molten Vault","Journey's End","The Excavation","Heart of the Tribe","The Cisterns","The Grand Arena","Nexus of Nightmare"]),"hand-in steps");
+    Check(Coach.All.Where(Coach.Handin).Select(o=>o.Zone).SequenceEqual(["Freythorn","Ogham Farmlands","Ogham Village","Deshar","The Spires of Deshar","Venom Crypts","The Molten Vault","Journey's End","Journey's End","The Excavation","Heart of the Tribe","The Cisterns","The Grand Arena","Nexus of Nightmare"]),"hand-in steps");
     using var render=new Renderer();
     void Show(Coach d,string name){using var b=render.Strip(1.5f,d,false,"Running","F9");using var f=b.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(Path.Combine(output,name+".png"),f.ToArray());}
     var d=new Coach();foreach(string z in new[]{"Ziggurat Encampment","Jungle Ruins","Venom Crypts"})d.Enter(z);
@@ -789,8 +789,44 @@ Group("Playing through without ticking",()=>{
         var d=new Coach{Mode=mode};d.Jump(step.Id);
         for(int i=0;i<step.Lines.Length;i++){string reward=i==step.RewardLine?d.Gain(step):"";Row(step.Lines[i],i==0 || Coach.Handin(step)?15:13,i==0 || Coach.Handin(step),Room(reward));}Row(d.Go(step),15,true,Room(d.Reward(step)));Row(d.How(step),13,false,486);
         bool here=d.Upcoming() is {} n && n.Stop==step.Stop;
-        if(d.Ahead() is {} exit)Row("Go to "+d.Exit(exit),13,false,486);
+        if(d.Ahead() is {} exit)Row(d.Leave(exit),13,false,486);
     }
+    // Act 4 from island to island: what to hand in first, then where to sail.
+    void Sail(string path){
+        var d=new Coach();d.Enter("The Black Chambers");
+        foreach(string z in path.Split('|')){
+            d.Enter(z);if(d.Errands() is not {} rows)continue;
+            Check(rows.Count is 2 or 3,"short enough in "+z);
+            for(int i=0;i<rows.Count;i++)Row(rows[i].Text,i==0?15:13,i==0,Room(rows[i].Bonus));
+        }
+    }
+    var boat=new Coach();boat.Enter("The Black Chambers");
+    string[] At(string path){foreach(string z in path.Split('|'))boat.Enter(z);return boat.Errands()?.Select(x=>x.Text).ToArray()??[];}
+    Check(At("Kingsmarch").Length==0 && boat.Current.Action.Contains("Boat Charter"),"act 4 starts with the charter");
+    var r=At("Kedge Bay|Journey's End");Check(boat.Shown().Count==1 && !boat.Leaving(3),"ingots first");Show(boat,"guide-journey1");
+    r=At("Kingsmarch");Check(r.Length==3 && r[0].StartsWith("Ingots to Dannig") && r[1].Contains("map piece") && r[2].StartsWith("Back to Journey's End"),"first trip to town");Show(boat,"guide-journey2");
+    var tick=new Coach();foreach(string z in new[]{"The Black Chambers","Kingsmarch","Kedge Bay","Journey's End","Kingsmarch"})tick.Enter(z);tick.Finish();Check(tick.Away && tick.Errands()!.Any(x=>x.Text=="Back to Kedge Bay → Journey's End") && !tick.Errands()!.Any(x=>x.Text.Contains("Tujen")),"ingots ticked in town");
+    At("Kedge Bay");Check(boat.Away && boat.Current.Zone=="Journey's End","back with the spikes");
+    At("Journey's End");Check(!boat.Away && boat.Current.Action.Contains("Omniphobia"),"spikes next");
+    At("Kedge Bay");Check(!boat.Away,"not sent back into the ship");
+    r=At("Kingsmarch");Check(r[0].Contains("Tujen") && r[1].Contains("map piece") && r[2]=="Sail to Isle of Kin (island 2 of 7)","second trip to town");Show(boat,"guide-journey3");
+    r=At("Isle of Kin|Volcanic Warrens|Kingsmarch");Check(r[0].Contains("map piece to Dannig") && r[1]=="Sail to Eye of Hinekora (island 3 of 7)","piece from the Isle of Kin");Show(boat,"guide-town");
+    r=At("Jiquani's Machinarium|Ziggurat Encampment|Kingsmarch");Check(boat.Current.Zone=="Eye of Hinekora" && r[1].Contains("island 3 of 7"),"a visit to act 3 does not start act 4 again");
+    r=At("Eye of Hinekora|Halls of the Dead|Trial of the Ancestors|Halls of the Dead|Kingsmarch");Check(r[1]=="Sail to Whakapanu Island (island 4 of 7)" && !r.Any(x=>x.Contains("Dannig")),"no piece there, and not back to the trial");
+    At("Whakapanu Island|Singing Caverns");Check(boat.Fin,"fin to Ngakanu");Show(boat,"guide-fin");
+    r=At("Ngakanu");Check(r[0].Contains("Shark Fin to Kaimana") && r[2].Contains("Shrike Island (island 5 of 7)") && !boat.P.Visited.Contains(Coach.All.First(o=>o.Zone=="Ngakanu").Stop),"early visit to Ngakanu");Show(boat,"guide-ngakanu");
+    r=At("Kingsmarch");Check(!r.Any(x=>x.Contains("Fin")),"fin is done");
+    r=At("Shrike Island|Abandoned Prison|Solitary Confinement|Kingsmarch");Check(r[0].Contains("all 4 map pieces") && r[2]=="Sail to Plunder's Point (island 7 of 7)","all pieces before Plunder's Point");Show(boat,"guide-plunder");
+    At("Plunder's Point|Kingsmarch");Check(boat.Errands()==null && boat.Current.Action.Contains("sail to Arastas"),"on to Arastas");
+    At("Arastas|The Excavation|Kingsmarch");Check(boat.Current.Action.Contains("Rhodri"),"then Rhodri");
+    At("Ngakanu");Check(boat.Errands()==null && boat.Current.Zone=="Ngakanu" && !boat.Away,"the story visit to Ngakanu");
+    foreach(string path in new[]{"Kingsmarch|Kedge Bay|Journey's End|Kingsmarch|Journey's End|Kingsmarch|Isle of Kin|Kingsmarch|Volcanic Warrens|Kingsmarch|Eye of Hinekora|Kingsmarch|Halls of the Dead|Kingsmarch|Whakapanu Island|Kingsmarch|Singing Caverns|Kingsmarch|Ngakanu|Shrike Island|Kingsmarch|Abandoned Prison|Kingsmarch|Solitary Confinement|Kingsmarch",
+        "Kingsmarch|Abandoned Prison|Solitary Confinement|Kingsmarch|Shrike Island|Kingsmarch|Whakapanu Island|Singing Caverns|Kingsmarch|Kedge Bay|Kingsmarch|Journey's End|Kingsmarch|Journey's End|Kingsmarch|Isle of Kin|Volcanic Warrens|Kingsmarch|Eye of Hinekora|Halls of the Dead|Trial of the Ancestors|Kingsmarch"})Sail(path);
+    var quick=new Coach{Mode=0};foreach(string z in new[]{"The Black Chambers","Kingsmarch","Whakapanu Island","Singing Caverns","Kingsmarch"})quick.Enter(z);Check(quick.Errands()!.Any(x=>x.Text=="Sail to Shrike Island (island 2 of 3)"),"three islands in speedrun");
+    // A save from before this version that took the early visit for the story one.
+    var early=Path.Combine(output,"early.json");var wrong=new Coach();foreach(string z in new[]{"The Black Chambers","Kingsmarch","Whakapanu Island","Singing Caverns"})wrong.Enter(z);
+    int nga=Coach.All.First(o=>o.Zone=="Ngakanu").Stop;wrong.P.Visited.Add(nga);wrong.P.Furthest=nga;wrong.P.Cursor=Coach.All.First(o=>o.Stop==nga).Id;wrong.Save(early);
+    var right=Coach.Load(early);Check(!right.P.Visited.Contains(nga) && right.Current.Zone=="Singing Caverns","old save repaired");
     Check(wide.Count==0,"text too long\n"+string.Join('\n',wide.Distinct()));
     // The area list of a real character.
     var real=new Coach();List<string> trail=[];

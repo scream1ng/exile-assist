@@ -13,6 +13,8 @@ public sealed record Objective(int Id,int Act,int Stop,string Zone,string Action
 public sealed class Progress
 {
     public int Cursor{get;set;}
+    // Act 4: what the player is probably carrying, and which town visits are behind them.
+    public HashSet<string> Bag{get;set;}=[];
     public int Furthest{get;set;}=-1;
     public bool Manual{get;set;}
     public int Level{get;set;}
@@ -74,8 +76,13 @@ public sealed class Coach
                 }
             }
             if(x.Mode is <0 or >2 || x.Size is <0 or >2 || x.Opacity is <0 or >2 || x.Bar is <0 or >2 ||
-                x.ManualPath==null || !x.Saves.ContainsKey(x.Profile)||x.Saves.Values.Any(p=>p.Cursor<0||p.Cursor>=All.Length||p.Done==null||p.Visited==null))
+                x.ManualPath==null || !x.Saves.ContainsKey(x.Profile)||x.Saves.Values.Any(p=>p.Cursor<0||p.Cursor>=All.Length||p.Done==null||p.Visited==null||p.Bag==null))
                 throw new InvalidDataException();
+            // Older versions took the early visit to Ngakanu for the story one.
+            foreach(var p in x.Saves.Values)if(p.Visited.Contains(At("Whakapanu Island")) && p.Visited.Contains(At("Ngakanu")) && !p.Visited.Contains(At("The Excavation"))){
+                p.Visited.Remove(At("Ngakanu"));p.Furthest=p.Visited.Max();p.Bag.Add("fin");
+                if(All[p.Cursor].Stop==At("Ngakanu"))p.Cursor=All.First(o=>o.Stop==p.Furthest).Id;
+            }
             // A step that is no longer on the route.
             if(x.Current.Mode>x.Mode)x.Adjust();
             return x;
@@ -120,7 +127,7 @@ public sealed class Coach
         }
         Revision++;
     }
-    [System.Text.Json.Serialization.JsonIgnore] public bool Away=>Zone!="" && Norm(Zone)!=Norm(Current.Zone) && !(Handin(Current) && P.Visited.Contains(Current.Stop));
+    [System.Text.Json.Serialization.JsonIgnore] public bool Away=>Zone!="" && Norm(Zone)!=Norm(Current.Zone) && (Returning || !(Handin(Current) && P.Visited.Contains(Current.Stop)));
     // One press ticks the step on screen.
     public bool Finish()
     {
@@ -149,7 +156,66 @@ public sealed class Coach
     static bool In((string First,string Last) trip,int stop)=>stop>=At(trip.First) && stop<=At(trip.Last);
     bool Finished((string First,string Last) trip)=>P.Visited.Contains(At(trip.Last)) || Route().Where(o=>o.Stop==At(trip.Last)).All(o=>P.Done.Contains(o.Id));
     // Part of a finished trip that was done earlier than the list says.
-    bool Past(Objective o)=>o.Stop!=Current.Stop && Trips.Any(s=>s.Any(t=>In(t,o.Stop) && !In(t,Current.Stop) && Finished(t)));
+    bool Past(Objective o)=>o.Stop!=Current.Stop && Trips.Any(s=>s.Any(t=>In(t,o.Stop) && !In(t,Current.Stop) && Finished(t))) ||
+        Norm(Zone)=="kingsmarch" && o.Stop!=Current.Stop && P.Visited.Contains(o.Stop) && Islands.Any(t=>In(t,o.Stop) && Finished(t));
+    // Act 4 by boat. Plunder's Point opens when Dannig has the map pieces of four of the others.
+    static readonly (string First,string Last)[] Islands=[("Kedge Bay","Journey's End"),("Isle of Kin","Volcanic Warrens"),("Eye of Hinekora","Trial of the Ancestors"),
+        ("Whakapanu Island","Singing Caverns"),("Shrike Island","Shrike Island"),("Abandoned Prison","Solitary Confinement"),("Plunder's Point","Plunder's Point")];
+    static readonly string[] Pieces=["Kedge Bay","Isle of Kin","Whakapanu Island","Shrike Island"];
+    static readonly int Ingots=All.First(o=>o.Zone=="Journey's End").Id;
+    // On the way back to Journey's End with the spikes.
+    bool Returning=>Current.Id==Ingots+1 && P.Bag.Contains("ingots") && !P.Bag.Contains("spikes");
+    // Ngakanu before the story goes there: only to trade the Shark Fin.
+    bool Trading(string key)=>key=="ngakanu" && P.Visited.Contains(At("Whakapanu Island")) && !P.Visited.Contains(At("Arastas")) && !P.Visited.Contains(At("The Excavation"));
+    // Straight from the Singing Caverns, while the fin is still in the bag.
+    public bool Fin=>Mode>0 && Current.Zone=="Singing Caverns" && Norm(Zone)=="singingcaverns" && !P.Bag.Contains("fin") && !P.Visited.Contains(At("Ngakanu"));
+    public string Leave(Objective o)
+    {
+        int at=Array.FindIndex(Islands,t=>t.First==o.Zone);
+        // Speedrun skips the bonus islands.
+        var isles=Islands.Where(t=>Route().Any(x=>x.Stop==At(t.First) || x.Stop==At(t.Last))).ToArray();
+        return at<0?"Go to "+Exit(o):$"Sail to {o.Zone} (island {isles.Count(t=>t.First!=o.Zone && Finished(t))+1} of {isles.Length})";
+    }
+    // The guide in Kingsmarch between the islands, and in Ngakanu with the fin: what to hand in, then where to sail.
+    public List<(string Text,string Bonus)>? Errands()
+    {
+        string key=Norm(Zone);bool trade=Trading(key);
+        bool open=Current.Stop>=At("Kedge Bay") && Current.Stop<=At("Plunder's Point");
+        if(!trade && !(key=="kingsmarch" && open))return null;
+        List<(string,string)> rows=[];
+        var next=open && (Norm(Current.Zone)==key || !Away && !trade || trade && P.Visited.Contains(Current.Stop))?Ahead():Current;
+        if(trade){
+            rows.Add(("Give the Shark Fin to Kaimana in the great hall",""));
+            rows.Add(("Choose a lesson → right-click it",All.First(o=>o.Zone=="Whakapanu Island").Bonus));
+        }else{
+            int carry=Pieces.Count(z=>P.Bag.Contains(z));
+            string piece=carry==0?"":carry==1?"Give the map piece to Dannig at the forge":$"Give the {carry} map pieces to Dannig at the forge";
+            if(Current.Id==Ingots && !Away){
+                rows.Add((Current.Lines[1],""));if(piece!="")rows.Add((piece,""));rows.Add((Current.Lines[2],""));return rows;
+            }
+            if(!Away)rows.Add((Current.Lines[^1],Current.Bonus));
+            if(next?.Zone=="Plunder's Point"){
+                rows.Add(("Give Dannig all 4 map pieces at the forge",""));
+                if(rows.Count<2)rows.Add(("Missing one? Its icon on the sailing map is not crossed out",""));
+            }else{
+                if(piece!="")rows.Add((piece,""));
+                if(P.Bag.Contains("Whakapanu Island") && P.Visited.Contains(At("Singing Caverns")) && !P.Bag.Contains("fin") && Mode>0 && rows.Count<2)
+                    rows.Add(("Shark Fin: sail to Ngakanu → Kaimana",All.First(o=>o.Zone=="Whakapanu Island").Bonus));
+            }
+        }
+        if(rows.Count==0)rows.Add(("Talk to Makoru on the jetty",""));
+        if(next!=null)rows.Add((Islands.FirstOrDefault(t=>In(t,next.Stop)).First is {} isle && isle!=next.Zone?$"Back to {isle} → {next.Zone}":Leave(next),Reward(next)));
+        if(rows.Count==2 && next!=null && !trade)rows.Add((next.Lines[0],""));
+        return rows;
+    }
+    // Keeps track of what was picked up on the islands and whether town has had its chance to take it.
+    void Carry(string key)
+    {
+        if(key=="kingsmarch"){P.Bag.Add("town");return;}
+        if(Town(key) || !All.Any(o=>Norm(o.Zone)==key))return;
+        if(P.Bag.Remove("town"))foreach(string z in Pieces)P.Bag.Remove(z);
+        if(Pieces.FirstOrDefault(z=>Norm(z)==key) is {} got)P.Bag.Add(got);
+    }
     // Back in town between those trips: send them to one that is still open, or on when all are finished.
     bool Between(Objective here,int[] visits)
     {
@@ -237,6 +303,8 @@ public sealed class Coach
     // What the guide draws: the current step and the rest, without steps that the one above already says.
     public List<Objective> Shown()
     {
+        // Two trips to town, one at a time.
+        if(Current.Id==Ingots)return [Current];
         List<Objective> list=[Current];bool said=!Current.Folded;
         foreach(var o in Rest())if(!o.Folded || !said){list.Add(o);said=!o.Folded;}
         return list;
@@ -248,7 +316,7 @@ public sealed class Coach
         return all.Length==0?"":all.Length==1?all[0]:$"{all.Length} bonuses";
     }
     // A long list that ends in town leaves out the next area until the player is in town.
-    public bool Leaving(int rows)=>rows<3 || !Handin(Shown()[^1]) || Zone!="" && Town(Norm(Zone));
+    public bool Leaving(int rows)=>Current.Id!=Ingots && (rows<3 || !Handin(Shown()[^1]) || Zone!="" && Town(Norm(Zone)));
     public string Next(bool way=false)
     {
         var n=Upcoming();
@@ -279,9 +347,21 @@ public sealed class Coach
         // The camp in the past and after the Beast has no stop of its own.
         if(key=="zigguratrefuge" && Route().FirstOrDefault(o=>Handin(o) && o.Act==6 && !P.Done.Contains(o.Id)) is {} book && Current.Stop==book.Stop)Jump(book.Id);
         if(found.Length==0)return true;
+        Carry(key);
+        if(Trading(key)){P.Bag.Add("fin");return true;}
+        // Back from a visit to an older act: go on where the player was.
+        if(Town(key) && found[0].Act>Current.Act && P.Furthest>=0 && All.First(o=>o.Stop==P.Furthest).Act==found[0].Act)
+            P.Cursor=(Route().FirstOrDefault(o=>o.Stop==P.Furthest && !P.Done.Contains(o.Id))??Route().Last(o=>o.Stop<=P.Furthest)).Id;
         var here=Current;
+        if(here.Id==Ingots && key=="kingsmarch" && P.Visited.Contains(here.Stop))P.Bag.Add("ingots");
+        // Back from town with the spikes.
+        if(here.Stop==All[Ingots].Stop && P.Bag.Contains("ingots") && !P.Bag.Contains("spikes") && (key is "kedgebay" or "journeysend")){
+            P.Done.Add(Ingots);if(key=="journeysend")P.Bag.Add("spikes");
+            if(!P.Done.Contains(Ingots+1)){Jump(Ingots+1);return true;}
+        }
         // Out of the latest area with something to hand in: say who gets it, without waiting for a tick.
-        var hand=Route().FirstOrDefault(o=>o.Stop==(Catching?here.Stop:P.Furthest) && Handin(o) && !P.Done.Contains(o.Id));
+        int from=Catching?here.Stop:P.Furthest;
+        var hand=Handin(here) && here.Stop==from && !P.Done.Contains(here.Id)?here:Route().FirstOrDefault(o=>o.Stop==from && Handin(o) && !P.Done.Contains(o.Id));
         if(hand!=null && here.Stop<=hand.Stop && P.Visited.Contains(hand.Stop)){
             if(key==Norm(hand.Zone)){Jump(Route().First(o=>o.Stop==hand.Stop && !P.Done.Contains(o.Id)).Id);return true;}
             if(found.Any(o=>o.Stop<hand.Stop)){

@@ -166,7 +166,9 @@ public sealed partial class Renderer
         List<(string Label,string Text,string Bonus,string Color)> rows=[];
         void Add(string label,string text,string bonus="",string color=Muted)=>rows.Add((label,text,bonus,color));
         string act="ACT "+o.Act;
-        if(travel){
+        if(d.Errands() is {} errands){
+            for(int i=0;i<errands.Count;i++)Add(i==0?act:i==1?"NEXT":"THEN",errands[i].Text,errands[i].Bonus);
+        }else if(travel){
             string how=d.How(o);
             Add(act,d.Go(o),d.Reward(o));
             if(how!="")Add("HOW",char.ToUpperInvariant(how[0])+how[1..]);
@@ -180,7 +182,7 @@ public sealed partial class Renderer
             Step(o,first+1);
             foreach(var next in d.Shown().Skip(1))Step(next,0);
             if(d.Ahead() is {} area && d.Leaving(rows.Count)){
-                string exit="Go to "+d.Exit(area),reward=d.Reward(area);
+                string exit=d.Fin?"Sail to Ngakanu: Shark Fin to Kaimana":d.Leave(area),reward=d.Fin?Coach.All.First(x=>x.Zone=="Whakapanu Island").Bonus:d.Reward(area);
                 Add(label,exit,Wide(exit,13,false,999)+edge+Wide(reward,13,true,190)<=most?reward:"");
             }
         }
