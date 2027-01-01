@@ -782,8 +782,8 @@ Group("Playing through without ticking",()=>{
     string[] towns=["Clearfell Encampment","The Ardura Caravan","Ziggurat Encampment","Kingsmarch","The Hideaway","Corrupted Expanse"];
     // No row is squeezed to fit, in the area, on the way there or with a finished optional area before it.
     List<string> wide=[];
-    // Other systems measure text up to 1% wider, so keep 2% free.
-    void Row(string text,float size,bool strong,float limit){limit*=.98f;if(render.Length(text,size,strong)>limit)wide.Add($"{render.Length(text,size,strong):0}/{limit} {text}");}
+    // The release build measures text up to 2% wider than a Mac, so a Mac keeps 4% free and the build 2%.
+    void Row(string text,float size,bool strong,float limit){limit*=OperatingSystem.IsMacOS()?.96f:.98f;if(render.Length(text,size,strong)>limit)wide.Add($"{render.Length(text,size,strong):0}/{limit} {text}");}
     float Room(string reward)=>reward==""?486:477-Math.Min(190,render.Length(reward,13,true));
     foreach(int mode in new[]{0,1,2})foreach(var step in Coach.All.Where(o=>o.Mode<=mode)){
         var d=new Coach{Mode=mode};d.Jump(step.Id);
