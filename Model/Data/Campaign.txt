@@ -49,19 +49,19 @@
 3|Infested Barrens|Find the exit where sand turns into forest|between two headless statues
 3|Chimeral Wetlands|Defeat Xyclucian and take the Inscribed Ultimatum|green light between large trees
 3|Temple of Chaos|*Cross the bridge, put the Ultimatum in the Temple Offering;*Finish the trial, use the Altar of Ascendancy#+2 Ascendancy pts|stone steps up to a cliff
-3|Jiquani's Machinarium|Follow the red line, put small Soul Cores in both altars;+Use a third core, defeat Blackjaw, use the Flame Core#+10% fire res|green door behind the boss arena
+3|Jiquani's Machinarium|Follow the red line, put small Soul Cores in both altars;+Use a third core, defeat Blackjaw, use Flame Core#+10% fire res|green door behind the boss arena
 3|Jiquani's Sanctum|Put 2 medium cores in the generators, go back to Alva;Click the Large Soul Core by Alva, defeat Zicoatl, take it|door behind the last stone altar
 3|Jungle Ruins|Put the Large Soul Core in the altar by the waypoint|waypoint
 3|The Matlan Waterways|Step on the eight-sided plates, then turn the red wheel|across the drained canal
 3|The Azak Bog|+Defeat Ignagduk and right-click the Gemrot Skull#+30 Spirit|in the Matlan Waterways, bridge with skulls
-3|Ziggurat Encampment|Speak to Alva, down the long stairs by the Well|town portal
-3|The Drowned City|Find the very wide stairway to the Apex of Filth|exit next to Alva
+3|Ziggurat Encampment|Still water here? Turn the red wheel in the Waterways|town portal
+3|The Drowned City|Find the very wide stairway to the Apex of Filth|down the stairs by the Well, talk to Alva
 3|The Molten Vault|+Defeat Mektul and give the hammer to Oswald#Reforging bench|in the Drowned City, stairs by a checkpoint
 3|Apex of Filth|Defeat the Queen of Filth and take the Temple Door Idol|very wide stairway in the Drowned City
 3|Temple of Kopec|Climb by the outer stairs and defeat Ketzuli;Summon Alva, then stand on the round platform|give Alva the idol in town, door behind her
 3|Ziggurat Encampment|Click the big stone ring to enter the past|round platform in the arena
 3|Utzaal|+Kill Vaal Goliaths here or in Aggorat for a Heart;Defeat Viper Napuatzi in the square lined with soldiers|bridge with two statues
-3|Aggorat|+Put the Heart on the altar and stab it with the dagger#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|huge staircase behind Viper's square
+3|Aggorat|+Put the Heart on the altar, stab it with the dagger#+2 passive pts#Includes 2 Weapon Set skill points for swapping allocations.|huge staircase behind Viper's square
 3|The Black Chambers|Defeat Doryani, then speak with him and Alva|green light at the end
 4|Kingsmarch|Speak to Doryani and Alva, get the boat charter from Rog;Show Makoru the charter, sail for 3 weapon pieces|ask Alva
 4|Kedge Bay|+Find the big ship and click the hatch on its deck;+Open the Dead Man's Chest for a map piece|sail with Makoru

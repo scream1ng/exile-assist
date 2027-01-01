@@ -781,7 +781,8 @@ Group("Playing through without ticking",()=>{
     string[] towns=["Clearfell Encampment","The Ardura Caravan","Ziggurat Encampment","Kingsmarch","The Hideaway","Corrupted Expanse"];
     // No row is squeezed to fit, in the area, on the way there or with a finished optional area before it.
     List<string> wide=[];
-    void Row(string text,float size,bool strong,float limit){if(render.Length(text,size,strong)>limit)wide.Add($"{render.Length(text,size,strong):0}/{limit} {text}");}
+    // Other systems measure text up to 1% wider, so keep 2% free.
+    void Row(string text,float size,bool strong,float limit){limit*=.98f;if(render.Length(text,size,strong)>limit)wide.Add($"{render.Length(text,size,strong):0}/{limit} {text}");}
     float Room(string reward)=>reward==""?486:477-Math.Min(190,render.Length(reward,13,true));
     foreach(int mode in new[]{0,1,2})foreach(var step in Coach.All.Where(o=>o.Mode<=mode)){
         var d=new Coach{Mode=mode};d.Jump(step.Id);
@@ -862,7 +863,7 @@ Group("Playing through without ticking",()=>{
     var temple=new Coach();temple.Enter("Chimeral Wetlands");Show(temple,"guide-wetlands");
     Check(temple.Next(true)=="Travel to Jiquani's Machinarium, green door behind the boss arena","the way to the Machinarium");
     temple=new Coach{Mode=2};temple.Enter("Trial of Chaos");Check(temple.Current.Zone=="Temple of Chaos" && !temple.Away,"both names of the temple");
-    var waters=new Coach();waters.Enter("The Matlan Waterways");waters.Enter("Ziggurat Encampment");Check(waters.Current.Zone=="The Azak Bog","the bog is next, also from town");Show(waters,"guide-bog");waters.Enter("The Drowned City");Check(!waters.Away,"the bog can be skipped");
+    var waters=new Coach();waters.Enter("The Matlan Waterways");waters.Enter("Ziggurat Encampment");Check(waters.Current.Zone=="The Azak Bog","the bog is next, also from town");Show(waters,"guide-bog");waters.Enter("The Azak Bog");waters.Enter("Ziggurat Encampment");Check(waters.Current.Action.Contains("red wheel") && waters.Next(true).Contains("talk to Alva"),"the water has to go before the city");Show(waters,"guide-water");waters.Enter("The Drowned City");Check(!waters.Away,"the bog can be skipped");
     var refuge=new Coach();refuge.Enter("Nexus of Nightmare");refuge.Enter("Ziggurat Refuge");Check(!refuge.Paused && refuge.Current.Action.Contains("book from Doryani"),"last book at the refuge");
     var titan=new Coach();titan.Enter("The Ardura Caravan");titan.Enter("The Titan Grotto");titan.Enter("The Ardura Caravan");Show(titan,"guide-back");
     var road=new Coach();road.Enter("The Spires of Deshar");road.Enter("The Ardura Caravan");road.Finish();Show(road,"guide-how");
