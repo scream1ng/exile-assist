@@ -1,13 +1,13 @@
-## Exile Assist v0.8.12 for Windows x64
+## Exile Assist v0.8.13 for Windows x64
 
-- **Campaign guide:** all six acts were reviewed against published guides, and most steps were reworded to say what to click, who to see and where to go. Some steps, mostly in Acts 4 to 6, rest on a single guide. Wrong steps in Acts 2 to 5 are corrected.
-- **No ticking needed:** the guide follows the areas you enter. Passive point rewards tick themselves when the game log reports them. The warning about unconfirmed bonuses is gone.
-- **F4 marks the step on screen as done.** To undo a tick, open F5 and click its square.
-- **Guide panel:** it now fits its text, sits just above the experience bar, and shows the reward, the next step and what comes after.
-- **Fewer stuck steps:** repeated town trips no longer hold the guide back. The two tombs in Act 1 and the three dreams in Act 6 work in any order.
-- **Top bar:** story keys on the left, general keys on the right. It takes less space.
-- **Changed:** F6 no longer changes the currency. Use F8 > Prices, then scan again with F9.
+- **The campaign guide needs no key presses.** It lists everything to do in the area in order, then where to go. It moves on when you enter the next area.
+- **How to get there:** nearly every area in Acts 1 to 4 now says which door, exit or map to use. About 70 steps were reworded with landmarks and missing actions.
+- **No missed bonuses:** each bonus is shown in green. Before an act ends, the guide sends you to bonus areas you walked past. The Temple of Chaos is only on the Completionist route.
+- **Items to hand in:** after you leave an area such as Venom Crypts, the guide says who gets the item.
+- **Any order works:** the Act 2 horn parts and the Act 4 islands can be done in any order.
+- **Fixed steps:** the guide no longer sends you to the Dreadnought's Wake, and Rhodri is in Kingsmarch. It also explains how to start the Zicoatl fight in Jiquani's Sanctum.
+- **Smaller guide panel** in most areas.
 
-Known: F8 opens the Exile Assist menu, so the game's own F8 screenshot key does not work while the app is running. You can change that key in the game's settings.
+Known: most areas in Acts 5 and 6 have no directions yet. The guide sees which areas you enter, not kills or items, so it cannot tell if you left an area early.
 
 Extract the complete ZIP and run **ExileAssist-F9.exe**. This build is unsigned.

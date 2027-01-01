@@ -1,4 +1,4 @@
-EXILE ASSIST    0.8.12 beta    Windows x64
+EXILE ASSIST    0.8.13 beta    Windows x64
 20 December 2026
 
 TOP BAR
@@ -25,7 +25,7 @@ The tray uses the same controls. League and scan key are session settings.
 GRAND EXPEDITION
 
 Exit any previous copy from the tray. Extract the whole ZIP to a new folder.
-Start ExileAssist-F9.exe and check F8 for 0.8.12 beta.
+Start ExileAssist-F9.exe and check F8 for 0.8.13 beta.
 
 1. Open the large map. Hover over any map location and press F10 to mark it.
 2. New pins are blue (Exalted). Press F10 on an existing pin to change
@@ -72,8 +72,9 @@ Keep the previous folder to switch back. This ZIP is unsigned.
    The app reads the latest area from the log and follows new zone names.
    The top strip is click-through. Change size, background and collapse
    behaviour in F8 > Appearance. Non-campaign areas pause the coach.
-4. Press F4 when you finish the step on screen. Use F5 to undo a tick.
-   F4 is only reserved while the guide is showing.
+4. The guide lists everything to do in the area, then where to go. It moves on
+   when you enter the next area. F4 is optional and hides the first step.
+   Use F5 to bring it back. F4 is only reserved while the guide is showing.
    Use F5 to open the route. Click a row to set your current objective.
    Click its square to tick or undo. Skip advances without ticking.
    Current returns to the selected step. Choose Permanent Bonuses to see
