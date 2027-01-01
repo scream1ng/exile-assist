@@ -1,3 +1,10 @@
+0.8.13 Guide without key presses
+Enter a campaign area. The guide lists its steps, then the next area with directions.
+Enter the next area without pressing F4. The guide moves on.
+Leave Venom Crypts. The guide says to give Servi the venom.
+Do the Act 2 horn parts in another order. Town sends you to one that is left.
+Walk past Freythorn. The guide sends you there before Act 1 ends.
+
 0.8.12 Guide, keys and top bar
 Press F4 on a campaign step. The guide moves to the next step.
 Press F6 in game. Nothing from Exile Assist should happen.

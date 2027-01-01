@@ -157,47 +157,44 @@ public sealed partial class Renderer
         using var font=new SKFont(strong?bold:regular,size){Edging=SKFontEdging.Antialias,Subpixel=true};
         return Math.Min(limit,font.MeasureText(MacKeys.Local(text)));
     }
-    // The step guide is as wide as its text, up to 610.
+    public float Length(string text,float size,bool strong)=>Wide(text,size,strong,9999);
+    // Everything to do in this area in order, then where to go. The log does not show kills or items, so nothing here waits for a key.
     SKBitmap Step(float k,Coach d)
     {
-        const int left=103,edge=15;
-        var o=d.Current;
-        var tasks=d.Route().Where(a=>a.Stop==o.Stop).ToArray();
-        bool travel=d.Away;
-        string title=travel?d.Go(o):o.Action;
-        if(d.P.Done.Contains(o.Id))title=d.Route().All(x=>d.P.Done.Contains(x.Id))?"Route complete   ·   F5 to review":"Done   ·   "+o.Action;
-        string bonus=travel?"":o.Bonus,label=travel?"THEN":"NEXT",line=travel?o.Action:d.Next(),color=Muted,later="";
-        if(d.Hint!=""){label="CHECK";line=d.Hint;color=Gold;}
-        else if(travel)later=o.Bonus;
-        // Say what this stop is for while the reward is still one step away.
-        else if(d.Upcoming() is {} next && next.Stop==o.Stop)later=next.Bonus;
-        // The log cannot show a kill or a used item, so say where to go next and how to tick the step off.
-        string then="",tick="",last="THEN";
-        if(travel && Coach.Optional(o) && d.Story() is {} story){then=d.Go(story);last="OR";}
-        if(!travel){then=d.Onward();if(then==line)then="";}
-        if(!travel && d.Hint=="" && !d.P.Done.Contains(o.Id))tick="Done?  Press F4";
-        int h=then+tick==""?55:77;
+        const int left=68,edge=15,most=492;
+        var o=d.Current;bool travel=d.Away;
+        List<(string Label,string Text,string Bonus,string Color)> rows=[];
+        void Add(string label,string text,string bonus="",string color=Muted)=>rows.Add((label,text,bonus,color));
+        string act="ACT "+o.Act;
+        if(travel){
+            string how=d.How(o);
+            Add(act,d.Go(o),d.Reward(o));
+            if(how!="")Add("HOW",char.ToUpperInvariant(how[0])+how[1..]);
+            Add("NEXT",o.Action);
+        }else{
+            bool done=d.P.Done.Contains(o.Id);
+            Add(act,!done?o.Action:d.Route().All(x=>d.P.Done.Contains(x.Id))?"Route complete   ·   F5 to review":"Done   ·   "+o.Action,o.Bonus);
+            if(d.Hint!="")Add("CHECK",d.Hint,"",Gold);
+            string label="NEXT";
+            foreach(var next in d.Rest()){Add(label,next.Action,next.Bonus);label="THEN";}
+            if(d.Ahead() is {} area){
+                string exit="Go to "+d.Exit(area),reward=d.Reward(area);
+                Add(label,exit,Wide(exit,13,false,999)+edge+Wide(reward,13,true,190)<=most?reward:"");
+            }
+        }
         // Long rewards keep a readable size. The text beside them gets what is left.
-        float Room(string reward)=>reward==""?486:492-edge-Wide(reward,13,true,190);
-        float titleLimit=Room(bonus),lineLimit=Room(later);
-        float Row(string text,float size,bool strong,float limit,string reward)=>
-            Wide(text,size,strong,limit)+(reward==""?0:edge+Wide(reward,13,true,190));
-        int w=(int)Math.Ceiling(left+Math.Max(Row(title,15,true,titleLimit,bonus),Row(line,13,false,lineLimit,later)));
-        w=Math.Max(w,(int)Math.Ceiling(left+Wide(then,13,false,345)+(then!=""&&tick!=""?edge:0)+Wide(tick,12,false,132)))+edge;
+        float Room(string reward)=>reward==""?486:most-edge-Wide(reward,13,true,190);
+        float Row(int i)=>Wide(rows[i].Text,i==0?15:13,i==0,Room(rows[i].Bonus))+(rows[i].Bonus==""?0:edge+Wide(rows[i].Bonus,13,true,190));
+        int w=(int)Math.Ceiling(left+Enumerable.Range(0,rows.Count).Max(Row))+edge,h=rows.Count==1?32:11+22*rows.Count;
         var image=Surface(k,w,h);
         using var c=new SKCanvas(image);c.Clear(SKColors.Transparent);c.Scale(k);
         Box(c,new(0,0,w,h),7,new[]{"#950A0E11","#D3090D11","#F9090D11"}[d.Opacity],"#B59C8055");
-        Text(c,$"ACT {o.Act}   {Array.IndexOf(tasks,o)+1}/{tasks.Length}",15,16,13,Gold);
-        Text(c,title,left,16,15,White,limit:titleLimit);
-        Text(c,bonus,w-edge,16,13,Mint,SKTextAlign.Right,limit:190);
-        Text(c,label,15,40,11,color);
-        Text(c,line,left,40,13,color,strong:false,limit:lineLimit);
-        Text(c,later,w-edge,40,13,Mint,SKTextAlign.Right,limit:190);
-        if(then!=""){
-            Text(c,last,15,62,11,Muted);
-            Text(c,then,left,62,13,Muted,strong:false,limit:345);
+        for(int i=0;i<rows.Count;i++){
+            var (name,text,bonus,color)=rows[i];int y=i==0?16:18+22*i;
+            Text(c,name,15,y,i==0?13:11,i==0?Gold:color);
+            Text(c,text,left,y,i==0?15:13,i==0?White:color,strong:i==0,limit:Room(bonus));
+            Text(c,bonus,w-edge,y,13,Mint,SKTextAlign.Right,limit:190);
         }
-        if(tick!="")Text(c,tick,then==""?left:w-edge,62,12,Gold,then==""?SKTextAlign.Left:SKTextAlign.Right,false,132);
         c.Flush();return image;
     }
     public SKBitmap Panel(float k,GuideView v,string league,string key,UpdateView u,int hover)
