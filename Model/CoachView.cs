@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using SkiaSharp;
 namespace ExileAssist;
 
@@ -154,8 +155,45 @@ public sealed partial class Renderer
     }
     float Wide(string text,float size,bool strong,float limit)
     {
-        using var font=new SKFont(strong?bold:regular,size){Edging=SKFontEdging.Antialias,Subpixel=true};
-        return Math.Min(limit,font.MeasureText(MacKeys.Local(text)));
+        return Math.Min(limit,Parts(text).Sum(p=>Part(p,size,strong)));
+    }
+    // An area to go to always looks the same: an orange door, as on the game's map, and its name in orange.
+    const string Door="#FF9D5C";
+    static readonly Regex Names=new("(?<=[Gg]o to (?:the )?)(?:town|"+string.Join('|',Coach.All.Select(o=>o.Zone).Append("Ziggurat Refuge").Distinct().SelectMany(z=>new[]{z,z.StartsWith("The ")?z[4..]:z})
+        .Distinct().OrderByDescending(z=>z.Length).Select(Regex.Escape))+")(?![a-z])");
+    static readonly Regex Onward=new("^ → ("+string.Join('|',Coach.All.Select(o=>o.Zone).Distinct().SelectMany(z=>new[]{z,z.StartsWith("The ")?z[4..]:z}).Distinct().OrderByDescending(z=>z.Length).Select(Regex.Escape))+")(?![a-z])");
+    public static List<(string Text,bool Area)> Parts(string text)
+    {
+        List<(string,bool)> parts=[];text=MacKeys.Local(text);int last=0;
+        foreach(Match m in Names.Matches(text)){
+            if(m.Index<last)continue;
+            if(m.Index>last)parts.Add((text[last..m.Index],false));
+            parts.Add((m.Value,true));last=m.Index+m.Length;
+            // The area inside or behind it, such as Fallen Estates → Den of Pleasure.
+            while(Onward.Match(text[last..]) is {Success:true} next){parts.Add((" → ",false));parts.Add((next.Groups[1].Value,true));last+=next.Length;}
+        }
+        if(last<text.Length)parts.Add((text[last..],false));
+        return parts;
+    }
+    float Part((string Text,bool Area) p,float size,bool strong)
+    {
+        using var font=new SKFont(strong || p.Area?bold:regular,size){Edging=SKFontEdging.Antialias,Subpixel=true};
+        return font.MeasureText(p.Text)+(p.Area?size*.58f+5:0);
+    }
+    void Line(SKCanvas c,string text,float x,float y,float size,string color,bool strong,float limit)
+    {
+        float width=Wide(text,size,strong,99999);if(width>limit)size*=limit/width;
+        foreach(var p in Parts(text)){
+            float w=Part(p,size,strong);
+            if(!p.Area)Text(c,p.Text,x,y,size,color,strong:strong);
+            else{
+                float h=size*.82f,d=size*.58f,top=y-h/2;
+                using var paint=new SKPaint{Color=C(Door),IsAntialias=true};using var door=new SKPath();
+                door.MoveTo(x,top+h);door.LineTo(x,top+d/2);door.ArcTo(new SKRect(x,top,x+d,top+d),180,180,false);door.LineTo(x+d,top+h);door.Close();
+                c.DrawPath(door,paint);Text(c,p.Text,x+d+5,y,size,Door);
+            }
+            x+=w;
+        }
     }
     public float Length(string text,float size,bool strong)=>Wide(text,size,strong,9999);
     // Everything to do in this area in order, then where to go. The log does not show kills or items, so nothing here waits for a key.
@@ -169,21 +207,25 @@ public sealed partial class Renderer
         if(d.Errands() is {} errands){
             for(int i=0;i<errands.Count;i++)Add(i==0?act:i==1?"NEXT":"THEN",errands[i].Text,errands[i].Bonus);
         }else if(travel){
-            string how=d.How(o);
+            string how=d.Road(o);
             Add(act,d.Go(o),d.Reward(o));
             if(how!="")Add("HOW",char.ToUpperInvariant(how[0])+how[1..]);
             Add("NEXT",o.Lines[0]);
         }else{
             bool done=d.P.Done.Contains(o.Id);
             int first=d.FirstLine(o);string label="NEXT";
-            void Step(Objective x,int from){for(int i=from;i<x.Lines.Length;i++){Add(label,x.Lines[i],i==x.RewardLine?d.Gain(x):"");label="THEN";}}
-            Add(act,!done?o.Lines[first]:d.Route().All(x=>d.P.Done.Contains(x.Id))?"Route complete   ·   F5 to review":o.Lines[first],first>=o.RewardLine?d.Gain(o):"");
+            // After a line that sends the player away, the way back has to be said.
+            string Now(string text)=>rows.Any(r=>Parts(r.Text).Any(p=>p.Area))?text:d.Here(text);
+            void Step(Objective x,int from){for(int i=from;i<x.Lines.Length;i++){Add(label,Now(x.Lines[i]),i==x.RewardLine?d.Gain(x):"");label="THEN";}}
+            if(d.Forgot() is {} forgot){Add("MISSED","Go to "+d.Near(forgot),d.Reward(forgot));label="THEN";}
+            if(d.First is {} side){string door=d.Leave(side);int at=door.IndexOf(": ");Add(act,at<0?door:door[..at],d.Reward(side));if(at>0)Add("HOW",char.ToUpperInvariant(door[at+2])+door[(at+3)..]);act="NEXT";label="THEN";}
+            Add(act,done && d.Route().All(x=>d.P.Done.Contains(x.Id))?"Route complete   ·   F5 to review":d.Here(o.Lines[first])+(d.First!=null && d.Beyond is {} story?" → go to "+story.Zone:""),first>=o.RewardLine?d.Gain(o):"");
             if(d.Hint!="")Add("CHECK",d.Hint,"",Gold);
             Step(o,first+1);
             foreach(var next in d.Shown().Skip(1))Step(next,0);
-            if(d.Ahead() is {} area && d.Leaving(rows.Count)){
-                string exit=d.Fin?"Sail to Ngakanu: Shark Fin to Kaimana":d.Leave(area),reward=d.Fin?Coach.All.First(x=>x.Zone=="Whakapanu Island").Bonus:d.Reward(area);
-                Add(label,exit,Wide(exit,13,false,999)+edge+Wide(reward,13,true,190)<=most?reward:"");
+            if(d.First==null && d.Ahead() is {} area && d.Leaving(rows.Count)){
+                string exit=d.Fin?"Go to Ngakanu: Shark Fin to Kaimana":d.Leave(area),reward=d.Fin?Coach.All.First(x=>x.Zone=="Whakapanu Island").Bonus:d.Reward(area);
+                Add(d.Behind(area)?"MISSED":label,exit,Wide(exit,13,false,999)+edge+Wide(reward,13,true,190)<=most?reward:"");
             }
         }
         // Long rewards keep a readable size. The text beside them gets what is left.
@@ -195,8 +237,8 @@ public sealed partial class Renderer
         Box(c,new(0,0,w,h),7,new[]{"#950A0E11","#D3090D11","#F9090D11"}[d.Opacity],"#B59C8055");
         for(int i=0;i<rows.Count;i++){
             var (name,text,bonus,color)=rows[i];int y=i==0?16:18+22*i;
-            Text(c,name,15,y,i==0?13:11,i==0?Gold:color);
-            Text(c,text,left,y,i==0?15:13,i==0?White:color,strong:i==0,limit:Room(bonus));
+            Text(c,name,15,y,i==0 && name!="MISSED"?13:11,i==0 || name=="MISSED" || name.StartsWith("ACT")?Gold:color);
+            Line(c,text,left,y,i==0?15:13,i==0?White:color,i==0,Room(bonus));
             Text(c,bonus,w-edge,y,13,Mint,SKTextAlign.Right,limit:190);
         }
         c.Flush();return image;
@@ -218,7 +260,7 @@ public sealed partial class Renderer
                 var reward=Coach.All[v.Detail];bool claimed=d.P.Done.Contains(v.Detail);
                 Text(c,$"ACT {reward.Act}    /    {reward.Zone}",24,96,14,Gold,limit:490);
                 Text(c,reward.Bonus,24,140,21,Mint,limit:490);
-                Text(c,reward.Lines[reward.RewardLine],24,182,14,White,limit:492);
+                Line(c,reward.Lines[reward.RewardLine],24,182,14,White,true,492);
                 int lineY=226;
                 foreach(var line in reward.Details.Split('~')){
                     Text(c,line,24,lineY,13,Muted,strong:false,limit:490);lineY+=26;
@@ -253,7 +295,7 @@ public sealed partial class Renderer
                 if(done){Box(c,new(40,y+15,9,9),2,Dark);}
                 Text(c,(now?"NOW    ":"")+o.Zone,70,y+10,11,now?Mint:Gold,limit:240);
                 Text(c,o.Bonus,507,y+10,11,Mint,SKTextAlign.Right,limit:189);
-                Text(c,o.Lines[0],70,y+27,13,done?Muted:White,strong:now,limit:436);j++;
+                Line(c,o.Lines[0],70,y+27,13,done?Muted:White,now,436);j++;
             }
             if(list.Length==0)Text(c,"All bonuses ticked for this act",270,213,14,Muted,SKTextAlign.Center);
             if(v.Bonuses){
