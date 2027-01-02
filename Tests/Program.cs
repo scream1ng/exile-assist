@@ -579,7 +579,7 @@ Group("Campaign, profiles, log changes and HUD",()=>{
     Write("bottom",render.Strip(1.5f,d,false,"Running","F9"));
     for(int i=0;i<=4;i++){
         v.Tab=i;
-        Write("page"+i,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.17 beta",UpdatePhase.Idle),-1));
+        Write("page"+i,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.18 beta",UpdatePhase.Idle),-1));
     }
     Check(v.Hit(40,141)==60&&v.Hit(72,141)==70,"checklist controls");
     v.Click(55);Check(v.Act==6,"act six");v.Click(56);Check(v.List().All(x=>x.Bonus!=""),"bonus filter");
@@ -592,7 +592,7 @@ Group("Campaign, profiles, log changes and HUD",()=>{
     var settings=v.App;
     settings.State="24/24 categories · 1470 entries";settings.Auto=true;
     settings.Choices=[Feeds.DefaultLeague,"Standard","Hardcore","four","five","six"];
-    void AppPreview(string name)=>Write(name,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.17 beta",UpdatePhase.Current,"10:12"),-1));
+    void AppPreview(string name)=>Write(name,render.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.18 beta",UpdatePhase.Current,"10:12"),-1));
     AppPreview("app");
     Check(v.Hit(260,176)==111 && v.Hit(350,176)==112 && v.Hit(440,176)==113,"scan keys and help");
     Check(v.Hit(400,222)==114 && v.Hit(495,268)==125 && v.Hit(415,373)==7,"refresh and updates");
@@ -656,7 +656,7 @@ Group("Permanent bonuses, migration and act exits",()=>{
     using var ui=new Renderer();
     var v=new GuideView(d){Tab=4};v.Act=4;v.Bonuses=true;
     v.Click(v.Hit(44,141));Check(d.Missing(4)==8,"confirm first");
-    void Show(string name){using var snap=ui.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.17",UpdatePhase.Idle),-1);using var enc=snap.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(Path.Combine(output,name+".png"),enc.ToArray());}
+    void Show(string name){using var snap=ui.Panel(1.25f,v,Feeds.DefaultLeague,"F9",new("0.8.18",UpdatePhase.Idle),-1);using var enc=snap.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(Path.Combine(output,name+".png"),enc.ToArray());}
     Show("permanent");
     v.Click(84);v.Click(70);Check(v.Detail>=0&&Coach.All[v.Detail].Details.Contains("Rakiata"),"defence options");Show("details");
     v.Click(87);Check(v.Detail<0&&d.Missing(4)==7,"claim in details");
@@ -697,7 +697,7 @@ Group("Step guide fits its text",()=>{
     var clear=new Coach();clear.Enter("Clearfell");
     using(var b=Guide(clear,"guide-clearfell")){
         Check(b.Width<800,"short step is narrow");
-        Check(Onward(clear)=="Travel to The Grelwood" && b.Height==116,"where to go after this area");
+        Check(Onward(clear)=="Go to The Grelwood" && b.Height==116,"where to go after this area");
         Check(Enumerable.Range(0,b.Width).Any(x=>Enumerable.Range(50,22).Any(y=>Mint(b.GetPixel(x,y)))),"next step shows its reward");
     }
     clear.Hint="Possible completion   ·   F4 to confirm";using(var b=Guide(clear,"guide-hint"))Check(Clear(b),"hint fits");
@@ -708,7 +708,7 @@ Group("Step guide fits its text",()=>{
     foreach(var stop in Coach.All.Where(o=>o.Mode<=1).GroupBy(o=>o.Stop)){
         var d=new Coach();d.Enter(stop.First().Zone);d.Jump(stop.First().Id);
         Check(d.Rest().Select(o=>o.Id).SequenceEqual(stop.Skip(1).Select(o=>o.Id)) && (d.Ahead()!=null || stop.Key==Coach.All.Last().Stop),"whole area listed "+stop.Key);
-        using var b=Guide(d);int rows=d.Shown().Sum(o=>o.Lines.Length);if(d.Ahead()!=null && d.Leaving(rows))rows++;Check(rows<=3,"short enough "+stop.First().Zone);
+        using var b=Guide(d);int rows=d.Shown().Sum(o=>o.Lines.Length);if(d.First!=null)rows+=2;else if(d.Ahead()!=null && d.Leaving(rows))rows++;Check(rows<=3,"short enough "+stop.First().Zone);
         Check((stop.All(o=>o.Folded || d.Shown().Contains(o)) || stop.First().Zone=="Journey's End" && d.Shown().Single()==stop.First()) && !stop.First().Folded,"nothing left out "+stop.Key);
         Check(b.Height==(int)Math.Round((rows==1?32:11+22*rows)*1.5),"all rows drawn "+stop.Key);
     }
@@ -718,30 +718,30 @@ Group("Step guide fits its text",()=>{
     var end=new Coach();end.Jump(Coach.All.Last().Id);Check(Onward(end)=="","nowhere after the last step");
     var manor=new Coach();manor.Enter("Ogham Manor");
     Check(Onward(manor).Contains("Count Geonor"),"the last boss is not hidden");using(var b=Guide(manor,"guide-manor"))Check(Clear(b),"manor fits");
-    manor.Move(1);Check(manor.Next().Contains("Count Geonor") && Onward(manor)=="Travel to Clearfell Encampment","then the way out");
+    manor.Move(1);Check(manor.Next().Contains("Count Geonor") && Onward(manor)=="Go to Clearfell Encampment","then the way out");
     // Never point to another area while a step after the next one is still open here.
     foreach(var step in Coach.All){
         var d=new Coach{Mode=2};d.Jump(step.Id);
         int left=Coach.All.Count(o=>o.Stop==step.Stop && o.Id>step.Id);
-        Check(left<2 || !Onward(d).StartsWith("Travel to "),"hidden step after "+step.Id);
+        Check(left<2 || !Onward(d).StartsWith("Go to ") || Coach.All.Any(o=>o.Stop==step.Stop && o.Id>step.Id && o.Action==Onward(d)),"hidden step after "+step.Id);
     }
     // One thing at a time: no choices in any step, and a side area is the next step with the area after it below.
     Check(!Coach.All.Any(o=>(o.Action+o.How).Contains("optional",StringComparison.OrdinalIgnoreCase)),"no optional wording");
     foreach(var step in Coach.All){
         var d=new Coach{Mode=2};d.Jump(step.Id);
         if(d.Upcoming() is not {} n || n.Stop==step.Stop || !Coach.Optional(n))continue;
-        Check(d.Next()=="Travel to "+n.Zone && Onward(d)==d.Next(),"way on after "+step.Id);
+        Check(d.Next()=="Go to "+n.Zone && Onward(d)==d.Next(),"way on after "+step.Id);
     }
     foreach(string zone in new[]{"Hunting Grounds","Ogham Farmlands","Keth","Deshar","Aggorat"})Check(!Coach.Optional(Coach.All.First(o=>o.Zone==zone)),"main path through "+zone);
     Check(Coach.All.Where(Coach.Optional).All(o=>o.Mode>0) && Coach.All.Where(Coach.Optional).Select(o=>o.Zone).Distinct().Count()==18,"optional area names match the route");
     var ruins=new Coach();ruins.Enter("Jungle Ruins");
-    Check(Onward(ruins)=="Travel to Venom Crypts","the bonus area comes first");using(var b=Guide(ruins,"guide-ruins1"))Check(Clear(b),"both ways fit");
-    ruins.Finish();Check(ruins.Next()=="Travel to Venom Crypts","one next step in the ruins");using(var b=Guide(ruins,"guide-ruins2"))Check(Clear(b),"ruins fit");
+    Check(Onward(ruins)=="Go to Venom Crypts","the bonus area comes first");using(var b=Guide(ruins,"guide-ruins1"))Check(Clear(b),"both ways fit");
+    ruins.Finish();Check(ruins.Next()=="Go to Venom Crypts","one next step in the ruins");using(var b=Guide(ruins,"guide-ruins2"))Check(Clear(b),"ruins fit");
     ruins.Finish();using(var b=Guide(ruins,"guide-ruins3"))Check(ruins.Away && Clear(b) && b.Height==116,"how to get to the crypts");
     ruins.Enter("Infested Barrens");Check(ruins.Current.Zone=="Infested Barrens","optional area can be skipped");
     var ring=new Coach();ring.Jump(Coach.All.First(o=>o.Action.StartsWith("Collect the Count")).Id);ring.Zone=ring.Current.Zone;using(var b=Guide(ring,"guide-ring"))Check(Clear(b),"ring fits");
     var leave=new Coach();leave.Jump(Coach.All.Last(o=>o.Act==1).Id);
-    using(var b=Guide(leave,"guide-leave"))Check(Clear(b) && leave.Next()=="Travel to Vastiri Outskirts","act exit shows the way on");
+    using(var b=Guide(leave,"guide-leave"))Check(Clear(b) && leave.Next()=="Go to Vastiri Outskirts","act exit shows the way on");
     var wide=new Coach();wide.Enter("Volcanic Warrens");wide.Jump(Coach.All.First(o=>o.Zone=="Halls of the Dead").Id);wide.Zone="";
     using(Guide(wide,"guide-long")){}
 });
@@ -751,7 +751,7 @@ Group("Items to hand in, without ticking",()=>{
     void Show(Coach d,string name){using var b=render.Strip(1.5f,d,false,"Running","F9");using var f=b.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(Path.Combine(output,name+".png"),f.ToArray());}
     var d=new Coach();foreach(string z in new[]{"Ziggurat Encampment","Jungle Ruins","Venom Crypts"})d.Enter(z);
     Check(d.Current.Action.Contains("corpse"),"item first");
-    d.Enter("Jungle Ruins");Check(d.Current.Action.Contains("Servi") && !d.Away && d.Next()=="Travel to Infested Barrens","out of the crypts");Show(d,"guide-servi");
+    d.Enter("Jungle Ruins");Check(d.Current.Action.Contains("Servi") && !d.Away && d.Next()=="Go to Infested Barrens","out of the crypts");Show(d,"guide-servi");
     d.Enter("Venom Crypts");Check(d.Current.Action.Contains("corpse"),"back in for the item");
     d.Enter("Ziggurat Encampment");Check(d.Current.Action.Contains("Servi") && !d.Away,"still shown in town");
     d.Enter("Jungle Ruins");Check(d.Current.Zone=="Infested Barrens" && d.P.Done.Count==0,"on with the story after town");Show(d,"guide-servi-after");
@@ -764,7 +764,7 @@ Group("Items to hand in, without ticking",()=>{
     var town=new Coach();foreach(string z in new[]{"Ziggurat Encampment","Jungle Ruins","Venom Crypts","Ziggurat Encampment"})town.Enter(z);
     Check(town.Finish() && town.Current.Zone=="Infested Barrens","can be ticked in town");
     var gul=new Coach();foreach(string z in new[]{"The Ardura Caravan","Deshar","Path of Mourning","The Spires of Deshar","The Ardura Caravan"})gul.Enter(z);
-    Check(gul.Current.Action.Contains("Asala in the caravan") && !gul.Away,"Asala after Tor Gul");
+    Check(gul.Current.Action.Contains("talk to Asala") && !gul.Away,"Asala after Tor Gul");
     gul.Enter("Path of Mourning");Check(gul.Current.Action.Contains("Tor Gul"),"a story step is never skipped");
     gul.Enter("The Spires of Deshar");Check(gul.Current.Action.Contains("statues"),"back in the Spires");
     gul.Enter("Dreadnought");Check(gul.Current.Zone=="The Dreadnought" && !gul.Away,"on to the Dreadnought");
@@ -804,25 +804,25 @@ Group("Playing through without ticking",()=>{
     string[] At(string path){foreach(string z in path.Split('|'))boat.Enter(z);return boat.Errands()?.Select(x=>x.Text).ToArray()??[];}
     Check(At("Kingsmarch").Length==0 && boat.Current.Action.Contains("Boat Charter"),"act 4 starts with the charter");
     var r=At("Kedge Bay|Journey's End");Check(boat.Shown().Count==1 && !boat.Leaving(3),"ingots first");Show(boat,"guide-journey1");
-    r=At("Kingsmarch");Check(r.Length==3 && r[0].StartsWith("Ingots to Dannig") && r[1].Contains("map piece") && r[2].StartsWith("Back to Journey's End"),"first trip to town");Show(boat,"guide-journey2");
-    var tick=new Coach();foreach(string z in new[]{"The Black Chambers","Kingsmarch","Kedge Bay","Journey's End","Kingsmarch"})tick.Enter(z);tick.Finish();Check(tick.Away && tick.Errands()!.Any(x=>x.Text=="Back to Kedge Bay → Journey's End") && !tick.Errands()!.Any(x=>x.Text.Contains("Tujen")),"ingots ticked in town");
+    r=At("Kingsmarch");Check(r.Length==3 && r[0].StartsWith("Ingots to Dannig") && r[1].Contains("map piece") && r[2].StartsWith("Go to Journey's End"),"first trip to town");Show(boat,"guide-journey2");
+    var tick=new Coach();foreach(string z in new[]{"The Black Chambers","Kingsmarch","Kedge Bay","Journey's End","Kingsmarch"})tick.Enter(z);tick.Finish();Check(tick.Away && tick.Errands()!.Any(x=>x.Text=="Go to Kedge Bay → Journey's End") && !tick.Errands()!.Any(x=>x.Text.Contains("Tujen")),"ingots ticked in town");
     At("Kedge Bay");Check(boat.Away && boat.Current.Zone=="Journey's End","back with the spikes");
     At("Journey's End");Check(!boat.Away && boat.Current.Action.Contains("Omniphobia"),"spikes next");
     At("Kedge Bay");Check(!boat.Away,"not sent back into the ship");
-    r=At("Kingsmarch");Check(r[0].Contains("Tujen") && r[1].Contains("map piece") && r[2]=="Sail to Isle of Kin (island 2 of 7)","second trip to town");Show(boat,"guide-journey3");
-    r=At("Isle of Kin|Volcanic Warrens|Kingsmarch");Check(r[0].Contains("map piece to Dannig") && r[1]=="Sail to Eye of Hinekora (island 3 of 7)","piece from the Isle of Kin");Show(boat,"guide-town");
+    r=At("Kingsmarch");Check(r[0].Contains("Tujen") && r[1].Contains("map piece") && r[2]=="Go to Isle of Kin (island 2 of 7)","second trip to town");Show(boat,"guide-journey3");
+    r=At("Isle of Kin|Volcanic Warrens|Kingsmarch");Check(r[0].Contains("map piece to Dannig") && r[1]=="Go to Eye of Hinekora (island 3 of 7)","piece from the Isle of Kin");Show(boat,"guide-town");
     r=At("Jiquani's Machinarium|Ziggurat Encampment|Kingsmarch");Check(boat.Current.Zone=="Eye of Hinekora" && r[1].Contains("island 3 of 7"),"a visit to act 3 does not start act 4 again");
-    r=At("Eye of Hinekora|Halls of the Dead|Trial of the Ancestors|Halls of the Dead|Kingsmarch");Check(r[1]=="Sail to Whakapanu Island (island 4 of 7)" && !r.Any(x=>x.Contains("Dannig")),"no piece there, and not back to the trial");
+    r=At("Eye of Hinekora|Halls of the Dead|Trial of the Ancestors|Halls of the Dead|Kingsmarch");Check(r[1]=="Go to Whakapanu Island (island 4 of 7)" && !r.Any(x=>x.Contains("Dannig")),"no piece there, and not back to the trial");
     At("Whakapanu Island|Singing Caverns");Check(boat.Fin,"fin to Ngakanu");Show(boat,"guide-fin");
     r=At("Ngakanu");Check(r[0].Contains("Shark Fin to Kaimana") && r[2].Contains("Shrike Island (island 5 of 7)") && !boat.P.Visited.Contains(Coach.All.First(o=>o.Zone=="Ngakanu").Stop),"early visit to Ngakanu");Show(boat,"guide-ngakanu");
     r=At("Kingsmarch");Check(!r.Any(x=>x.Contains("Fin")),"fin is done");
-    r=At("Shrike Island|Abandoned Prison|Solitary Confinement|Kingsmarch");Check(r[0].Contains("all 4 map pieces") && r[2]=="Sail to Plunder's Point (island 7 of 7)","all pieces before Plunder's Point");Show(boat,"guide-plunder");
-    At("Plunder's Point|Kingsmarch");Check(boat.Errands()==null && boat.Current.Action.Contains("sail to Arastas"),"on to Arastas");
+    r=At("Shrike Island|Abandoned Prison|Solitary Confinement|Kingsmarch");Check(r[0].Contains("all 4 map pieces") && r[2]=="Go to Plunder's Point (island 7 of 7)","all pieces before Plunder's Point");Show(boat,"guide-plunder");
+    At("Plunder's Point|Kingsmarch");Check(boat.Errands()==null && boat.Current.Action.Contains("go to Arastas"),"on to Arastas");
     At("Arastas|The Excavation|Kingsmarch");Check(boat.Current.Action.Contains("Rhodri"),"then Rhodri");
     At("Ngakanu");Check(boat.Errands()==null && boat.Current.Zone=="Ngakanu" && !boat.Away,"the story visit to Ngakanu");
     foreach(string path in new[]{"Kingsmarch|Kedge Bay|Journey's End|Kingsmarch|Journey's End|Kingsmarch|Isle of Kin|Kingsmarch|Volcanic Warrens|Kingsmarch|Eye of Hinekora|Kingsmarch|Halls of the Dead|Kingsmarch|Whakapanu Island|Kingsmarch|Singing Caverns|Kingsmarch|Ngakanu|Shrike Island|Kingsmarch|Abandoned Prison|Kingsmarch|Solitary Confinement|Kingsmarch",
         "Kingsmarch|Abandoned Prison|Solitary Confinement|Kingsmarch|Shrike Island|Kingsmarch|Whakapanu Island|Singing Caverns|Kingsmarch|Kedge Bay|Kingsmarch|Journey's End|Kingsmarch|Journey's End|Kingsmarch|Isle of Kin|Volcanic Warrens|Kingsmarch|Eye of Hinekora|Halls of the Dead|Trial of the Ancestors|Kingsmarch"})Sail(path);
-    var quick=new Coach{Mode=0};foreach(string z in new[]{"The Black Chambers","Kingsmarch","Whakapanu Island","Singing Caverns","Kingsmarch"})quick.Enter(z);Check(quick.Errands()!.Any(x=>x.Text=="Sail to Shrike Island (island 2 of 3)"),"three islands in speedrun");
+    var quick=new Coach{Mode=0};foreach(string z in new[]{"The Black Chambers","Kingsmarch","Whakapanu Island","Singing Caverns","Kingsmarch"})quick.Enter(z);Check(quick.Errands()!.Any(x=>x.Text=="Go to Shrike Island (island 2 of 3)"),"three islands in speedrun");
     // A save from before this version that took the early visit for the story one.
     var early=Path.Combine(output,"early.json");var wrong=new Coach();foreach(string z in new[]{"The Black Chambers","Kingsmarch","Whakapanu Island","Singing Caverns"})wrong.Enter(z);
     int nga=Coach.All.First(o=>o.Zone=="Ngakanu").Stop;wrong.P.Visited.Add(nga);wrong.P.Furthest=nga;wrong.P.Cursor=Coach.All.First(o=>o.Stop==nga).Id;wrong.Save(early);
@@ -835,14 +835,14 @@ Group("Playing through without ticking",()=>{
         if(!towns.Contains(z) && !z.EndsWith("Hideout") && z!="Jungle Ruins")Check(!real.Away,"real route in "+z);
     }
     Check(trail[3].StartsWith("Mastodon") && trail[6].StartsWith("Valley") && trail[9].Contains("Zarka all three"),"horn parts in town");
-    Check(trail[15].Contains("Asala in the caravan") && trail[19].Contains("travel with Asala"),"end of act 2");
+    Check(trail[15].Contains("talk to Asala") && trail[19].Contains("travel with Asala"),"end of act 2");
     Check(trail[25].Contains("venom") && trail[26].Contains("Servi") && trail[27].Contains("Servi") && trail[28].StartsWith("Infested"),"venom on the real route");
     Check(real.Current.Zone=="Jiquani's Machinarium","real route ends right");
     // Every order of the trips that can be done in any order, with a town trip in the middle of each.
     int[][] orders=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
     foreach(var (town,start,trips,then) in new[]{
         ("The Ardura Caravan","The Halani Gates",new[]{new[]{"Keth","The Lost City","Buried Shrines"},["Mastodon Badlands","The Bone Pits"],["Valley of the Titans","The Titan Grotto"]},"Zarka all three"),
-        ("Kingsmarch","The Black Chambers",new[]{new[]{"Whakapanu Island","Singing Caverns"},["Shrike Island"],["Abandoned Prison","Solitary Confinement"]},"sail to Arastas")})
+        ("Kingsmarch","The Black Chambers",new[]{new[]{"Whakapanu Island","Singing Caverns"},["Shrike Island"],["Abandoned Prison","Solitary Confinement"]},"go to Arastas")})
     foreach(var order in orders)foreach(int mode in new[]{1,2}){
         string run=town+" "+string.Join(',',order)+" mode "+mode;
         var d=new Coach{Mode=mode};d.Enter(start);d.Enter(town);HashSet<int> finished=[];
@@ -862,7 +862,7 @@ Group("Playing through without ticking",()=>{
             if(finished.Count==3){Check(d.Current.Action.Contains(then) && !d.Away,"all parts in "+run);break;}
             int next=Array.FindIndex(trips,x=>x.Contains(d.Current.Zone));
             Check(next>=0 && !finished.Contains(next),"next open trip in "+run);
-            Check(!finished.Any(f=>trips[f].Any(z=>Onward(d)=="Travel to "+z)),"finished trip not offered in "+run);
+            Check(!finished.Any(f=>trips[f].Any(z=>Onward(d)=="Go to "+z)),"finished trip not offered in "+run);
             d.Enter(trips[t][^1]);Check(d.Current.Zone==trips[t][^1],"back to finish in "+run);d.Enter(town);
         }
     }
@@ -893,12 +893,32 @@ Group("Playing through without ticking",()=>{
     miss.Enter("Vastiri Outskirts");Check(miss.Current.Act==2 && !miss.Away,"next act");
     var walk=new Coach();foreach(string z in new[]{"Ogham Manor","Clearfell Encampment"})walk.Enter(z);Check(walk.Current.Action.Contains("Beast's trail"),"a late start is not sent back");
     var den=new Coach();foreach(string z in new[]{"The Hallowed Tombs","Gardens of Cecilia","Fallen Estates","Den of Pleasure","Estate of the High Templar","The Undercroft","Cradle of the Nine","The Procession Hall","Noble Terraces"})den.Enter(z);
-    Check(Onward(den)=="Travel to Blighted Crypt" || den.Next()=="Travel to Blighted Crypt","missed crypt before the last boss");den.Enter("Blighted Crypt");Check(den.Ahead()!.Zone=="Square of the Saviour","then the last boss");
+    Check(Onward(den)=="Go to Blighted Crypt" || den.Next()=="Go to Blighted Crypt","missed crypt before the last boss");den.Enter("Blighted Crypt");Check(den.Ahead()!.Zone=="Square of the Saviour","then the last boss");
+    // The bonus area comes before the gate out, and walking past it is said at once.
+    var first=new Coach();foreach(string z in new[]{"The Hallowed Tombs","Blighted Crypt","Gardens of Cecilia","Fallen Estates"})first.Enter(z);
+    Check(first.First?.Zone=="Den of Pleasure" && first.Forgot()==null,"the den before the gate");Show(first,"guide-den1");
+    first.Enter("Estate of the High Templar");Check(first.Forgot()?.Zone=="Den of Pleasure" && first.Near(first.Forgot()!)=="Fallen Estates → Den of Pleasure" && first.Current.Zone=="Estate of the High Templar","told at once");Show(first,"guide-den2");
+    first.Enter("Fallen Estates");Check(first.First?.Zone=="Den of Pleasure","back at the den");first.Enter("Den of Pleasure");first.Enter("Fallen Estates");Check(first.First==null && !first.Away && first.Ahead()!.Zone=="Estate of the High Templar","then the gate");Show(first,"guide-den3");
+    first.Enter("Estate of the High Templar");Check(first.Forgot()==null,"nothing forgotten");
+    var city=new Coach();city.Enter("The Matlan Waterways");city.Enter("The Azak Bog");city.Enter("Ziggurat Encampment");city.Enter("The Drowned City");Check(city.First?.Zone=="The Molten Vault","the vault before the stairway");Show(city,"guide-city");
+    city.Enter("Apex of Filth");Check(city.Forgot()?.Zone=="The Molten Vault","vault walked past");
+    var late0=new Coach();late0.Enter("Apex of Filth");Check(late0.Forgot()==null,"a late start is not sent back");
+    var first0=new Coach();foreach(string z in new[]{"Gardens of Cecilia","Fallen Estates"})first0.Enter(z);var city0=new Coach();foreach(string z in new[]{"The Azak Bog","Ziggurat Encampment","The Drowned City"})city0.Enter(z);
+    foreach(var o in Coach.All.Where(o=>Coach.Optional(o) && o.Mode==1 && o.Act!=4)){var x=new Coach();Row("Go to "+x.Near(o),15,true,Room(x.Reward(o)));}
+    foreach(var q in new[]{first0,city0})Row(q.Here(q.Current.Lines[^1])+" → go to "+q.Beyond!.Zone,13,false,Room(""));
+    Check(first0.Beyond!.Zone=="Estate of the High Templar" && city0.Beyond!.Zone=="Apex of Filth","both exits are named");
+    Check(Renderer.Parts("Go to Fallen Estates → Den of Pleasure").Count(p=>p.Area)==2 && Renderer.Parts("Go to town → see Una").Count(p=>p.Area)==1 && Renderer.Parts("Talk to Una in the Hunting Grounds").All(p=>!p.Area),"only places to go to get a door");
+    foreach(var o in Coach.All.Where(o=>!o.How.StartsWith("-")))Check(Renderer.Parts("Go to "+o.Zone).Count(p=>p.Area)==1,"door for "+o.Zone);
+    Check(wide.Count==0,"way back too long\n"+string.Join('\n',wide.Distinct()));
+    var back=new Coach();foreach(string z in new[]{"The Hallowed Tombs","Blighted Crypt","Gardens of Cecilia","Fallen Estates","Estate of the High Templar","The Undercroft","Cradle of the Nine","The Procession Hall","Noble Terraces"})back.Enter(z);
+    Check(back.Leave(back.Ahead()!)=="Go to Fallen Estates → Den of Pleasure" && back.Behind(back.Ahead()!) && back.Reward(back.Ahead()!)=="+2 passive pts","going back says why");Row(back.Leave(back.Ahead()!),13,false,Room("+2 passive pts"));Show(back,"guide-back5");
+    back.Enter("Fallen Estates");Check(back.Away && back.Current.Zone=="Den of Pleasure","on the way to the den");Show(back,"guide-back5b");
+    back.Enter("Den of Pleasure");back.Enter("Fallen Estates");Check(back.First==null && back.Forgot()==null && back.Ahead()!.Zone=="Square of the Saviour","not back to the den");back.Enter("Den of Pleasure");Check(back.Leave(back.Ahead()!).StartsWith("Go to Square of the Saviour"),"then the last boss again");
     Check(!new Coach().Route().Any(o=>o.Zone=="Temple of Chaos") && Coach.Rewards(3).Any(o=>o.Zone=="Temple of Chaos"),"temple is off the route and stays in the bonus list");
     var parked=Path.Combine(output,"wake.json");var wake=new Coach();int id=Coach.All.Single(o=>o.Mode>2).Id;wake.P.Cursor=id;wake.Save(parked);
     Check(Coach.Load(parked).Current.Zone=="The Dreadnought","save parked on a removed step");
     var temple=new Coach();temple.Enter("Chimeral Wetlands");Show(temple,"guide-wetlands");
-    Check(temple.Next(true)=="Travel to Jiquani's Machinarium: green door behind the boss arena","the way to the Machinarium");
+    Check(temple.Next(true)=="Go to Jiquani's Machinarium: green door behind the boss arena","the way to the Machinarium");
     temple=new Coach{Mode=2};temple.Enter("Trial of Chaos");Check(temple.Current.Zone=="Temple of Chaos" && !temple.Away,"both names of the temple");
     var waters=new Coach();waters.Enter("The Matlan Waterways");waters.Enter("Ziggurat Encampment");Check(waters.Current.Zone=="The Azak Bog","the bog is next, also from town");Show(waters,"guide-bog");waters.Enter("The Azak Bog");waters.Enter("Ziggurat Encampment");Check(waters.Current.Lines[0].Contains("red wheel") && waters.Current.Lines[1].Contains("talk to Alva") && waters.Next(true).Contains("next to Alva"),"the water has to go before the city");Show(waters,"guide-water");waters.Enter("The Drowned City");Check(!waters.Away,"the bog can be skipped");
     var dry=new Coach();foreach(string z in new[]{"Jungle Ruins","The Matlan Waterways"})dry.Enter(z);dry.Finish();
@@ -964,8 +984,8 @@ Group("Area names from the log",()=>{
     foreach(var tombs in new[]{new[]{"Mausoleum of the Praetor","Tomb of the Consort"},["Tomb of the Consort","Mausoleum of the Praetor"]}){
         var keys=new Coach();keys.Enter("The Grim Tangle");keys.Enter("Cemetery of the Eternals");
         Check(keys.Current.Action.Contains("any order"),"both tombs named first");
-        Check(keys.Next()=="Travel to either tomb","next names both");
-        keys.Enter(tombs[0]);Check(keys.Current.Zone==tombs[0] && Onward(keys)=="Travel to "+tombs[1],"first tomb");
+        Check(keys.Next()=="Go to either tomb","next names both");
+        keys.Enter(tombs[0]);Check(keys.Current.Zone==tombs[0] && Onward(keys)=="Go to "+tombs[1],"first tomb");
         keys.Enter("Cemetery of the Eternals");Check(keys.Current.Zone==tombs[1],"other tomb is not forgotten");
         keys.Enter("Clearfell Encampment");Check(keys.Current.Zone==tombs[1],"town trip between tombs");
         keys.Enter(tombs[1]);keys.Enter("Cemetery of the Eternals");

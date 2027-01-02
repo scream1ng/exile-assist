@@ -169,13 +169,34 @@ public sealed class Coach
     bool Trading(string key)=>key=="ngakanu" && P.Visited.Contains(At("Whakapanu Island")) && !P.Visited.Contains(At("Arastas")) && !P.Visited.Contains(At("The Excavation"));
     // Straight from the Singing Caverns, while the fin is still in the bag.
     public bool Fin=>Mode>0 && Current.Zone=="Singing Caverns" && Norm(Zone)=="singingcaverns" && !P.Bag.Contains("fin") && !P.Visited.Contains(At("Ngakanu"));
+    // Areas where the story step leads out, so the bonus area beside it comes first.
+    bool Beside=>Current.Zone is "Fallen Estates" or "The Drowned City";
+    public Objective? First=>!Away && Beside && Ahead() is {} side && Optional(side) && side.Stop>Current.Stop && !P.Visited.Contains(side.Stop)?side:null;
+    // A bonus area right before this one that was walked past.
+    public Objective? Forgot()
+    {
+        if(Away || Current.Stop==Gate || Catching || !P.Visited.Contains(Current.Stop))return null;
+        Objective? missed=null;
+        foreach(var stop in Route().Where(o=>o.Act==Current.Act && o.Stop<Current.Stop).GroupBy(o=>o.Stop).Reverse()){
+            var o=stop.First();
+            if(P.Visited.Contains(o.Stop))return missed;
+            if(!Optional(o) || Islands.Any(t=>In(t,o.Stop)) || stop.All(x=>P.Done.Contains(x.Id)))return null;
+            missed=o;
+        }
+        return null;
+    }
+    public bool Behind(Objective o)=>o.Stop<Current.Stop && !P.Visited.Contains(o.Stop);
     public string Leave(Objective o)
     {
         int at=Array.FindIndex(Islands,t=>t.First==o.Zone);
+        if(at<0 && Behind(o)){
+            return "Go to "+Near(o);
+        }
         // Speedrun skips the bonus islands.
         var isles=Islands.Where(t=>Route().Any(x=>x.Stop==At(t.First) || x.Stop==At(t.Last))).ToArray();
-        return at<0?"Go to "+Exit(o):$"Sail to {o.Zone} (island {isles.Count(t=>t.First!=o.Zone && Finished(t))+1} of {isles.Length})";
+        return at<0?"Go to "+Exit(o):$"Go to {o.Zone} (island {isles.Count(t=>t.First!=o.Zone && Finished(t))+1} of {isles.Length})";
     }
+    public string Near(Objective o)=>Regex.Replace((All.LastOrDefault(x=>x.Stop<o.Stop && x.Act==o.Act && Plain(o.How).Contains(Plain(x.Zone))) is {} near?near.Zone+" → ":"")+o.Zone,@"\bThe ","");
     // The guide in Kingsmarch between the islands, and in Ngakanu with the fin: what to hand in, then where to sail.
     public List<(string Text,string Bonus)>? Errands()
     {
@@ -191,20 +212,20 @@ public sealed class Coach
             int carry=Pieces.Count(z=>P.Bag.Contains(z));
             string piece=carry==0?"":carry==1?"Give the map piece to Dannig at the forge":$"Give the {carry} map pieces to Dannig at the forge";
             if(Current.Id==Ingots && !Away){
-                rows.Add((Current.Lines[1],""));if(piece!="")rows.Add((piece,""));rows.Add((Current.Lines[2],""));return rows;
+                rows.Add((Here(Current.Lines[1]),""));if(piece!="")rows.Add((piece,""));rows.Add((Current.Lines[2],""));return rows;
             }
-            if(!Away)rows.Add((Current.Lines[^1],Current.Bonus));
+            if(!Away)rows.Add((Here(Current.Lines[^1]),Current.Bonus));
             if(next?.Zone=="Plunder's Point"){
                 rows.Add(("Give Dannig all 4 map pieces at the forge",""));
                 if(rows.Count<2)rows.Add(("Missing one? Its icon on the sailing map is not crossed out",""));
             }else{
                 if(piece!="")rows.Add((piece,""));
                 if(P.Bag.Contains("Whakapanu Island") && P.Visited.Contains(At("Singing Caverns")) && !P.Bag.Contains("fin") && Mode>0 && rows.Count<2)
-                    rows.Add(("Shark Fin: sail to Ngakanu → Kaimana",All.First(o=>o.Zone=="Whakapanu Island").Bonus));
+                    rows.Add(("Shark Fin: go to Ngakanu → Kaimana",All.First(o=>o.Zone=="Whakapanu Island").Bonus));
             }
         }
         if(rows.Count==0)rows.Add(("Talk to Makoru on the jetty",""));
-        if(next!=null)rows.Add((Islands.FirstOrDefault(t=>In(t,next.Stop)).First is {} isle && isle!=next.Zone?$"Back to {isle} → {next.Zone}":Leave(next),Reward(next)));
+        if(next!=null)rows.Add((Islands.FirstOrDefault(t=>In(t,next.Stop)).First is {} isle && isle!=next.Zone?$"Go to {isle} → {next.Zone}":Leave(next),Reward(next)));
         if(rows.Count==2 && next!=null && !trade)rows.Add((next.Lines[0],""));
         return rows;
     }
@@ -248,24 +269,44 @@ public sealed class Coach
     static readonly HashSet<string> Side=["Mud Burrow","Freythorn","Trial of the Sekhemas","Venom Crypts","Temple of Chaos","The Azak Bog","The Molten Vault",
         "Kedge Bay","Journey's End","Isle of Kin","Volcanic Warrens","Plunder's Point","Eye of Hinekora","Halls of the Dead","Trial of the Ancestors","The Grand Arena","Blighted Crypt","Den of Pleasure"];
     public static bool Optional(Objective o)=>Side.Contains(o.Zone);
-    public string Go(Objective o,bool way=false)=>"Travel to "+Place(o)+(way?Way(o):"");
-    public string Exit(Objective o)=>Place(o)+Way(o);
+    public string Go(Objective o,bool way=false)=>"Go to "+(way?Exit(o):Place(o));
+    public string Exit(Objective o)
+    {
+        // From elsewhere: first the area it is in, then the area itself.
+        var m=Regex.Match(Road(o),"^go to (?:the )?(.+?)(?: → .*)?$");
+        return m.Success && m.Groups[1].Value!="town"?m.Groups[1].Value+" → "+Place(o):Place(o)+Way(o);
+    }
     // How to get into an area, for example a door to look for.
     public string How(Objective o)=>Place(o)==o.Zone?o.How:"";
     string Way(Objective o)
     {
-        string how=How(o);int at=how.IndexOf(" → ");
-        // The player is already in the area it starts with.
-        if(at>0 && Regex.Replace(how[..at],"^(in|on) ","") is var start && start!=how[..at] && Norm(start)==Norm(Zone==""?Current.Zone:Zone))how=how[(at+3)..];
+        string how=Road(o);
         return how==""?"":": "+how;
     }
+    // Where the way in starts: nothing when the player is already there, otherwise an area to go to first.
+    public string Road(Objective o)
+    {
+        string how=How(o);var m=Regex.Match(how,"^(?:in|on) (.+?)(?: → (.*))?$");
+        if(!m.Success || !All.Any(x=>Norm(x.Zone)==Norm(m.Groups[1].Value)))return how;
+        if(Norm(m.Groups[1].Value)==Norm(Zone==""?Current.Zone:Zone))return m.Groups[2].Value;
+        return "go to "+how[3..];
+    }
+    // A step without "go to" the place where the player already is.
+    public string Here(string text)
+    {
+        var m=Regex.Match(text,"^[Gg]o to (?:the )?(.+?) → (.)");
+        if(!m.Success || Zone=="" || !(m.Groups[1].Value=="town"?Town(Norm(Zone)):Norm(m.Groups[1].Value)==Norm(Zone)))return text;
+        return char.ToUpperInvariant(m.Groups[2].Value[0])+text[m.Length..];
+    }
+    // The story area after a side area.
+    public Objective? Beyond=>Route().FirstOrDefault(x=>x.Stop>Current.Stop && !Optional(x));
     // The area after this one.
     public Objective? Ahead()
     {
         if(Current.Stop==Gate || Catching)return Missed(Current.Stop)??(Catching?Resume():Later());
         return Later();
     }
-    Objective? Later()=>Skipped()??Route().FirstOrDefault(x=>x.Stop>Current.Stop && !P.Done.Contains(x.Id) && !Past(x));
+    Objective? Later()=>Skipped()??Route().FirstOrDefault(x=>x.Stop>Current.Stop && !P.Done.Contains(x.Id) && !Past(x) && !(Beside && Optional(x) && P.Visited.Contains(x.Stop)));
     // The last stop of each act where it is easy to go back. Bonus areas that were never entered come first there.
     public static readonly int[] Gates=[20,43,61,79,100];
     int Gate=>Current.Act<=Gates.Length?Gates[Current.Act-1]:-1;
@@ -285,7 +326,7 @@ public sealed class Coach
         return null;
     }
     // The first reward in an area says why to go there.
-    public string Reward(Objective o)=>Route().FirstOrDefault(x=>x.Stop==o.Stop && x.Bonus!="" && !P.Done.Contains(x.Id))?.Bonus??"";
+    public string Reward(Objective o)=>Route().FirstOrDefault(x=>x.Stop==o.Stop && x.Bonus!="" && !P.Done.Contains(x.Id)) is {} reward?Gain(reward):"";
     public string Place(Objective o)
     {
         var (zones,_,name)=Groups.FirstOrDefault(g=>g.Zones.Contains(o.Zone));
@@ -328,7 +369,7 @@ public sealed class Coach
     static bool Town(string key)=>key is "clearfellencampment" or "arduracaravan" or "zigguratencampment" or "kingsmarch" or "hideaway" or "allthatremains" or "corruptedexpanse";
     // Steps that start in an area and end with somebody in town.
     public static bool Handin(Objective o)=>!Town(Norm(o.Zone)) && Given(o.Action);
-    static bool Given(string s)=>Regex.IsMatch(s,"in town|in the caravan|in Kingsmarch|them to Renly|hammer to Oswald|ingots to Dannig|(to|in) the Hideaway|at the Ziggurat Refuge");
+    static bool Given(string s)=>Regex.IsMatch(s,"[Gg]o to (town|Ziggurat Refuge)");
     public void Enter(string zone)
     {
         if(Move(zone) && Current.Stop==Gate && Town(Norm(Current.Zone)) && !P.Done.Contains(Current.Id) && Missed() is {} missed)Jump(missed.Id);
@@ -371,10 +412,10 @@ public sealed class Coach
         }
         // Back outside after one of several areas that can be done in any order. Send them to the next one.
         if(Groups.Any(g=>g.Zones.Contains(here.Zone) && Norm(g.Outside)==key) && Skipped() is {} other){Jump(other.Id);return true;}
-        if(Catching && Norm(here.Zone)!=key && found.All(o=>P.Visited.Contains(o.Stop) || o.Stop>P.Furthest) && found.Any(o=>o.Stop<=P.Furthest)){
+        if(P.Furthest==Gate && here.Stop<=Gate && Norm(here.Zone)!=key && found.All(o=>P.Visited.Contains(o.Stop) || o.Stop>P.Furthest) && found.Any(o=>o.Stop<=P.Furthest)){
             // On the way to a missed area, or back in town from it.
             if(Missed() is {} target && (Town(key) || Plain(target.How).Contains(key))){Jump(target.Id);return true;}
-            if(Town(key) && Resume() is {} on){Jump(on.Id);return true;}
+            if(Catching && Town(key) && Resume() is {} on){Jump(on.Id);return true;}
         }
         // Prefer the next occurrence on revisits, but never skip an entire leg on a town portal.
         bool hub=Town(key);

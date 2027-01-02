@@ -1,3 +1,8 @@
+0.8.18 Orange doors
+Enter Clearfell. The line for the next area shows an orange door and an orange name.
+Enter Fallen Estates. The Den of Pleasure comes first, then the Sealed Gate and the Estate of the High Templar.
+Leave Fallen Estates without visiting the Den. The next area says MISSED and how to go back.
+
 0.8.17 Act 4 order
 Return to Kingsmarch from the Isle of Kin. The guide says to give the map piece to Dannig, then sail to the Eye of Hinekora.
 Leave Journey's End for Kingsmarch. The guide says to trade the ingots for spikes and go back.
